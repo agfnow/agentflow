@@ -1,4 +1,4 @@
-# Agentflow 9.1.14 — everyday guide
+# Agentflow 9.1.15 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -137,7 +137,7 @@ Necessary notices, blockers and actual feature handoffs still appear in chat. Hu
 
 A design explains intended behavior, preserved guarantees and acceptance. A tracker lists tasks and a **Recovery** section; both are created when needed.
 
-Task states are `TODO`, `DOING`, `BLOCKED` and `DONE`. Work awaiting checks, review or delivery remains `DOING`; `DONE` needs completion evidence.
+Task states are `TODO`, `DOING`, `BLOCKED` and `DONE`. Work awaiting checks, review or delivery remains `DOING`; mark work `DONE` after verifying the requested outcome and finishing required delivery. [Definition of Done](../references/planning.md#definition-of-done)
 
 `save-evidence` defaults off. The host still checks and reviews the work. It skips optional round-proof files and their ordinary recovery reads. Every file produced to do the work stays available, including each draft or revision written for 3ways or any review, regardless of who ran it. Every workflow saves its already-needed original and revised drafts verbatim, including drafts that exist only in the session. For example, a Claude draft sent to Codex as text is available in the round artifacts for later reference. Agentflow prefers writing the draft once or capturing the existing output locally, so the host can save it without generating the whole text again. Explicit cleanup still follows its own rules. You can explicitly ask to inspect other saved evidence.
 
@@ -205,7 +205,7 @@ Send `eli5: run-tasks` to get a downloadable HTML lesson explaining that command
 
 Everything after `eli5:` is explanation data, including commands and markers; put an actual off-record instruction before `eli5:`.
 
-HTML authoring and revisions require GPT Astra/high or Claude Opus/high through supported model/effort controls. If neither is available, the host reports that limitation and needs owner authorization before substituting a model.
+A subagent authors or revises the HTML lesson using the [visual implementation rule](../references/work.md#visual-implementation).
 
 The lesson uses a subject-specific visual model, meaningful interaction and purposeful animation. Progression stays reader-controlled and replayable; essential meaning remains available as text or static output.
 
@@ -229,7 +229,7 @@ Sending or publishing the file needs separate authority.
 
 Ordinary work needs no mode. The host chooses enough investigation, planning and checking for the request.
 
-Use `fast-lane <task>` for direct host execution. It skips ordinary delegation, advisors, new design/tracker creation, separate review and routine progress entries. Pending-batch storage still applies. Input capture, recovery, checks, host review and authorized delivery remain.
+Use `fast-lane <task>` for direct host execution, subject to [visual implementation routing](../references/work.md#visual-implementation). It skips ordinary delegation, advisors, new design/tracker creation, separate review and routine progress entries. Pending-batch storage still applies. Input capture, recovery, checks, host review and authorized delivery remain.
 
 Use `skip-review <task>` to retain ordinary planning and execution while replacing ordinary separate review with host review, including the usual risk-boundary review requirement.
 
@@ -238,6 +238,8 @@ Both modes follow one identified task through corrections and resume, then expir
 A bare command uses clear unfinished work; otherwise the host asks for a task or waits.
 
 Explicit plans/reviews, configured gates and feature rules still apply; `skip-review` replaces earlier review requests, while same-message or later explicit review requirements prevail.
+
+For host-led production and edits of slides or media, a subagent implements the work. The host retains its model and effort. Agentflow tries Astra at medium, then Opus at medium, and reports a blocker if both are unavailable. Explicit executor, model or effort choices take precedence. [Visual implementation routing](../references/work.md#visual-implementation)
 
 Use `go-hunt <topic>` for a requirements interview. The host inspects context, asks connected short rounds about the goal, assumptions and strongest relevant challenge, then follows up on your answers.
 
@@ -271,7 +273,7 @@ An existing repository alone does not activate it. No separate installation or e
 
 Use `advisors: requirements, explore` for focused advice. The host can also choose advisors for a named investigation gap; advice authorizes no proposed changes and requires no separate worker per role.
 
-Use `slide-guides [request]` to apply the bundled workflow to a slide outline or deck you ask for. [Slide guides](../references/slide-guides.md)
+Agentflow structures slide outlines before rendering. A new HTML deck uses `foo.in.md` for your draft, `foo.out.md` for the structured outline, and `foo.slide.html` for offline review. Press **C** to annotate, then export JSON for the agent. Request a final audience version to get a separate playback file with annotation controls removed. Use `slide-guides [request]` to apply the full guide, including projection design and rehearsal. [Slide guides](../references/slide-guides.md)
 
 ### Advisors and references
 

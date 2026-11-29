@@ -150,7 +150,7 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
   Only this invocation loads the [dedicated prompt (eli5.md, line 1)](../references/eli5.md); ordinary startup and quoted examples do not.
 
-  HTML authoring/revisions require GPT Astra/high or Claude Opus/high with supported controls; unavailable routes need disclosure and owner authorization before model substitution.
+  The [visual implementation rule](../references/work.md#visual-implementation) selects an HTML authoring subagent.
 
   Prefer one self-contained HTML with embedded assets and no runtime network dependency; depart only for essential teaching needs that cannot be met that way, minimizing and explaining exceptions.
 
@@ -160,7 +160,7 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
   Normal language, privacy, records and receipts still apply.
 
-- **`fast-lane [task]`** — One task, direct host execution; skip advisors, ordinary delegation/separate review, new design/tracker and routine RUN/WIP. Pending-batch storage still applies.
+- **`fast-lane [task]`** — One task, direct host execution; skip advisors, ordinary delegation/separate review, new design/tracker and routine RUN/WIP. Pending-batch storage and [visual implementation routing](../references/work.md#visual-implementation) still apply.
 
 - **`gdd`** — Activation alias; prefer `godev`.
 
@@ -204,7 +204,7 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
 - **`skip: <request>`** — Same as `nolog:`.
 
-- **`slide-guides [request]`** — Apply the bundled slide workflow to the requested outline or deck. [Slide guides](../references/slide-guides.md)
+- **`slide-guides [request]`** — Apply the full slide guide. Ordinary slide requests already use the standard outline and new HTML names `foo.in.md`, `foo.out.md`, and `foo.slide.html`. [Slide guides](../references/slide-guides.md)
 
 - **`spec-out [request]`** — Explicitly create/revise one Product/Tech/Art contract in the existing design using the [bundled procedure](../references/spec-out.md) and [template](../references/spec-out-template.md). Bare invocation uses a clear active target or asks.
 
@@ -420,7 +420,7 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Baseline reading may use installed/verified checkout-local source or host-supplied text; generated activation names the skill and leaves discovery to the host. Preserve existing overrides/custom paths; missing baseline defers shared-record writes/invariant or review acceptance; report the gap, continue independent authorized work.
 
-- **Tracker labels:** Use `TODO` (not started), `DOING` (in progress, including checks/review/delivery), `BLOCKED` (cannot proceed; name blocker) and `DONE` (proved complete), e.g. `- [DOING] T-1 — Update activation`. Keep task IDs ordered; put goal/progress, Tasks, Recovery, then evidence links/update details. [Tracker contract (planning.md, line 1)](../references/planning.md).
+- **Tracker labels:** Use `TODO` (not started), `DOING` (in progress, including checks/review/delivery), `BLOCKED` (cannot proceed; name blocker) and `DONE` (proved complete), e.g. `- [DOING] T-1 — Update activation`. Keep task IDs ordered; put goal/progress, Tasks, Recovery, then evidence links/update details. [Tracker contract (planning.md, line 1)](../references/planning.md). Verify the requested outcome and finish required delivery before marking `DONE`. [Definition of Done](../references/planning.md#definition-of-done)
 
 - **Ask rounds:** Prefix every new Ask heading with standalone `---`, one blank line before and after, including initial and feature notebooks; preserve existing history. See [notebook rules (delivery.md, line 5)](../references/delivery.md#notebook-and-delivery).
 
@@ -585,6 +585,10 @@ New configurations use `gpt-latest-<family>/<effort>` or `claude-latest-<family>
 ## Copilot selection
 
 For a Copilot host or selected route, load [Copilot (copilot.md, line 1)](../references/copilot.md).
+
+For host-led slide and media production, keep the host settings and delegate implementation to Astra at medium, then Opus at medium. [Visual implementation routing](../references/work.md#visual-implementation)
+
+HTML slide previews include offline annotation controls. Press **C**, add comments, and export JSON for the agent. Request a final audience edition for a separate playback file with annotation controls removed.
 
 Optional `native-workers` binds `planner`, `challenger`, `implementation`, `acceptance` to `{ "model-family": "catalog", "agent": "optional-verified-preset" }`. Pairs stay in catalogs; roles select tiers; task overrides precede validation.
 

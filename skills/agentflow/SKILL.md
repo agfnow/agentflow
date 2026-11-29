@@ -2,10 +2,10 @@
 name: agentflow
 description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, slide-guides, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
 metadata:
-  version: "9.1.14"
+  version: "9.1.15"
 ---
 
-# Agentflow 9.1.14
+# Agentflow 9.1.15
 
 Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Infer goals as hypotheses; recommend useful directions and surface consequential next needs without expanding execution scope. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to new user-facing text, including template labels. Write machine-facing instructions and native/external worker prompts in English; preserve original quoted inputs/source and specify user-facing output language separately. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors. Apply [evidence storage](references/session.md#evidence-storage) throughout: retain produced work files and save every already-needed draft, including in-session drafts, even with save-evidence off.
 
@@ -37,7 +37,9 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Work](references/work.md): actual project execution, task modes (`brownfield`, `fast-lane`, `go-hunt`, `skip-review`, `deep-review`, advisors/`3ways`) or requested diff. [Planning](references/planning.md): applicable design/tracker criteria, requested/materially revised contracts or gates; ordinary Q&A loads neither execution nor design contracts. Plan-only adds no implementation authority.
 
-- [UX prototypes](references/ux-prototype.md): before authorized prototype planning, creation or revision, inside or outside `spec-out`; use the unified isolation, fidelity, UX report, tour and handoff rules. Planning alone grants no executable prototype authority. Load [slide guides](references/slide-guides.md) only for an explicit, unquoted `slide-guides` request.
+- [UX prototypes](references/ux-prototype.md): before authorized prototype planning, creation or revision, inside or outside `spec-out`; use the unified isolation, fidelity, UX report, tour and handoff rules. Planning alone grants no executable prototype authority.
+
+- [Slide guides](references/slide-guides.md): load **Start with the source** before authoring or revising a slide outline or deck. For interactive HTML decks also load [player controls](references/slide-guides.md#interactive-html), [inline review](references/slide-guides.md#inline-review-for-html-slides-and-websites) and [rehearsal](references/slide-guides.md#rehearse-the-delivered-artifact). Explicit, unquoted `slide-guides` applies the full guide.
 
 - [Design sync](references/design-sync.md): load for an unquoted `design-sync [scope]` request, to resume a saved synchronization approval, or when [delivery](references/delivery.md#notebook-and-delivery) routes a closeout offer. Obtain item-by-item owner approval before synchronization.
 

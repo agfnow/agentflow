@@ -18,7 +18,19 @@ Before authoring/materially revising an already-needed plan, design, specificati
 
 - **Tracker:** accepted goal/overall state/reason/done-total → `## Tasks` → `## Recovery` → evidence/update details. Task heading: `- [<status>] T-n — <short outcome>`; labelled nested fields, blank-separated. Only `TODO` (not started), `DOING` (includes pending checks/review/delivery), `BLOCKED` (name blocker), `DONE` (proved); no checkbox/`pending`. Stable ID order; Recovery identifies current task/next action. Each task retains request/source, outcome, exact paths/boundary, decisions/dependencies, resolved contract/implementation choices or links, acceptance/INV IDs, proving evidence link when enabled, failure handling and next action. With evidence off, retain task/recovery state only; recheck missing proof before dependent completion/delivery claims. Link shared contracts; retain every accepted unfinished outcome/correction, separating deferred ideas.
 
-- Recovery: actual update time, current item, last proved result, blockers, actual running handles/none, expected paths, next safe action. Refresh after scope changes, milestones/checkpoints and before completion; compare actual changes to scope. Derive done/total from items; DONE needs requested observations. Overall completion requires all accepted tasks proved done, no blocking decision, required check/review/delivery, task-owned operation or authorized action outstanding, retaining applicable waivers/gates. Document completion, answered questions and partial milestones do not complete a larger accepted outcome. Checkpoints do not stop execution: continue authorized unfinished work unless owner stop/checkpoint, missing authority/access or exhausted host budget; record reason/next safe action. A local blocker stops only dependent work. Report remaining requested outcomes plainly; no owner questions does not mean no unfinished work.
+- Recovery: actual update time, current item, last proved result, blockers, actual running handles/none, expected paths, next safe action. Refresh after scope changes, milestones/checkpoints and before completion; compare actual changes to scope. Derive done/total from items; DONE needs requested observations.
+
+## Definition of Done
+
+Apply to every accepted task, with or without a design or tracker. Mark DONE only when both conditions hold:
+
+- Prove every accepted outcome against the original owner inputs and accepted decisions. Verify all applicable acceptance criteria and invariants for the exact result with [adaptive verification](verification.md).
+
+- Finish all applicable checks, reviews, gates and authorized actions, including delivery. Resolve blocking decisions and settle all task-owned operations.
+
+Missing, inconclusive or invalid evidence leaves work unfinished. A waiver removes only the named procedure and proves no outcome. A passing check, completed document, answered question, checkpoint, pause or closed round leaves outstanding work unfinished. Add no document, setting, worker, stage or gate. Do not duplicate this rule in designs.
+
+Continue authorized unfinished work through routine checkpoints. Pause at an explicit owner stop/checkpoint, missing authority/access or exhausted host budget. A local blocker stops dependent work only. Record remaining outcomes, the reason and the next safe action.
 
 ## Specification readiness and handoff
 

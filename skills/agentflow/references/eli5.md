@@ -8,7 +8,7 @@
 
 ## Build the lesson
 
-- Use GPT Astra/high or Claude Opus/high for HTML authoring and revisions through supported model/effort controls. If neither is available, report the unavailable authoring route; do not substitute models without owner authorization or claim an unrun authoring route.
+- Delegate HTML authoring and revisions under [visual implementation routing](work.md#visual-implementation). Keep the lesson’s explanation-only scope and off-record protections.
 
 - Deliver a beautiful, practical interactive animated HTML experience. Prefer one self-contained HTML file with embedded scripts/styles/assets and no runtime network dependency. Depart only when essential teaching needs cannot be met that way; minimize exceptions and explain why. Libraries, media and build tools may serve that outcome; no mandated stack or feature quota.
 

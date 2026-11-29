@@ -36,6 +36,14 @@ Every Codex `spawn_agent` call explicitly sets `fork_turns: "none"` with complet
 
 Outside fast-lane, prefer bounded native workers for substantial implementation and investigation, except looper tasks, which follow the [CLI preference](looper.md#prepare-and-route). Keep scope, decisions, integration and communication with the host. Except reached [append-rounds batches](batches.md), implement trivial/tightly coupled work directly; do not delegate for a quota.
 
+## Visual implementation
+
+For HTML decks, hand off an offline review preview with embedded annotation controls. Keep intermediate content HTML outside the deliverable directory unless it is an established deck source or the owner requests it. Create a separate audience playback file with annotation controls removed only on explicit request. Follow the [slide guide](slide-guides.md#inline-review-for-html-slides-and-websites).
+
+In host-led work, delegate authorized visual/media production and edits to a bounded subagent, including slides, HTML lessons, 2D, 3D, audio, video and animation. Keep the host's model and effort for coordination, verification and delivery. Explicit task executor, model and effort choices prevail. Outline-only writing and ordinary UI implementation use their existing routes unless the request includes visual/media production. [Looper settings](looper.md#looper-settings) govern looper tasks. Otherwise this route overrides generic implementation tiers/bindings and host shortcuts, including fast-lane and reached batches.
+
+Use native `gpt-latest-astra/medium` first and `claude-latest-opus/medium` if Astra is unavailable or its eligibility cannot be verified before a worker starts. Apply [selector resolution and bounded delegation](review.md#worker-settings) using supported model and effort controls. Keep the resolved pair for retries and resumes. Report material fallback or, if no permitted pair works, the blocker and pending production. No new external implementation authority.
+
 ## Execute and checkpoint
 
 - Every change must trace to the Ask or repair a concrete failure preventing an accepted outcome. Keep adjacent improvements as proposals; neither they nor reviewer suggestions authorize implementation. Implement the whole accepted job, including later corrections.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.1.15 — 2026-11-30
+
+- Define completion by verified outcomes and required delivery. Keep authorized work moving past checkpoints while tracking what remains.
+
+- Route host-led visual and media production to a bounded native worker. Prefer Astra at medium effort and use Opus at medium effort when Astra is unavailable or cannot be verified. This also sets the authoring effort for `eli5:` HTML lessons to medium.
+
+- Use a canonical outline for slide work and deliver offline HTML review builds with embedded annotation and JSON export. Create a separate audience playback build on explicit request.
+
 ## 9.1.14 — 2026-11-24
 
 - Put each item in a long series on its own line in user-facing writing. Use nested bullets under a shared label in any language.

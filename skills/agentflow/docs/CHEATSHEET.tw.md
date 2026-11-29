@@ -152,7 +152,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   只有這項要求才載入[獨立提示（eli5.md，第 1 行）](../references/eli5.md)，一般啟動與引用範例不載入。
 
-  HTML 撰寫／修改須使用支援控制的 GPT Astra/high 或 Claude Opus/high；無法使用時須說明，改用其他模型前須取得擁有者授權。
+  依[視覺與媒體實作規則](../references/work.md#visual-implementation)選擇子代理製作 HTML 教學。
 
   優先交付單一自含式 HTML，內嵌素材且執行時不依賴網路；只有無法滿足必要教學需求時才能例外，並須最小化例外及說明原因。
 
@@ -162,7 +162,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   既有語言、隱私、紀錄與收據規則仍適用。
 
-- **`fast-lane [task]`** — 單一任務由主代理直接執行；略過顧問、一般委派／獨立審查、新設計／追蹤文件與例行 RUN／WIP。待處理批次仍依原規則儲存。
+- **`fast-lane [task]`** — 單一任務由主代理直接執行；略過顧問、一般委派／獨立審查、新設計／追蹤文件與例行 RUN／WIP。待處理批次仍依原規則儲存，[視覺與媒體實作規則](../references/work.md#visual-implementation)也繼續適用。
 
 - **`gdd`** — 啟動別名；優先使用 `godev`。
 
@@ -206,7 +206,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`skip: <request>`** — 同 `nolog:`。
 
-- **`slide-guides [需求]`** — 依內建簡報流程製作指定的大綱或投影片。[簡報指南](../references/slide-guides.md)
+- **`slide-guides [需求]`** — 套用完整簡報指南。一般簡報需求也會採用標準大綱格式，新建 HTML 簡報預設使用 `foo.in.md`、`foo.out.md`、`foo.slide.html`。[簡報指南](../references/slide-guides.md)
 
 - **`spec-out [request]`** — 明確要求使用[內建流程](../references/spec-out.md)與[範本](../references/spec-out-template.md)，在既有 design 中建立或修訂一份 Product／Tech／Art 契約。未帶內容時使用明確的目前目標，否則先釐清。
 
@@ -424,7 +424,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   基準可讀自已安裝／經驗證的儲存庫內來源，或主代理提供的文字；產生的啟動指示只點名技能，探索方式留給主代理。保留既有覆寫／自訂路徑；基準缺漏時，延後共用紀錄寫入及不變條件或審查接受，回報缺口並繼續可獨立進行的已授權工作。
 
-- **追蹤標籤：** 使用 `TODO`（未開始）、`DOING`（進行中，含檢查／審查／交付）、`BLOCKED`（無法續行，指出阻礙）與 `DONE`（已證實完成），例如 `- [DOING] T-1 — Update activation`。任務 ID 維持順序；依序放目標／進度、Tasks、Recovery，再放證據連結／更新細節。[追蹤契約（planning.md，第 1 行）](../references/planning.md)。
+- **追蹤標籤：** 使用 `TODO`（未開始）、`DOING`（進行中，含檢查／審查／交付）、`BLOCKED`（無法續行，指出阻礙）與 `DONE`（已證實完成），例如 `- [DOING] T-1 — Update activation`。任務 ID 維持順序；依序放目標／進度、Tasks、Recovery，再放證據連結／更新細節。[追蹤契約（planning.md，第 1 行）](../references/planning.md)。確認需求已達成並完成必要交付後，才標為 `DONE`。[完成定義](../references/planning.md#definition-of-done)
 
 - **Ask 輪次：** 每個新 Ask 標題前加獨立的 `---`，前後各留一空白行，初始與功能筆記也適用；保留既有歷史。參閱[筆記規則（delivery.md，第 5 行）](../references/delivery.md#notebook-and-delivery)。
 
@@ -591,6 +591,10 @@ Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（
 ## Copilot 選擇
 
 對於 Copilot 主代理或選定路徑，載入 [Copilot（copilot.md，第 1 行）](../references/copilot.md)。
+
+主代理主持簡報或媒體製作時，沿用目前的模型和推理強度，並優先委派給 Astra／medium，再選 Opus／medium。[視覺與媒體實作規則](../references/work.md#visual-implementation)
+
+HTML 簡報預覽內建可離線使用的註記控制項。按 **C** 新增註記，再匯出 JSON 交給代理套用。明確要求產出給觀眾的最終版時，代理會另建移除註記控制項的播放檔。
 
 選用的 `native-workers` 將 `planner`、`challenger`、`implementation`、`acceptance` 綁定至 `{ "model-family": "catalog", "agent": "optional-verified-preset" }`。配對留在目錄中；角色選擇層級；任務覆寫先於驗證。
 
