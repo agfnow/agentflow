@@ -4,11 +4,23 @@ Use within existing planning, implementation checks, result review and deep revi
 
 ## Choose a discriminating check
 
-- For each consequential accepted outcome, AC or invariant still unproved, name a plausible violation and the cheapest check that distinguishes it from correct behavior. Derive expected results from accepted requirements, not implementation output. Challenge weak or self-confirming assertions/references. Reuse matching proof; run nothing extra when it closes the gap.
+- Screen affected behavior for applicable guarantees, including registered invariants. For each consequential accepted outcome, AC or invariant still unproved, name a plausible violation and the cheapest discriminating check. Derive expectations from accepted requirements; resolve material unstated intent and challenge weak or self-confirming checks. Reuse matching proof when it closes the gap.
 
 - Match method to failure mechanism, consequence and uncertainty, not file type, line count or available tools. Reviewers challenge implementation and test strength; host verification/acceptance remains required. Mid/high and explicit deep review retain their existing triggers/routes. Tool failures, flaky results, missing checks and inconclusive output are not passes.
 
 - Prefer existing approved tools/fixtures; a safe manual equivalent may suffice. Review-only work remains read-only; request host probes when restricted. Mutation, crash or destructive probes require isolated disposable fixtures/copies without live effects. Persistent tests/fixes need implementation authority; installations, dependency changes, external access/uploads/sends and paid operations need applicable authority. Missing required tools/access leaves a named gap, never an invented pass.
+
+## Tool discovery
+
+- Check project manifests, lockfiles, test scripts and CI for suitable tools and versions. For a named gap, verify candidate fit, version and availability through local configuration and version-matched official docs when access is authorized. Use an adequate approved fallback or report the gap if unavailable or unauthorized.
+
+- Consider XState for executable JS/TS models and generated test paths, Stately Studio for visual statecharts, the project's property-test library for generated inputs/events, and isolated targeted mutation to test detection of a plausible fault. Consider TLA+/TLC for consequential ordering/recovery gaps and supported deductive tools for precise proof obligations. Examples grant no dependency, installation or data-transfer authority.
+
+## Subsystem audits
+
+- In an authorized subsystem audit, screen scoped entries in the [canonical invariant registry](invariants.md#discover-and-reconcile) (default: sys-invariants.md) and infer candidate guarantees from requirements, code and tests. Confirm material unstated guarantees before treating them as requirements. For each accepted guarantee in scope, identify applicable behavior and give a real-code check, reproducible counterexample or explicit proof gap under evidence rules.
+
+- In that audit, search relevant issue/fix history for serious or recurring bugs; map existing regressions and identify reproducible uncovered cases. Report bugs reproduced on current code as defects and fixed bugs without coverage as test gaps. If authorized to add a test for a fixed bug, confirm detection in an isolated copy of the pre-fix revision or with an isolated equivalent fault where feasible; otherwise disclose the limit. Apply the regression rule below. Read-only audits return findings or host probes. State the history searched and any unreproducible cases.
 
 ## Select by failure mechanism
 
@@ -28,7 +40,7 @@ These are alternatives, not mandatory stages. Use the smallest adequate check; d
 
 ## State and ordering
 
-- When cancellation, ownership, retry, recovery or concurrent ordering leaves a consequential gap, compare expected design transitions with implementation transitions in both directions. Use a small transition list first; hierarchy/parallel statecharts only when they clarify actual interactions. No application rewrite into a state-machine framework follows.
+- Before changing state-dependent behavior, derive a small transition list from accepted requirements in the design or in context. In any review of in-scope state-dependent code, including standalone review, reconstruct actual transitions, guards, rejected events and effects from code. Compare permitted and actual transitions in both directions; check consequential differences and state material uncertainty about expected behavior. Use hierarchical/parallel statecharts only to clarify interactions. Make scattered transitions explicit in code when they cause defects and refactoring is authorized; no framework migration follows.
 
 - Identify states, events, guards, side effects, in-flight operations, persisted versus in-memory state, terminal/rejected/ignored events and ownership generations where relevant. A missing transition can be an intended reject/ignore; missing material intent requires a decision, not an invented defect or requirement.
 
@@ -53,6 +65,8 @@ These are alternatives, not mandatory stages. Use the smallest adequate check; d
 - Without sufficient correspondence, report the scoped design/model result and leave affected implementation claims unproved. A verified model is not verified production code. A model/design conflict needs an authorized decision; never change accepted intent or safeguards to obtain proof.
 
 ## Repair and stopping
+
+- Retain a focused regression for each reproducible consequential fix or reproducible uncovered fixed bug when test edits are authorized and feasible. Prefer a requirement-derived property when different inputs or event orders can break the same rule.
 
 - A passing candidate needs no repair loop. For concrete failures: reproduce → identify violated requirement → bounded authorized repair → rerun affected checks and required review → accept only the checked final candidate. Reviewers return findings/host probes; repair authority stays with the authorized host/worker. Rebind proof and review to changed source; reuse unaffected matching proof.
 

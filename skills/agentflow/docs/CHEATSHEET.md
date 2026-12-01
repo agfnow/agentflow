@@ -12,7 +12,7 @@ The alphabetical chat commands below are owner instructions, not shell commands.
 
 Owner-input capture: prefix each prose paragraph with `+ `; related paragraphs may share one first prefix. Preserve code interiors, existing prefixes and history; blank lines separate groups, with no standalone `--`. [Capture rule (session.md, line 5)](../references/session.md#activate-and-recover).
 
-Codex subagents: every `spawn_agent` explicitly sets `fork_turns: "none"`; supply all necessary context in the task message. [Delegation (review.md, line 34)](../references/review.md#give-one-bounded-assignment).
+Codex subagents: every `spawn_agent` explicitly sets `fork_turns: "none"`; supply all necessary context in the task message. [Delegation (review.md, line 36)](../references/review.md#give-one-bounded-assignment).
 
 `save-evidence` defaults `off`: checks and reviews still run. Skip optional round evidence and its ordinary recovery reads. Keep every file produced to do the work, including drafts and revisions from 3ways or any review, on host, native and external routes. Save already-needed drafts and revisions verbatim, including session-only ones, and reuse retained files for handoff or recovery. Do not redirect proof into the devlog, tracker or another path; retain only essential pending state, authority, blockers, operation identities and next action in Current/existing tracker. Explicit inspection or named deliverable requests prevail for their scope. Existing evidence/history remains unchanged; enabling later does not backfill it.
 
@@ -20,9 +20,13 @@ If skipped old evidence contains essential recovery state, the host names the bl
 
 Implementation reviews, including retrospective reviews, check **intent and decisions**: accepted design goals/criteria → code/tests; material mechanisms → accepted purpose. Assess tradeoffs, failures and simpler adequate choices; flag mismatches and missing proof.
 
-Without a design, use accepted requirements and disclose missing context. No extra stage or product-goal revalidation. [Review checklist (review.md, line 116)](../references/review.md#116).
+Without a design, use accepted requirements and disclose missing context. No extra stage or product-goal revalidation. [Review checklist (review.md, line 102)](../references/review.md#inspect-the-finished-result).
 
-Review/checks use [adaptive verification (verification.md, line 1)](../references/verification.md#1): name a plausible consequential violation and the cheapest requirement-derived check that can expose it. Use state models for sequence gaps; formal methods only for precise consequential guarantees, with assumptions/bounds and separate implementation correspondence. No universal formal or mutation stage.
+[Adaptive verification (verification.md, line 5)](../references/verification.md#choose-a-discriminating-check) screens relevant guarantees and selects the cheapest check that can expose a plausible violation. Start with project tools or manual checks. Consider XState, Stately Studio, property tests, targeted mutation or TLA+/TLC when they fit a specific gap. Tool examples grant no permission to install dependencies or upload data. Formal results need explicit assumptions and bounds, plus a separate check against the implementation.
+
+Before changing state-dependent behavior, list allowed transitions even when planning is off. Reviewers reconstruct actual transitions and compare them with the accepted rules. [State and ordering (verification.md, line 41)](../references/verification.md#state-and-ordering)
+
+Keep a focused regression test for each reproducible consequential fix when authorized and feasible. In an authorized subsystem audit, check accepted guarantees against real code or state the proof gap. Look for serious or recurring past bugs without regression coverage. Read-only audits return findings or probes for the host. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
 Repairs retain requirements/assertions and existing limits; otherwise stop after two unsuccessful repairs of the same failure, with finite time/resource bounds chosen first. Missing proof is not a pass. Agreement cannot guarantee zero regressions, waive human decisions/approvals or establish an unmeasured <5% human-touch rate. No automatic experiment or new setting follows.
 
@@ -80,7 +84,7 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
   Codex may resolve technical dissent with reasons; retain both positions. Consensus requires both accepting identical final content; changed content needs reconfirmation.
 
-  Missing required participation/valid blind drafts, authority/access/budget or owner-only choices leaves provisional work. Independent of review-order; no implementation approval or gate/proof bypass. [Planning routes (review.md, line 56)](../references/review.md#planning-routes).
+  Missing required participation/valid blind drafts, authority/access/budget or owner-only choices leaves provisional work. Independent of review-order; no implementation approval or gate/proof bypass. [Planning routes (review.md, line 58)](../references/review.md#planning-routes).
 
 - **`advisors: <names>`** — The host selects advice for named material questions needing structured investigation before dependent work; this command selects explicitly, e.g. `advisors: requirements, explore`. See [how advisor briefs use shared references](AG-GUIDE.md#advisors-and-references). Available roles:
 
@@ -366,9 +370,9 @@ Resume preserves unfinished work and first proves old writers stopped; unresolve
 
 ## Quick recipes
 
-Advice, design/tracker creation, delegation and model choice are separate decisions in one workflow. Already-needed planning uses the proportionate host/complex-route decision below, including prepare-tasks grouping; this creates no extra plan or advisor stage. Mandatory contracts stay in [host rules (planning.md, line 1)](../references/planning.md), final-review checks in [review.md (review.md, line 100)](../references/review.md#inspect-the-finished-result); optional advisors add focused reasoning.
+Advice, design/tracker creation, delegation and model choice are separate decisions in one workflow. Already-needed planning uses the proportionate host/complex-route decision below, including prepare-tasks grouping; this creates no extra plan or advisor stage. Mandatory contracts stay in [host rules (planning.md, line 1)](../references/planning.md), final-review checks in [review.md (review.md, line 102)](../references/review.md#inspect-the-finished-result); optional advisors add focused reasoning.
 
-Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 100)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
+Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 102)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
 
 These checks add no document, mandatory alternative or review stage and do not reopen settled decisions without new conflicting evidence.
 
@@ -440,7 +444,7 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Never use report-relative `../` in chat. Wrap targets containing spaces in `<...>`.
 
-  Reply and subrequest quotes use the full first paragraph when it fits, or the longest safe prefix within 100 Unicode code points including spaces and punctuation. Keep graphemes intact and preserve literal backticks without backslash escapes. Cut before an unmatched backtick left by truncation, mark omitted text with `...` and redact credentials. Keep the full Ask input. Link directly to the source Ask when the excerpt leaves the request unclear.
+  Keep a short lead-in with its request. Use meaning and structure to keep separate requests, corrections and subrequests distinct. Redact credentials first. Within each quote, replace line breaks, blank lines and adjacent indentation with single spaces. Quote the whole request if it fits, or the longest safe prefix within 100 Unicode code points including spaces and punctuation. Keep graphemes intact and preserve literal backticks without backslash escapes. Cut before an unmatched backtick left by truncation, mark omitted text with `...`. Keep the full Ask input. Link directly to the source Ask when the excerpt leaves the request unclear.
 
   External report/file answers quote each original question directly below its answer heading: at least the first 50 Unicode code points, or the whole question if shorter. Preserve wording and combined characters, mark omissions `...`, redact credentials and quote grouped questions separately. Keep document openings, Reply excerpts and history unchanged. See [question context (writing.md, line 29)](../references/writing.md#29).
 
@@ -544,7 +548,7 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 
   - `host` — Direct active host, no probes; disclose host authorship and missing preferred roles.
 
-- **`review-order`** — Ordinary order; [planner diversity (review.md, line 100)](../references/review.md#inspect-the-finished-result) prefers a different family from the known principal planner, then another supported configured model, for already-required separate review. The host may reselect ordinary defaults with disclosure; task-level hard constraints prevail, and repeated family/model remains allowed with a disclosed limit.
+- **`review-order`** — Ordinary order; [planner diversity (review.md, line 102)](../references/review.md#inspect-the-finished-result) prefers a different family from the known principal planner, then another supported configured model, for already-required separate review. The host may reselect ordinary defaults with disclosure; task-level hard constraints prevail, and repeated family/model remains allowed with a disclosed limit.
 
   - `external` — Counterpart CLI → fresh-context native → labelled host fallback; default.
 
@@ -578,7 +582,7 @@ Another alias or effort value does not establish a different family/model; unkno
 
 Explicit task provider/model/effort, privacy, read-only and independence requirements prevail. Usable separate routes precede host fallback; host review does not prove independence, and required independent review under host order uses a fresh native context.
 
-Looper routes and saved attempt selections keep their explicit settings. See [review selection (review.md, line 100)](../references/review.md#inspect-the-finished-result).
+Looper routes and saved attempt selections keep their explicit settings. See [review selection (review.md, line 102)](../references/review.md#inspect-the-finished-result).
 
 New configurations use `gpt-latest-<family>/<effort>` or `claude-latest-<family>/<effort>`. Example: `gpt-latest-sol/high` selects the newest discoverable stable Sol model supporting high effort. A literal pair pins both values. Lookup happens at dispatch, preserves settings and blocks if no match can be verified. Retries use the saved pair. Standalone looper supports selectors on Codex and Claude CLI routes. Use literal pairs for other looper routes. [Worker settings (review.md, line 11)](../references/review.md#worker-settings).
 

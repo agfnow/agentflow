@@ -1,5 +1,15 @@
 # Changelog
 
+## 9.1.16 — 2026-12-01
+
+- List allowed transitions before changing state-dependent behavior, even with planning off. Reconstruct actual transitions during reviews and compare them with accepted requirements.
+
+- Start verification with project tools and name optional candidates for state models, generated tests and formal checks. Verify that tools fit and are available before use.
+
+- Keep focused regressions for reproducible consequential fixes where feasible. In authorized subsystem audits, trace accepted guarantees to real-code checks or explicit proof gaps and look for serious or recurring bugs without regression coverage.
+
+- Carry devlog Reply excerpts across line breaks when they belong to the same request. Keep distinct requests and corrections separate.
+
 ## 9.1.15 — 2026-11-30
 
 - Define completion by verified outcomes and required delivery. Keep authorized work moving past checkpoints while tracking what remains.

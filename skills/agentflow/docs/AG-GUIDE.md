@@ -1,4 +1,4 @@
-# Agentflow 9.1.15 — everyday guide
+# Agentflow 9.1.16 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -349,7 +349,7 @@ The host first checks the work. Changed code, operational prompts, product artif
 
 Implementation reviews, including retrospective reviews, check **intent and decisions**: trace accepted design goals and acceptance criteria to code/tests, and material mechanisms back to an accepted purpose. Reviewers assess consequential tradeoffs, failure paths and simpler adequate choices, flagging mismatches, unsupported mechanisms and missing proof without inventing intent.
 
-Without a design, they use accepted requirements and disclose missing context; they do not create a design. This adds no review stage or product-goal revalidation. See the [review checklist (review.md, line 116)](../references/review.md#116).
+Without a design, they use accepted requirements and disclose missing context; they do not create a design. This adds no review stage or product-goal revalidation. See the [review checklist (review.md, line 102)](../references/review.md#inspect-the-finished-result).
 
 `review-order` defaults to `external`: counterpart CLI, then fresh native agent, then disclosed host fallback. Separate review prefers a different known planner family when supported, then another configured model. Repeated or unknown identity is disclosed; it is not proof of diversity.
 
@@ -373,11 +373,15 @@ Every review of an implementation result, including a retrospective review, stat
 
 In the devlog Reply, look just before Questions for a flush-left paragraph that introduces the change’s risk assessment as a reference for human code review.
 
-The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 134)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
+The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 136)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
 
 Checks are selected by the failure they can expose. For a consequential requirement that remains unproved, the agent chooses the cheapest check that distinguishes correct behavior from a plausible defect. It can use examples, properties, reference comparisons, input fuzzing, targeted mutation or integration/failure tests; these are options, not a fixed tool sequence.
 
-State models help with cancellation, ownership, retries and recovery. Formal methods are selective: a completed model check or proof covers stated properties and assumptions, and implementation correspondence needs separate evidence. A verified model alone cannot certify production code.
+Before changing state-dependent behavior such as cancellation or retries, the agent lists allowed transitions. This also applies with planning off. In a review, the agent reconstructs what the code does and compares it with the accepted rules. [State and ordering (verification.md, line 41)](../references/verification.md#state-and-ordering)
+
+The agent starts with tools already available in the project. For a specific gap, it can evaluate XState for executable models, Stately Studio for diagrams, or TLA+/TLC for ordering and recovery. Tool examples grant no permission to install dependencies or upload data. Formal results cover stated properties and assumptions. Showing that production code matches the model takes a separate check. [Tool selection (verification.md, line 13)](../references/verification.md#tool-discovery)
+
+When feasible, the agent keeps a focused regression for a reproducible consequential fix. In an authorized subsystem audit, it checks accepted guarantees against real code and searches for serious or recurring bugs that lack regression coverage. A read-only reviewer reports findings or asks the host to run a check. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
 Authorized repairs preserve requirements and assertions, rerun affected checks and required review, and honor existing limits. Otherwise the agent stops after two unsuccessful repairs of the same failure, with finite time/resource limits chosen before repair. Missing proof, new authority needs and unresolved consequential decisions stop dependent work.
 

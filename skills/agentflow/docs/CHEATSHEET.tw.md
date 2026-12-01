@@ -12,7 +12,7 @@
 
 擷取擁有者輸入：每個文字段落前加上 `+ `；相關段落可共用第一個前綴。保留程式碼內文、既有前綴與歷史；各組之間以空白行分隔，不放獨立的 `--`。[擷取規則（session.md，第 5 行）](../references/session.md#activate-and-recover)。
 
-Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；在任務訊息中提供所有必要背景。[委派（review.md，第 34 行）](../references/review.md#give-one-bounded-assignment)。
+Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；在任務訊息中提供所有必要背景。[委派（review.md，第 36 行）](../references/review.md#give-one-bounded-assignment)。
 
 `save-evidence` 預設 `off`：仍執行檢查與審查。省略選用的每輪證據，一般復原也略過這些證據。不論由主代理、原生代理或外部代理執行，工作中已產生的檔案全部保留，包括 3ways 或任何審查的各版草稿，所有流程原本就需要產生的草稿與修訂稿都會逐字存檔，包括只存在工作階段中的草稿，交接或復原時可按需使用。不可將選用證據改存 devlog、tracker 或其他路徑；Current／既有 tracker 只保留必要待辦狀態、授權、阻礙、操作身分及下一步。明確檢視或指定交付物要求在其範圍內優先。既有證據／歷史維持原樣；日後開啟不補寫過去。
 
@@ -20,9 +20,13 @@ Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；�
 
 實作審查（含事後審查）會檢查 **intent 與 decisions**：已接受的設計目標／驗收條件 → 程式／測試；重要機制 → 已接受的用途。評估取捨、失敗路徑和較簡單且足夠的做法，指出不符與缺少證明之處。
 
-沒有設計時，依已接受的需求檢查並揭露缺少的背景。不新增階段或重新驗證產品目標。參見[審查檢查表（review.md，第 116 行）](../references/review.md#116)。
+沒有設計時，依已接受的需求檢查並揭露缺少的背景。不新增階段或重新驗證產品目標。參見[審查檢查表（review.md，第 102 行）](../references/review.md#inspect-the-finished-result)。
 
-審查／檢查使用[適應式驗證（verification.md，第 1 行）](../references/verification.md#1)：找出合理且重要的違規情境，再選擇有需求依據、能揭露它且成本最低的檢查。狀態模型處理事件順序的缺口；形式方法只針對明確且後果重要的保證，說明假設／範圍，並另驗證實作與模型的對應。不要求每次都跑形式驗證或變異測試。
+[適應式驗證（verification.md，第 5 行）](../references/verification.md#choose-a-discriminating-check) 先找出適用的保證，再選擇能揭露可能違規、成本最低的檢查。優先使用專案既有工具或人工檢查。出現具體缺口時，可評估 XState、Stately Studio、性質測試、針對性變異測試或 TLA+/TLC。工具範例不授權安裝相依套件或上傳資料。形式驗證須說明假設與範圍，再另外確認實作是否對應模型。
+
+修改依狀態而異的行為前，即使關閉規劃也要列出允許的狀態轉移。審查者從程式碼還原實際轉移，並與已接受的規則比對。[狀態與順序（verification.md，第 41 行）](../references/verification.md#state-and-ordering)
+
+重大修正若能重現，應在獲准且可行時保留回歸測試。獲准稽核子系統時，以實際程式碼檢查已接受的保證，或明列證明缺口。也要查找缺乏回歸測試的重大或反覆出現的舊錯誤。唯讀稽核回報發現或交由主代理執行的檢查。[稽核規則（verification.md，第 19 行）](../references/verification.md#subsystem-audits)
 
 修正須保留需求／有效斷言及既有限制；沒有既定次數限制時，同一失敗修正兩次仍未成功便停止，且事先設定有限時間／資源。缺少證明不算通過。代理同意不能保證零回歸、免除人類決定／核准，或證明未量測的人類介入率低於 5%。不自動實驗，也不新增設定。
 
@@ -82,7 +86,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   Codex 可附理由裁定技術異議，並保留雙方立場。只有雙方接受相同最終內容才算共識；改版須重新確認。
 
-  缺少必要參與／有效盲寫草稿、權限／存取／預算，或須由擁有者決定時，成果仍屬暫定。不受 review-order 影響，不代表實作核准，也不能繞過關卡／必要證據。[規劃路徑（review.md，第 56 行）](../references/review.md#planning-routes)。
+  缺少必要參與／有效盲寫草稿、權限／存取／預算，或須由擁有者決定時，成果仍屬暫定。不受 review-order 影響，不代表實作核准，也不能繞過關卡／必要證據。[規劃路徑（review.md，第 58 行）](../references/review.md#planning-routes)。
 
 - **`advisors: <names>`** — 對於已指出、需要有系統調查的重大問題，主代理會在相依工作前選擇顧問；此命令可明確指定，例如 `advisors: requirements, explore`。參見[顧問派工單如何沿用共通參考文件](AG-GUIDE.tw.md#advisors-and-references)。可用角色：
 
@@ -370,9 +374,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 ## 常用做法
 
-諮詢、建立設計／追蹤文件、委派與模型選擇，是同一工作流程中的不同決定。已確定需要的規劃依下述原則選擇主代理或複雜工作路徑，包含 prepare-tasks 分組；這不會新增計畫或顧問階段。必要契約仍見[主代理規則（planning.md，第 1 行）](../references/planning.md)，最終審查檢查見 [review.md（review.md，第 100 行）](../references/review.md#inspect-the-finished-result)；選用顧問提供聚焦推理。
+諮詢、建立設計／追蹤文件、委派與模型選擇，是同一工作流程中的不同決定。已確定需要的規劃依下述原則選擇主代理或複雜工作路徑，包含 prepare-tasks 分組；這不會新增計畫或顧問階段。必要契約仍見[主代理規則（planning.md，第 1 行）](../references/planning.md)，最終審查檢查見 [review.md（review.md，第 102 行）](../references/review.md#inspect-the-finished-result)；選用顧問提供聚焦推理。
 
-規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 100 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
+規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 102 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
 
 這些檢查不新增文件、必要替代方案或審查階段；若無新的衝突證據，不重新開啟已定決策。
 
@@ -444,7 +448,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   聊天不得使用相對報告位置的 `../`。含空白的目標以 `<...>` 包住。
 
-  Reply 與子要求的引文會完整引用第一段，若超過 100 個 Unicode 碼位（含空白與標點），則取可安全引用的最長開頭。保留完整字素及原樣反引號，不加反斜線跳脫。若截斷造成反引號未成對，就截在該反引號之前。省略處加上 `...`，並遮蔽憑證。保留完整 Ask 輸入。若引文仍無法辨識原要求，就直接連到原始 Ask。
+  簡短開頭與它所引介的要求放在同一引文。依語意與結構分開引用不同要求、修正及子要求。先遮蔽憑證。Reply 的每個引文會將同一要求或子要求內的換行、空白行及相鄰縮排合併成單一空格。能容納時引用完整要求，若超過 100 個 Unicode 碼位（含空白與標點），則取可安全引用的最長開頭。保留完整字素及原樣反引號，不加反斜線跳脫。若截斷造成反引號未成對，就截在該反引號之前。省略處加上 `...`。保留完整 Ask 輸入。若引文仍無法辨識原要求，就直接連到原始 Ask。
 
   答案另存於 devlog 外的報告／檔案時，在回答標題正下方引述每個原始問題至少前 50 個 Unicode 碼位；不足 50 個則完整引述。保留原文與組合字元，省略處加 `...`、遮蔽憑證，合併回答仍逐題引述。文件必要開頭、Reply 摘錄與歷史內容維持不變。見[問題脈絡（writing.md，第 29 行）](../references/writing.md#29)。
 
@@ -550,7 +554,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   - `host` — 目前主代理直接處理，不探測；揭露主代理撰寫與缺少的偏好角色。
 
-- **`review-order`** — 一般順序；對於已要求的獨立審查，[規劃者多樣性（review.md，第 100 行）](../references/review.md#inspect-the-finished-result) 優先選用與已知主要規劃者不同的模型家族，其次選另一個已設定且支援的模型。主代理可揭露後重新選擇一般預設；任務層級硬性限制優先，同家族／模型仍可使用，但須揭露限制。
+- **`review-order`** — 一般順序；對於已要求的獨立審查，[規劃者多樣性（review.md，第 102 行）](../references/review.md#inspect-the-finished-result) 優先選用與已知主要規劃者不同的模型家族，其次選另一個已設定且支援的模型。主代理可揭露後重新選擇一般預設；任務層級硬性限制優先，同家族／模型仍可使用，但須揭露限制。
 
   - `external` — 對應方 CLI → 全新脈絡原生代理 → 標明的主代理備援；預設。
 
@@ -584,7 +588,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 明確的任務供應者／模型／推理強度、隱私、唯讀與獨立性要求優先。可用的獨立路徑先於主代理備援；主代理審查不能證明獨立性，在 host 順序下仍要求獨立審查時，使用全新原生脈絡。
 
-Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（review.md，第 100 行）](../references/review.md#inspect-the-finished-result)。
+Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（review.md，第 102 行）](../references/review.md#inspect-the-finished-result)。
 
 新設定使用 `gpt-latest-<family>/<effort>` 或 `claude-latest-<family>/<effort>`。例如，`gpt-latest-sol/high` 會選用查得到且支援高推理強度的最新穩定 Sol 模型。填入實際配對即可鎖定兩個值。派工時才查詢，保留設定值，無法驗證符合條件的配對就暫停派工。重試沿用已儲存的配對。獨立執行的 looper 透過 Codex 與 Claude CLI 支援選擇器。其他 looper 路徑請填入實際配對。[執行代理設定（review.md，第 11 行）](../references/review.md#worker-settings)。
 

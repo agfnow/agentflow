@@ -2,10 +2,10 @@
 name: agentflow
 description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, slide-guides, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
 metadata:
-  version: "9.1.15"
+  version: "9.1.16"
 ---
 
-# Agentflow 9.1.15
+# Agentflow 9.1.16
 
 Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Infer goals as hypotheses; recommend useful directions and surface consequential next needs without expanding execution scope. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to new user-facing text, including template labels. Write machine-facing instructions and native/external worker prompts in English; preserve original quoted inputs/source and specify user-facing output language separately. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors. Apply [evidence storage](references/session.md#evidence-storage) throughout: retain produced work files and save every already-needed draft, including in-session drafts, even with save-evidence off.
 
@@ -45,7 +45,7 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Spec out](references/spec-out.md): load only for an explicit, unquoted `spec-out [request]` invocation, never from task size, ordinary planning, `spec` advice, quoted examples or `eli5:` payloads. Continue the same authorized draft design with the bundled template toward an implementation-ready design and tracker; bare invocation uses an unambiguous active target or asks without creating one. Activation adds no implementation authority.
 
-- [Adaptive verification](references/verification.md): before selecting validation for consequential plan criteria, executing implementation checks/repairs or reviewing results. Share one failure-driven method; full deep review retains its triggers, routes and waivers. No idle/Q&A loading or new stage.
+- [Adaptive verification](references/verification.md): before selecting validation for consequential plan criteria, executing implementation checks/repairs, reviewing results or auditing a subsystem. Share one failure-driven method; full deep review retains its triggers, routes and waivers. No idle/Q&A loading or new stage.
 
 - [Deep review](references/deep-review.md): load only for an explicit invocation with a resolved target or [automatic mid/high routing](references/review.md#risk-triage); substantial inspection prefers fresh context under its route/waiver/looper rules.
 
