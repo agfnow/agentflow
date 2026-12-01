@@ -478,7 +478,9 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Stagehand/`browse` control real browsers without plugins/connectors; missing plugin access does not block them. Read the rules before tool selection; check actual prerequisites/startup before reporting a blocker, respecting explicit higher-priority restrictions.
 
-  [Browser testing (browser-testing.md, line 1)](../references/browser-testing.md) covers owned local/headless sessions, access safeguards and actual journey evidence. No new advisor or permission.
+  [Browser testing (browser-testing.md, line 1)](../references/browser-testing.md) covers session ownership, access authority, and journey evidence. It grants no new permission or advisor.
+
+  For an authorized [headed retry (browser-testing.md, line 15)](../references/browser-testing.md#headed-retry), retry a headless site block once if the site allows it. Use a small temporary window sized for the task and display, preferring the top-left of an external display. Minimize promptly for unattended retries.
 
 ## `ag.json` → `switches` — alphabetical
 

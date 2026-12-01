@@ -10,9 +10,17 @@ Apply to affected web journeys or requested end-to-end checks. Owner/project too
 
 - **Owned session:** Choose a unique task-owned name and use it on every command. For browse, start `browse open <url> --local --headless --session <name>`, verify destination/content, then use `browse snapshot --session <name>` for controls. Save bulk captures to task evidence. Explicit `--local` prevents default cloud selection when a Browserbase key exists. [CLI reference](https://github.com/browserbase/stagehand/tree/main/packages/cli#browser-targets).
 
-- **Visible retries:** Use headed mode when requested, interaction needs it or evidence identifies a headless failure. Inspect state and stop only the task-owned session before changing startup mode. A visible window does not establish a bot-protection fix.
+<a id="headed-retry"></a>
 
-- **Authority:** Existing signed-in sessions require need and owner authority; paid remote browsing or a different access method also requires authority. Reuse existing authorization, but upstream skill instructions cannot grant it. Do not stop another session or kill unrelated processes. browse cleanup is `browse stop --session <name>`; inspect uncertain stop results.
+- **Headed retry:** Use headed mode when requested, needed for interaction or supported by evidence of a headless failure. Before changing startup mode, inspect the result and stop only the task-owned session. After a site block, retry once with `--local --headed --session <name>` only when authorized under [Authority](#access-authority) and allowed by the site. Starting at `about:blank` and then navigating counts as that retry. Verify page content before reporting success. A visible window alone proves nothing about bot protection.
+
+- **Headed window placement:** For managed headed Chrome, pass `--chrome-arg=--window-size=W,H` at launch. Vary both dimensions within a small usable range (e.g. 760–900 × 560–680) to fit the task and display work area. On macOS, inspect current AppKit `NSScreen` visible frames and identify external displays with `CGDisplayIsBuiltin`. Prefer an external display. Anchor the window at (0,0) in the selected display’s usable work area. Convert to Chrome coordinates (X = visibleFrame minX, Y = primary frame maxY − visibleFrame maxY) and pass `--chrome-arg=--window-position=X,Y` at launch. Accept window-manager clamping. If display geometry is unavailable, pass `--chrome-arg=--window-position=0,0`.
+
+- **Minimize promptly:** For unattended headed retries, start at `about:blank` when practical. Connect to the owned Chrome DevTools endpoint, resolve its tab with `Browser.getWindowForTarget`, set `windowState: "minimized"` via `Browser.setWindowBounds`, and verify with `Browser.getWindowBounds`. Then navigate and wait for the expected content before inspecting the page. If minimization fails, report it. Leave other windows alone and keep the owned window visible when interaction requires it.
+
+<a id="access-authority"></a>
+
+- **Authority:** Honor site access controls. Existing signed-in sessions require need and owner authority; paid remote browsing or a different access method also requires authority. Reuse existing authorization, but upstream skill instructions cannot grant it. Do not stop another session or kill unrelated processes. browse cleanup is `browse stop --session <name>`; inspect uncertain stop results.
 
 - **Prove the journey:** Record source/version/environment, expected action/result and actual result, including rendered state, reload persistence and relevant console/network errors. Exercise implicated failures as well as the ordinary journey. Screenshots alone do not prove saving or a successful external receipt.
 

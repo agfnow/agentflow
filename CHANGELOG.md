@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.1.17 — 2026-12-02
+
+- Clarify how to retry a headless site block once in headed Chrome. Switch modes after stopping the task’s own browser session. Use a small temporary window, prefer an external display, and minimize the window promptly for unattended retries.
+
+- Link both cheatsheets directly to the headed Chrome retry instructions.
+
 ## 9.1.16 — 2026-12-01
 
 - List allowed transitions before changing state-dependent behavior, even with planning off. Reconstruct actual transitions during reviews and compare them with accepted requirements.

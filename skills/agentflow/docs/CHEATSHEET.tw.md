@@ -482,7 +482,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   Stagehand／`browse` 可操作真正的瀏覽器，不依賴外掛／連接器；缺少外掛存取不會阻擋這些途徑。選工具前先讀規則，回報阻礙前檢查實際前置條件／啟動結果，並遵守更高優先的明確限制。
 
-  [瀏覽器測試（browser-testing.md，第 1 行）](../references/browser-testing.md) 涵蓋自有本機／無頭工作階段、存取防護與實際操作流程證據。不新增顧問或權限。
+  [瀏覽器測試（browser-testing.md，第 1 行）](../references/browser-testing.md) 涵蓋工作專屬的瀏覽器工作階段、存取權限與操作流程的驗證證據。這些規則不會授予新權限或指派顧問。
+
+  無頭 Chrome 遭網站阻擋時，在已取得授權且網站允許的情況下，可改用[有視窗模式重試一次（browser-testing.md，第 15 行）](../references/browser-testing.md#headed-retry)。依工作需求與螢幕可用區域調整臨時小視窗的尺寸，優先放在外接螢幕可用區域的左上角。無須人工互動時，盡快將視窗最小化。
 
 <a id="agjson--switches--alphabetical"></a>
 
