@@ -374,6 +374,8 @@ Advice, design/tracker creation, delegation and model choice are separate decisi
 
 Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 102)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
 
+The result briefly names advanced techniques actually used in implementation or review, such as statecharts, property tests, or targeted mutation. It explains what each method helped decide or check, the outcome, and important limits. Routine unit and end-to-end tests alone need no such note. [Reporting rule (verification.md, line 83)](../references/verification.md#acceptance-and-claims)
+
 These checks add no document, mandatory alternative or review stage and do not reopen settled decisions without new conflicting evidence.
 
 - **Small edit:** `fast-lane fix the README typo`.
@@ -428,11 +430,15 @@ These checks add no document, mandatory alternative or review stage and do not r
 
 - **Ask rounds:** Prefix every new Ask heading with standalone `---`, one blank line before and after, including initial and feature notebooks; preserve existing history. See [notebook rules (delivery.md, line 5)](../references/delivery.md#notebook-and-delivery).
 
-- **Replies/reports:** [Ultimate comprehension first (writing.md, line 1)](../references/writing.md): brevity/formatting/terminology serve understanding. Every `design.md` and report of any kind starts with a brief, conversational, plain-language overview of the whole subject’s structure and operation, giving an unfamiliar reader a high-level mental model. Conclusions follow in plain words. The opening overview may be a short paragraph or bullet. Put each item in a long series on its own line, with nested bullets under a shared label.
+- **Replies/reports:** [Clear answers and reports (writing.md, line 1)](../references/writing.md): brevity/formatting/terminology serve understanding. Every `design.md` and report of any kind starts with a brief, conversational, plain-language overview of the whole subject’s structure and operation, giving an unfamiliar reader a high-level mental model. Conclusions follow in plain words. The opening overview may be a short paragraph or bullet. Put each item in a long series on its own line, with nested bullets under a shared label.
+
+  Give each prerequisite when it first matters. Open each block with its main point, then explain or qualify it. For actions, say who acts, what they do and what to expect. Check that readers can follow the explanation and act on it. [Writing method (writing.md, line 5)](../references/writing.md#choose-the-readers-path)
 
   Explain what readers will learn and why it matters. In long or multi-audience documents, put compact linked contents and purpose-based reading paths after the opening overview and any key answer, before detail: where to start, what matters and what can be skipped. Explain how the main parts help; short documents serving one audience need only a clear opening and headings. See [reading guidance (writing.md, line 11)](../references/writing.md#11).
 
-  In new CJK prose, use one space between adjacent CJK characters and English words or numbers, e.g. `檔內 Signoff 均不能 123 項比對`. Preserve quotations, code, exact identifiers, paths, fixed syntax and historical content. See [CJK spacing (writing.md, line 17)](../references/writing.md#17).
+  If you flag a devlog or report as unclear, wordy, too terse, or indirect, the agent revises it. With owner authorization to edit the writing guide, the agent can add a generic before-and-after example there with sensitive details removed. See [writing corrections (writing.md, line 50)](../references/writing.md#writing-corrections-from-reader-feedback).
+
+  In new CJK prose, use one space between adjacent CJK characters and English words or numbers, e.g. `檔內 Signoff 均不能 123 項比對`. Preserve quotations, code, exact identifiers, paths, fixed syntax and historical content. See [CJK spacing (writing.md, line 25)](../references/writing.md#25).
 
   Before every delivery, check that the intended reader can explain the result, relevant responsibilities, significance and needed decision/action without guessing or opening links; clarify or rewrite gaps.
 

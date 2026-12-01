@@ -1,5 +1,14 @@
 # Changelog
 
+## 9.1.18 — 2026-12-02
+
+- Organize writing guidance around what readers need to understand next. Lead each block with its point, make responsibilities and expected results explicit, and check that readers can follow the explanation and act on it.
+
+- Update the English and Traditional Chinese guides and cheatsheets. Preserve the existing writing examples and devlog excerpt rules.
+- Add before-and-after examples based on reader feedback. Adding new examples to the guide requires the owner’s authorization to edit it.
+
+- Report advanced implementation or review techniques when used, including what each technique checked, the outcome and any material limit.
+
 ## 9.1.17 — 2026-12-02
 
 - Clarify how to retry a headless site block once in headed Chrome. Switch modes after stopping the task’s own browser session. Use a small temporary window, prefer an external display, and minimize the window promptly for unattended retries.

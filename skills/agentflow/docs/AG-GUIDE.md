@@ -1,4 +1,4 @@
-# Agentflow 9.1.17 — everyday guide
+# Agentflow 9.1.18 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -130,6 +130,8 @@ With the default `inline-reply: off`, the full answer stays in Reply and chat en
 ```
 
 Open that notebook to read the answer. Set `inline-reply: on` for full chat answers, or explicitly request this answer in chat or the terminal. Discussing future output or saying “show me” alone does not change the destination.
+
+A short Reply gives you the answer and any limit that changes it. A report first shows how the subject works, then gives the findings. The agent checks whether you can follow the explanation and tell who acts next. [Writing guide, writing.md, line 5](../references/writing.md#choose-the-readers-path)
 
 When an answer goes in a separate report, its heading is followed by enough of your original question to identify what it answers. The exact rule is at [writing.md, line 29](../references/writing.md#29).
 
@@ -384,6 +386,8 @@ The agent starts with tools already available in the project. For a specific gap
 When feasible, the agent keeps a focused regression for a reproducible consequential fix. In an authorized subsystem audit, it checks accepted guarantees against real code and searches for serious or recurring bugs that lack regression coverage. A read-only reviewer reports findings or asks the host to run a check. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
 Authorized repairs preserve requirements and assertions, rerun affected checks and required review, and honor existing limits. Otherwise the agent stops after two unsuccessful repairs of the same failure, with finite time/resource limits chosen before repair. Missing proof, new authority needs and unresolved consequential decisions stop dependent work.
+
+When the agent uses an advanced technique for implementation or review, including design work that informed the code, the result names it and briefly explains what it helped decide or check, the outcome, and any important limits. Routine unit and end-to-end tests alone do not trigger this disclosure. [Reporting rule (verification.md, line 83)](../references/verification.md#acceptance-and-claims)
 
 These changes strengthen review without guaranteeing zero regressions or removing required human decisions/approvals. No automation-rate experiment runs automatically; a less-than-5% human-involvement claim needs representative measurements and uncertainty. See [adaptive verification (verification.md, line 1)](../references/verification.md#1).
 
