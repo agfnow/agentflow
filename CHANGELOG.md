@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.1.19 — 2026-12-06
+
+- Compare material changes with accepted requirements and check test diffs for lost behavioral coverage during ordinary result review.
+
+- Prefer deterministic decision logic for consequential new or rewritten code. Verify core rules independently and test persistence, effects and recovery at their actual boundaries.
+
+- Add opt-in protected-branch approval. High-risk changes need approval of the exact checked candidate before it advances a protected ref. Terminal feature merges and looper runs defer enabled targets to the host.
+
 ## 9.1.18 — 2026-12-02
 
 - Organize writing guidance around what readers need to understand next. Lead each block with its point, make responsibilities and expected results explicit, and check that readers can follow the explanation and act on it.

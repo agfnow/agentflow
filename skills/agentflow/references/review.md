@@ -117,6 +117,10 @@ For result review, use the following inputs/checks with the selected reviewer, i
 
 - **Intent and decisions:** For implementation review, including retrospective review, trace accepted `design.md` goals/acceptance criteria to code/tests and material mechanisms back to an accepted purpose. Judge consequential decisions/tradeoffs against those goals/constraints, including failure paths and simpler adequate choices; flag mismatches, unsupported mechanisms and missing proof without inventing intent. Without a design, use original requirements/accepted decisions and disclose missing context; do not create a design or revalidate product goals.
 
+- **Accepted contract:** Compare changed requirements, acceptance criteria, invariants and transition behavior with the accepted revision. Reuse a versioned baseline; if unavailable, use the original owner requirements and decisions and disclose the gap. Block acceptance of unauthorized material changes.
+
+- **Test changes:** Compare changed and removed tests with accepted behavior and replacement coverage. Check weaker assertions, lost rejection/failure cases and mocks that remove meaningful boundary coverage. Require requirement-based justification for changed expectations and replacement proof for lost coverage.
+
 - **Minimality:** Read and apply the same [Check](simple-check.md#check) to the design’s Minimality check and final patch. Challenge unsupported scope and substantial mechanisms with concrete simpler replacements; preserve required outcomes/safeguards and compare total burden. Existing review routes/stages remain; do not invoke the explicit command or add workers solely for this checklist.
 
 - **Verification strength:** Apply [adaptive verification](verification.md): challenge requirement-derived expected results, name plausible consequential violations still unproved and select the cheapest discriminating checks. Use state/model/formal methods for their named gaps, with explicit scope and implementation correspondence; agreement alone is no proof. Reuse matching host evidence without assuming it covers missing behavior.

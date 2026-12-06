@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const { spawnSync } = require('node:child_process')
-const { inspect_path } = require('./looper-state')
+const { inspect_path, require_host_for_protected_ref } = require('./looper-state')
 
 const git = (cwd, args, trim = true) => {
   const result = spawnSync(process.platform === 'win32' ? require('./looper-agent').resolve_command(['git.exe'])[0] : 'git', ['-c', `core.hooksPath=${process.platform === 'win32' ? 'NUL' : '/dev/null'}`, '--literal-pathspecs', ...args], {
@@ -280,13 +280,15 @@ function land(queue, attempt, save, validate_inputs = () => {}) {
     attempt.landing_reflog = { count: log.length, sha256: crypto.createHash('sha256').update(JSON.stringify(log)).digest('hex') }
   }
   attempt.phase = 'landing'
-  save() // A crash after ff is reconciled against this exact checked result.
+  save() // Reconcile a crash or a host landing after policy deferral against this exact checked result.
   validate_inputs()
   no_operation(attempt.worktree)
   if (head(attempt.worktree) !== attempt.result || changed(attempt.worktree).length)
     throw Error('Verified integration candidate changed before landing')
   if (git(queue.repo, ['diff', '--cached', '--name-only'])) throw Error('Target has staged owner edits; preserve and reconcile')
   target_safe(queue) // The intent save may yield to another target writer.
+  require_host_for_protected_ref(git, queue.repo, attempt.base, `refs/heads/${queue.target_branch}`)
+  target_safe(queue)
   git(queue.repo, ['merge', '--ff-only', attempt.result])
 }
 module.exports = { git, head, oid, safe_id, no_operation, changed, regular_paths,

@@ -1,4 +1,4 @@
-# Agentflow v9.1.18
+# Agentflow v9.1.19
 
 [English](README.md) · **繁體中文**
 
@@ -73,6 +73,8 @@ godev 改善歡迎頁面。保留現有連結，發佈前先讓我檢查。
 - `fast-lane <工作>` 由主代理直接處理；`skip-review <工作>` 由主代理自行審查。必要檢查與你明確要求的核准仍保留。
 
 - 成果審查會評定風險。中、高風險變更會針對缺口檢查；答案呈現影響判斷的缺口、須由人處理的敏感動作及實際核准要求。例行審查細節只存於已啟用的證據。任何風險等級都可用 `deep-review [target]` 明確要求。[深入審查指南](skills/agentflow/docs/AG-GUIDE.tw.md#風險分級與深入審查)。
+
+- 啟用 `gate-risk` 後，高風險變更須先取得擁有者對確切且已檢查的 commit 的核准，才能推進受保護分支。終端機功能合併與 looper 會先停下，由主代理接手。[核准關卡](skills/agentflow/docs/AG-GUIDE.tw.md#核准關卡)。
 
 - `switches.save-evidence` 預設 `off`：檢查／審查仍執行，但不另存每輪證據，一般復原也不讀取。`on` 保存有用的最少證據。既有歷史與必要操作紀錄保留；不可改存其他位置，也不補寫過去。[儲存細節](skills/agentflow/references/session.md#evidence-storage)。
 
@@ -211,7 +213,7 @@ v8 與 v9 也共用 `agentflow` 技能名稱及 `.agentflow/` 專案目錄。同
 
 ## 設定與限制
 
-專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 14，與套件版本 9.1.18 分開。
+專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 14，與套件版本 9.1.19 分開。
 
 `use-lang` 決定新增文字的語言，`plan-mode` 決定何時建立規劃文件。需求與做法清楚、風險低時，主代理直接規劃。複雜規劃採用 `plan-order`；需要其他代理時，優先由 Claude 起草，再由 Codex 質疑、修正並產出最終計畫。明確指定的路徑或設定的 `3ways` 優先；`plan-order: host` 則由主代理規劃。
 

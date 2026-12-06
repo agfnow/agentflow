@@ -20,11 +20,15 @@ If skipped old evidence contains essential recovery state, the host names the bl
 
 Implementation reviews, including retrospective reviews, check **intent and decisions**: accepted design goals/criteria → code/tests; material mechanisms → accepted purpose. Assess tradeoffs, failures and simpler adequate choices; flag mismatches and missing proof.
 
+Reviewers compare changed requirements, acceptance criteria, invariants and transitions with the accepted revision. They also compare changed or removed tests with replacement coverage, including assertions, rejected cases, failures and real boundaries.
+
 Without a design, use accepted requirements and disclose missing context. No extra stage or product-goal revalidation. [Review checklist (review.md, line 102)](../references/review.md#inspect-the-finished-result).
 
 [Adaptive verification (verification.md, line 5)](../references/verification.md#choose-a-discriminating-check) screens relevant guarantees and selects the cheapest check that can expose a plausible violation. Start with project tools or manual checks. Consider XState, Stately Studio, property tests, targeted mutation or TLA+/TLC when they fit a specific gap. Tool examples grant no permission to install dependencies or upload data. Formal results need explicit assumptions and bounds, plus a separate check against the implementation.
 
 Before changing state-dependent behavior, list allowed transitions even when planning is off. Reviewers reconstruct actual transitions and compare them with the accepted rules. [State and ordering (verification.md, line 41)](../references/verification.md#state-and-ordering)
+
+For new or substantially rewritten consequential logic, prefer deterministic decisions with I/O and effect execution kept separate. Test core rules with examples, properties and targeted models or mutations where useful. Check ordering, retries, idempotency and crash recovery at the real effect and persistence boundaries. Replay authorized inputs where useful. [Functional core and imperative shell](../references/verification.md#functional-core-and-imperative-shell).
 
 Keep a focused regression test for each reproducible consequential fix when authorized and feasible. In an authorized subsystem audit, check accepted guarantees against real code or state the proof gap. Look for serious or recurring past bugs without regression coverage. Read-only audits return findings or probes for the host. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
@@ -374,7 +378,7 @@ Advice, design/tracker creation, delegation and model choice are separate decisi
 
 Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 102)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
 
-The result briefly names advanced techniques actually used in implementation or review, such as statecharts, property tests, or targeted mutation. It explains what each method helped decide or check, the outcome, and important limits. Routine unit and end-to-end tests alone need no such note. [Reporting rule (verification.md, line 83)](../references/verification.md#acceptance-and-claims)
+The result briefly names advanced techniques actually used in implementation or review, such as statecharts, property tests, or targeted mutation. It explains what each method helped decide or check, the outcome, and important limits. Routine unit and end-to-end tests alone need no such note. [Reporting rule (verification.md, line 93)](../references/verification.md#acceptance-and-claims)
 
 These checks add no document, mandatory alternative or review stage and do not reopen settled decisions without new conflicting evidence.
 
@@ -402,7 +406,7 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Each Reply is saved as its batch completes; the final receipt names the latest completed Ask, or inline-on displays all newly completed Replies in order before that receipt; include required notices from every newly completed batch in order.
 
-- **Rename/archive:** Above 750 lines or on request, append older completed rounds to one adjacent `<notebook-stem>.archive.md`; preserve prior history, unresolved work and latest completed round. No numbered era files. Explicit notebook rename includes that archive.
+- **Rename/archive** — Above 750 lines or on request, append all eligible older completed rounds to one adjacent `<notebook-stem>.archive.md`. Keep unresolved work and the latest completed round live. Update maintained citations, including the invariant registry, and preserve historical links with verified forwarding entries outside STATUS where needed. STATUS shows one archive pointer. Explicit notebook rename includes the archive. [Archive rules](../references/delivery.md#notebook-and-delivery)
 
 - **Fresh folder:** `godev`; Git is optional: before setup writes, ask in chat (even with `inline-reply: off`) unless already explicitly chosen. Yes initializes Git; no continues without Git; no answer waits. Failures require inspected recovery; approval excludes pre-existing unrelated files, remotes and publication.
 
@@ -517,6 +521,8 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 - **`auto-push`** — `on`: push authorized commits to verified remote/branch; `off`: no automatic push. Default `on`; does not enable commits.
 
 - **`gate-design`** — `on`: await design approval before implementation; `off`: no added gate. Default `off`; requires a design under optional/must; conflicts with `plan-mode: off` and stops dependent work for a choice.
+
+- **`gate-risk`** — `off|high`, default `off`. In the target’s committed config, list exact branches in `protected-refs`. High-risk advancement requires owner approval of the checked candidate and action. Terminal feature merge and looper defer enabled targets to the host. Changed policy, candidate or target tip invalidates approval. [Approval procedure](../references/planning.md#protected-branch-approval)
 
 - **`gate-tracker`** — `on`: await checked-result approval before final delivery; `off`: no added gate. Default `off`; the gate applies to task trackers, with an exception for trackers used only to store pending batches. Feature integration prerequisites remain.
 

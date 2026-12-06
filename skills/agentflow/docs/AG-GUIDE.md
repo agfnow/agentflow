@@ -1,4 +1,4 @@
-# Agentflow 9.1.18 — everyday guide
+# Agentflow 9.1.19 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -163,7 +163,9 @@ Evidence storage is separate from saving mode. Records needed to retry feature o
 
 An explicit request to save a named deliverable still applies. Turning evidence storage on affects future work; it does not recreate missing history.
 
-Above 750 notebook lines, or on request, older completed rounds can move into one adjacent `<notebook-stem>.archive.md`. Unresolved work and the latest completed round remain live. An explicit notebook rename includes its archive and preserves history.
+Above 750 notebook lines, or on request, Agentflow moves all eligible older completed rounds into one adjacent `<notebook-stem>.archive.md`. Unresolved work and the latest completed round remain live. An explicit notebook rename includes its archive and preserves history.
+
+When rounds move, Agentflow updates citations in maintained records such as the system invariant registry. Links in historical text keep their original wording and can lead through a forwarding link outside STATUS. STATUS shows one link to the archive. If a link cannot be preserved and verified, the affected round stays live. [Archive rules](../references/delivery.md#notebook-and-delivery)
 
 `backlog.md` holds future work: `proposed` means suggested, and `deferred` means accepted but postponed. Ask to review the backlog and select work before execution; an entry grants no implementation authority.
 
@@ -351,6 +353,8 @@ The host first checks the work. Changed code, operational prompts, product artif
 
 Implementation reviews, including retrospective reviews, check **intent and decisions**: trace accepted design goals and acceptance criteria to code/tests, and material mechanisms back to an accepted purpose. Reviewers assess consequential tradeoffs, failure paths and simpler adequate choices, flagging mismatches, unsupported mechanisms and missing proof without inventing intent.
 
+Reviewers compare changed requirements, acceptance criteria, invariants and transitions with the accepted revision. They also compare changed or removed tests with replacement coverage, including assertions, rejected cases, failures and real boundaries.
+
 Without a design, they use accepted requirements and disclose missing context; they do not create a design. This adds no review stage or product-goal revalidation. See the [review checklist (review.md, line 102)](../references/review.md#inspect-the-finished-result).
 
 `review-order` defaults to `external`: counterpart CLI, then fresh native agent, then disclosed host fallback. Separate review prefers a different known planner family when supported, then another configured model. Repeated or unknown identity is disclosed; it is not proof of diversity.
@@ -375,7 +379,7 @@ Every review of an implementation result, including a retrospective review, stat
 
 In the devlog Reply, look just before Questions for a flush-left paragraph that introduces the change’s risk assessment as a reference for human code review.
 
-The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 136)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
+The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 140)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
 
 Checks are selected by the failure they can expose. For a consequential requirement that remains unproved, the agent chooses the cheapest check that distinguishes correct behavior from a plausible defect. It can use examples, properties, reference comparisons, input fuzzing, targeted mutation or integration/failure tests; these are options, not a fixed tool sequence.
 
@@ -383,11 +387,13 @@ Before changing state-dependent behavior such as cancellation or retries, the ag
 
 The agent starts with tools already available in the project. For a specific gap, it can evaluate XState for executable models, Stately Studio for diagrams, or TLA+/TLC for ordering and recovery. Tool examples grant no permission to install dependencies or upload data. Formal results cover stated properties and assumptions. Showing that production code matches the model takes a separate check. [Tool selection (verification.md, line 13)](../references/verification.md#tool-discovery)
 
+For new or substantially rewritten consequential logic, prefer deterministic decisions with I/O and effect execution kept separate. Test core rules with examples, properties and targeted models or mutations where useful. Check ordering, retries, idempotency and crash recovery at the real effect and persistence boundaries. Replay authorized inputs where useful. [Functional core and imperative shell](../references/verification.md#functional-core-and-imperative-shell).
+
 When feasible, the agent keeps a focused regression for a reproducible consequential fix. In an authorized subsystem audit, it checks accepted guarantees against real code and searches for serious or recurring bugs that lack regression coverage. A read-only reviewer reports findings or asks the host to run a check. [Audit rules (verification.md, line 19)](../references/verification.md#subsystem-audits)
 
 Authorized repairs preserve requirements and assertions, rerun affected checks and required review, and honor existing limits. Otherwise the agent stops after two unsuccessful repairs of the same failure, with finite time/resource limits chosen before repair. Missing proof, new authority needs and unresolved consequential decisions stop dependent work.
 
-When the agent uses an advanced technique for implementation or review, including design work that informed the code, the result names it and briefly explains what it helped decide or check, the outcome, and any important limits. Routine unit and end-to-end tests alone do not trigger this disclosure. [Reporting rule (verification.md, line 83)](../references/verification.md#acceptance-and-claims)
+When the agent uses an advanced technique for implementation or review, including design work that informed the code, the result names it and briefly explains what it helped decide or check, the outcome, and any important limits. Routine unit and end-to-end tests alone do not trigger this disclosure. [Reporting rule (verification.md, line 93)](../references/verification.md#acceptance-and-claims)
 
 These changes strengthen review without guaranteeing zero regressions or removing required human decisions/approvals. No automation-rate experiment runs automatically; a less-than-5% human-involvement claim needs representative measurements and uncertainty. See [adaptive verification (verification.md, line 1)](../references/verification.md#1).
 
@@ -395,7 +401,9 @@ These changes strengthen review without guaranteeing zero regressions or removin
 
 `gate-design: on` requires design approval before implementation and conflicts with `plan-mode: off`. `gate-tracker: on` requires approval of checked results before final delivery when a task tracker exists. A tracker created only to store pending batches does not trigger this gate.
 
-Both gates default off. An empty answer never approves; an unchanged result already approved needs no repeated permission. See the [settings reference](CHEATSHEET.md#agjson--switches--alphabetical) and [agent planning](../references/planning.md#planning-modes-and-gates) / [review rules](../references/review.md).
+Set `switches.gate-risk` to `high` and list full branch refs such as `["refs/heads/main"]` in `protected-refs` in the target’s committed configuration. The host checks high-risk changes off the branch and waits for owner approval of the exact candidate and action. A changed target tip, candidate or applicable policy requires renewed approval. Terminal feature merges and looper runs stop before advancing an enabled target and hand off to the host. Use repository enforcement for other writers to shared remotes. [Protected-branch approval](../references/planning.md#protected-branch-approval).
+
+All three gates default to `off`. An empty answer never approves; an unchanged result already approved needs no repeated permission. See the [settings reference](CHEATSHEET.md#agjson--switches--alphabetical) and [agent planning](../references/planning.md#planning-modes-and-gates) / [review rules](../references/review.md).
 
 ## Work on a separate feature
 

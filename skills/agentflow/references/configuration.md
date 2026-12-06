@@ -26,6 +26,10 @@ Terminal feature notebook writes support English/Traditional Chinese; unsupporte
 
 Optional top-level `default-editor` is a nonempty executable name/path, default `vscode` (runs `code`). Feature CLI `new-feature --open` passes its notebook as one argument with inherited terminal IO; other values run literally, without shell parsing or embedded arguments. Invalid values stop before feature mutation; launch failure warns after successful preparation. Missing values use the default without migration or a schema change. Example: `"default-editor": "vim"` or `"default-editor": "/opt/my editor/bin/edit"`. This setting grants no automatic opening or installed-binding update.
 
+## Protected-branch policy
+
+Optional `switches.gate-risk` accepts `off|high` (default `off`); optional top-level `protected-refs` is a list of unique exact Git branch refs (e.g. `["refs/heads/main"]`). `high` requires a nonempty list. No globs, feature override, schema bump or migration on omission. For each ref update, resolve policy from the destination's exact pre-change commit: find the single canonical regular `ag.json` whose effective `ag-dir` matches its parent, ignoring dependencies, isolated records and nested repositories. No configuration means off where absence is verified; invalid or ambiguous policy stops. Configure each destination before enabling; an uncommitted setting alone cannot establish or disable the gate. See [approval and writer coverage](planning.md#protected-branch-approval).
+
 ## Automatic migration
 
 Apply [upkeep migration](upkeep.md#automatic-migration) only when a documented legacy schema/key or relocation requires it; unchanged current input causes no write. Off-record/read-only/delegated/isolated contexts defer automatic writes; compatible legacy mappings may be interpreted in memory; deferred missing saving-mode/save-evidence use off, invalid values still stop. Explicit off-record config edits retain their own authority without workflow records.

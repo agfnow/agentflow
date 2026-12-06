@@ -1,4 +1,4 @@
-# Agentflow v9.1.18
+# Agentflow v9.1.19
 
 **English** · [繁體中文](README.zh-tw.md)
 
@@ -73,6 +73,8 @@ Open that file to read the answer. Set `inline-reply: on` for full saved answers
 - Use `fast-lane <task>` for direct host work, or `skip-review <task>` for host review. Required checks and explicit approvals still apply.
 
 - Result review assigns a risk level. Mid/high changes receive targeted checks; answers surface decision-changing gaps, sensitive human actions and actual approval requests. Routine review details stay only in enabled evidence. Use `deep-review [target]` to request it at any risk. [Deep review guide](skills/agentflow/docs/AG-GUIDE.md#risk-triage-and-deep-review).
+
+- The opt-in `gate-risk` setting requires approval of the exact checked high-risk commit before it advances a protected branch. Terminal feature merge and looper hand enabled targets to the host. [Approval gates](skills/agentflow/docs/AG-GUIDE.md#approval-gates).
 
 - `switches.save-evidence` defaults `off`: checks/review continue without separate round-proof storage or ordinary recovery reads. `on` keeps minimal useful evidence. Existing history and necessary operational records remain; no alternate proof sink or backfill. [Storage details](skills/agentflow/references/session.md#evidence-storage).
 
@@ -211,7 +213,7 @@ Both v8 and v9 also use the skill name `agentflow` and project directory `.agent
 
 ## Configuration and limits
 
-Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 14 is separate from package version 9.1.18.
+Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 14 is separate from package version 9.1.19.
 
 Use `use-lang` for new human-facing text and `plan-mode` for when to create planning documents. Simple, understood, low-risk plans stay with the host. Complex planning uses `plan-order`; worker routes prefer a Claude draft followed by Codex review, correction and the final plan. An explicit route or configured `3ways` takes precedence; `plan-order: host` keeps planning with the host.
 

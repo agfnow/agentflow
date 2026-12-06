@@ -88,7 +88,7 @@ This is a source-backed comparison, not proof of a migrated real project, provid
 
 **Before:** consequential work used Design Go/Result Go boundaries. `away-gates` could supply those gates after evidence; `auto-reply` and temporary `keep-going` could resolve safe routine defaults. Owner-only choices still required the owner. v8 templates differed: Codex setup used `away-gates: on`, while the general missing-key default was off, so inspect the actual old project rather than assume it paused.
 
-**Now:** `gate-design` and `gate-tracker` default off. The former pauses before implementation; the latter pauses before final delivery when a task tracker exists, excluding trackers used only to store pending batches. During feature merge, its integration-specific timing must be respected. Empty answers and suggested defaults supply no approval. [configuration.md, line 1](../references/configuration.md)
+**Now:** Three gates default to `off`. `gate-design` pauses before implementation. `gate-tracker` pauses before final delivery when a task tracker exists, excluding trackers used only to store pending batches. `gate-risk` requires owner approval of a checked high-risk commit before it advances a protected branch. Each gate retains its own timing during feature merge. Empty answers and suggested defaults supply no approval. [Configuration (configuration.md, line 1)](../references/configuration.md)
 
 **Concrete impact:** old consequential-work approval expectations can disappear if the new defaults are accepted without discussion. Conversely, carrying an old safe-default automation assumption can cause an inappropriate unattended continuation.
 

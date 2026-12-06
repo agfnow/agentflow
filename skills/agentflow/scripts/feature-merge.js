@@ -9,7 +9,7 @@ const common = require('./feature-common')
 const { execute } = require('./looper-agent')
 const report = require('./looper-report')
 const shell = require('./feature-shell')
-const { process_alive } = require('./looper-state')
+const { process_alive, require_host_for_protected_ref } = require('./looper-state')
 const zh = ctx => /^zh(?:$|[-_](?:tw|hant)(?:[-_]|$))/i.test(ctx.settings['use-lang'] || report.resolve_locale())
 const localized = (ctx, en, tw) => zh(ctx) ? tw : en
 const fallback = ctx => report.supported_locale(ctx.settings['use-lang'] || report.resolve_locale()) ? '' : `Unsupported CLI locale (${ctx.settings['use-lang']}); using English. `
@@ -115,14 +115,30 @@ function pushTarget(ctx) {
   const remote = setting(`branch.${ctx.mainBranch}.remote`) || (remotes.length === 1 ? remotes[0] : '')
   const upstream = setting(`branch.${ctx.mainBranch}.merge`) || `refs/heads/${ctx.mainBranch}`
   if (!remotes.includes(remote) || !upstream.startsWith('refs/heads/')) fail('Configured push remote/upstream is ambiguous; continue with host')
-  const line = git(ctx.main, ['ls-remote', '--heads', '--', remote, upstream])
-  return { remote, upstream, tip: line ? line.split(/\s+/)[0] : null }
+  git(ctx.main, ['check-ref-format', upstream])
+  const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', remote]).split('\n'))]
+  const destinations = urls.map(url => {
+    const rows = remoteRefs(ctx, url, ['--heads'], [upstream])
+    const exact = rows.find(row => row.split('\t')[1] === upstream)
+    return { url, tip: exact ? exact.split('\t')[0] : null }
+  })
+  return { remote, upstream, destinations }
+}
+function remoteRefs(ctx, url, flags, patterns = []) {
+  try {
+    if (git(ctx.main, ['ls-remote', '--get-url', '--', url]) !== url) throw Error('URL rewritten')
+    return git(ctx.main, ['ls-remote', ...flags, '--', url, ...patterns]).split('\n').filter(Boolean)
+  } catch {
+    fail('Cannot verify configured push destination; continue with host')
+  }
 }
 function guardFeaturePublication(ctx, state, target) {
   if (ctx.settings['auto-push'] === 'off') return
   if (target === undefined) target = pushTarget(ctx)
-  if (!target) return
-  const advertised = [...new Set(git(ctx.main, ['ls-remote', '--refs', '--', target.remote]).split('\n').filter(Boolean).map(line => line.split(/\s+/)[0]))]
+  for (const { url } of target?.destinations || []) guardFeatureHistory(ctx, state, url)
+}
+function guardFeatureHistory(ctx, state, url) {
+  const advertised = [...new Set(remoteRefs(ctx, url, ['--refs']).map(line => line.split(/\s+/)[0]))]
   const known = []
   for (const oid of advertised) {
     if (!/^[a-f0-9]{40,64}$/.test(oid)) fail('Remote advertised an invalid object identity; host reconciliation required')
@@ -138,7 +154,10 @@ function guardFeaturePublication(ctx, state, target) {
 function preflightPush(ctx, base, advanced = false) {
   if (ctx.settings['auto-push'] === 'off') return
   const target = pushTarget(ctx)
-  if (target && (advanced ? target.tip !== base : target.tip && target.tip !== base)) fail('Remote branch differs from current main; settle unexplained outgoing/remote history with the host before merge/cleanup')
+  for (const { tip } of target?.destinations || []) {
+    if (advanced ? tip !== base : tip && tip !== base) fail('Remote branch differs from current main; settle unexplained outgoing/remote history with the host before merge/cleanup')
+    require_host_for_protected_ref(git, ctx.main, tip || base, target.upstream)
+  }
   return target
 }
 function pushDelivery(ctx, state) {
@@ -146,12 +165,24 @@ function pushDelivery(ctx, state) {
   const expected = state.delivery || state.deliveryBase || state.commit
   if (git(ctx.main, ['rev-parse', state.mainRef]) !== expected) fail('Main changed before configured push; continue with host')
   const target = pushTarget(ctx)
-  if (!target || target.tip === expected) return
-  guardFeaturePublication(ctx, state, target)
+  if (!target) return
+  const pending = target.destinations.filter(({ tip }) => tip !== expected)
+  if (!pending.length) return
   const advanced = state.rootAdvanced || state.cleanupBase && ![state.commit, state.previousDelivery].includes(state.cleanupBase)
-  if (advanced && target.tip !== state.deliveryBase) fail(`Adopted owner/root history is not published; owner/host must review and explicitly run ${invocation(['git', '-C', ctx.main, 'push', '--', target.remote, `${state.deliveryBase}:${target.upstream}`])}, then rerun ${commandFor(ctx, { cleanup: Boolean(state.cleanupAuthorized) })}. CLI did not push that history.`)
-  if (target.tip && ![state.oldHead, state.commit, state.deliveryBase, state.previousDelivery].includes(target.tip)) fail('Remote branch moved or has unexplained outgoing commits; inspect delivery with the host')
-  git(ctx.main, ['-c', 'push.followTags=false', 'push', '--', target.remote, `${state.mainRef}:${target.upstream}`])
+  for (const { tip, url } of pending) {
+    require_host_for_protected_ref(git, ctx.main, tip || state.oldHead, target.upstream)
+    guardFeatureHistory(ctx, state, url)
+    if (advanced && tip !== state.deliveryBase) fail(`Adopted owner/root history is not published; owner/host must review and explicitly run ${invocation(['git', '-C', ctx.main, 'push', '--', target.remote, `${state.deliveryBase}:${target.upstream}`])}, then rerun ${commandFor(ctx, { cleanup: Boolean(state.cleanupAuthorized) })}. CLI did not push that history.`)
+    if (tip && ![state.oldHead, state.commit, state.deliveryBase, state.previousDelivery].includes(tip)) fail('Remote branch moved or has unexplained outgoing commits; inspect delivery with the host')
+    if (tip && common.git(ctx.main, ['--no-replace-objects', 'merge-base', '--is-ancestor', tip, expected], { allowFailure: true }).status !== 0)
+      fail('Remote target is not an ancestor of the verified delivery; continue with host')
+  }
+  const tips = new Set(pending.map(({ tip }) => tip))
+  if (tips.size > 1) fail('Push destinations have different expected tips; continue with host')
+  const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', target.remote]).split('\n'))]
+  if (JSON.stringify(urls) !== JSON.stringify(target.destinations.map(({ url }) => url)))
+    fail('Push configuration changed after policy verification; continue with host')
+  git(ctx.main, ['--no-replace-objects', '-c', 'push.followTags=false', 'push', '--recurse-submodules=no', `--force-with-lease=${target.upstream}:${pending[0].tip || ''}`, '--', target.remote, `${expected}:${target.upstream}`])
 }
 const settled = text => {
   if (/^(?:Stream|功能): (?:merged|dropped)|^(?:Session|工作階段): retired/m.test(text)) fail('Feature is retired; only verified pending merge recovery may continue')
@@ -216,6 +247,7 @@ function snapshot(ctx, include, recordDir, claim) {
   saveState(state)
   common.assertIdentity(ctx)
   for (const p of paths) if (before[p] !== hash(checkedPath(ctx.target, p)) || indexes[p] !== git(ctx.target, ['ls-files', '--stage', '--', p])) fail(`Feature snapshot source changed: ${p}`)
+  require_host_for_protected_ref(git, ctx.target, ctx.featureTip, `refs/heads/${ctx.branch}`)
   git(ctx.target, ['update-ref', `refs/heads/${ctx.branch}`, tip, ctx.featureTip])
   state.phase = 'ref-updated'; saveState(state)
   for (const p of paths) {
@@ -307,6 +339,7 @@ async function resumeRemoved(ctx, options, stateFile) {
         const tree = git(ctx.main, ['write-tree'], { env })
         state.delivery = git(ctx.main, ['commit-tree', tree, '-p', head], { input: `Retire feature/${ctx.name} after verified cleanup\n` })
         claim.verify(); save(stateFile, state)
+        require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
         git(ctx.main, ['update-ref', state.mainRef, state.delivery, head])
         const e = entries(ctx.main, tree).get(ctx.relativeNotebook)
         git(ctx.main, ['update-index', '--add', '--cacheinfo', `${e[0]},${e[2]},${ctx.relativeNotebook}`])
@@ -323,6 +356,7 @@ async function resumeRemoved(ctx, options, stateFile) {
 }
 async function merge(name, options = {}) {
   const ctx = common.context(options.cwd || process.cwd(), name, 'merge')
+  require_host_for_protected_ref(git, ctx.main, ctx.mainTip, `refs/heads/${ctx.mainBranch}`)
   if (!exists(ctx.target)) return resumeRemoved(ctx, options, path.join(ctx.main, ctx.agDir, 'features', ctx.name, 'merge-state.json'))
   const recordDir = common.safePath(ctx.target, `${ctx.agDir}/features/${ctx.name}`)
   const stateFile = path.join(recordDir, 'merge-state.json')
@@ -495,6 +529,7 @@ async function merge(name, options = {}) {
       const head = git(ctx.main, ['rev-parse', state.mainRef])
       if (![state.oldHead, state.commit].includes(head)) fail('Main ref changed; saved merge retained for host reconciliation')
       if (git(ctx.main, ['symbolic-ref', 'HEAD']) !== state.mainRef) fail('Main symbolic branch changed')
+      if (head === state.oldHead) require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
       rejectGitlinks(ctx, state.oldHead, state.commit)
       const desired = entries(ctx.main, state.commit), original = entries(ctx.main, state.oldHead)
       state.applyStarted = true; saveState(state)
@@ -667,6 +702,7 @@ async function merge(name, options = {}) {
       state.delivery = git(ctx.main, ['commit-tree', tree, '-p', head], { input: `Retire feature/${ctx.name}\n` })
       saveState(state)
       integratedClaim.verify()
+      require_host_for_protected_ref(git, ctx.main, head, state.mainRef)
       git(ctx.main, ['update-ref', state.mainRef, state.delivery, head])
       const e = entries(ctx.main, tree).get(ctx.relativeNotebook)
       git(ctx.main, ['update-index', '--add', '--cacheinfo', `${e[0]},${e[2]},${ctx.relativeNotebook}`])

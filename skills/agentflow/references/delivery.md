@@ -36,7 +36,11 @@ Apply [evidence storage](session.md#evidence-storage) to proof links/accounting:
 
 - `inline-reply: on`: complete saved Reply (all newly completed batch Replies), then receipt. Explicit chat/terminal destination: only requested saved answers, then receipt; “complete answer” without explicit destination does not override off. Feature lifecycle results/handoffs override receipt; create no root Reply. If essential work remains, save unfinished status/proof limits/next action, then receipt acknowledging update, never completion.
 
-- Archive above 750 lines or on request: retain unresolved material/latest completed round; append older completed bytes unchanged/in order to one adjacent `<notebook-stem>.archive.md` (remove final `.md` only). Exclusively create if absent; otherwise verify existing content/unchanged source before append. Verify saved history before live-byte removal; keep one pointer. Never number era files/overwrite history. Ambiguous archives/unsafe boundaries/failed verification leave history untouched; report limit.
+- Archive above 750 lines or on request: append all eligible older completed rounds byte for byte in source order to one adjacent `<notebook-stem>.archive.md` (remove final `.md` only). Retain unresolved material and the latest completed round. Never number era files or rewrite historical rounds.
+
+- Before moving, check incoming links and links within moving rounds, including fragment-only links. Retarget maintained citations, including the canonical invariant registry, to verified archive sections and apply registry-change notices. Preserve historical links with only needed, unique forwarding entries outside round boundaries at the expected file/fragment. Point each directly to its destination. Update existing entries and remove aliases superseded by a canonical anchor in the same file. Verify the resulting links in the intended Markdown viewer. Retain rounds whose links cannot be preserved and report the affected links; continue with independent eligible rounds.
+
+- Exclusively create the archive if absent; otherwise verify existing content and unchanged sources before appending. Verify the prior archive prefix and appended round bytes before updating forwarding entries or removing live copies. Recheck ownership, unchanged round bytes and affected links before each write. Keep archive navigation in STATUS to the single Archived eras pointer; place any needed forwarding entries outside STATUS and round text. After interruption, reconcile the saved archive suffix and live source before retry; never append duplicates. Ambiguous archives, unsafe boundaries or failed verification leave affected live history untouched; report the limit.
 
 
 ## Questions during work
@@ -52,6 +56,8 @@ Apply [evidence storage](session.md#evidence-storage) to proof links/accounting:
 - Preserve historical question/answer locations for recovery; create follow-ups in the devlog and link their source. Explicit owner destinations, off-record/idle/setup exceptions, feature-only routing and looper queue/inbox protocols prevail; never create/access a prohibited notebook or duplicate coordinator state.
 
 ## Git delivery
+
+- Apply [protected-branch approval](planning.md#protected-branch-approval) before each local or remote ref advance, including direct commits, separate owner-edit commits, pushes and release branch updates. Prepare candidates off the protected ref and retain approval/recovery at the existing record destination. Git switches and release authority do not waive this gate.
 
 - Eligible first setup or explicit main-rooted new-feature preparation authorizes only the [empty bootstrap](setup.md#empty-bootstrap), even with auto-commit off; explicit commit prohibitions prevail. Later delivery follows the switches below.
 

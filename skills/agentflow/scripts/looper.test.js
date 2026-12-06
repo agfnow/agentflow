@@ -778,6 +778,74 @@ test('real Git integration preserves disjoint owner edits, sequential fresh task
   assert.equal(git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').includes('.aglite-records'), false)
 })
 
+test('looper retains the checked result when the committed target requires host landing', { timeout: 30000 }, async () => {
+  const { root, repo } = fixture([['a.txt']])
+  const configFile = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(configFile))
+  config.switches['gate-risk'] = 'high'
+  config['protected-refs'] = ['refs/heads/main']
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', 'protect main after queue preparation')
+  const old = git(repo, 'rev-parse', 'HEAD')
+  assert.notEqual(await L.run(root, { checks, agent }), 0)
+  const saved = read(root)
+  assert.match(saved.lane_error, /Risk gate requires host continuation.*refs\/heads\/main/)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), old)
+  assert.equal(fs.existsSync(path.join(repo, 'a.txt')), false)
+  assert.equal(git(repo, 'show', `${saved.integration.result}:a.txt`), 'G1/T1-1')
+  assert.notEqual(await L.run(root, { checks, agent }), 0)
+  assert.equal(read(root).integration.result, saved.integration.result)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), old)
+  // Emulate a host landing the exact checked result in this fixture.
+  git(repo, 'merge', '--ff-only', saved.integration.result)
+  assert.equal(await L.run(root, { checks, agent }), 0)
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), saved.integration.result)
+})
+
+test('risk policy resolves committed canonical configuration and rejects invalid or ambiguous policy', () => {
+  const { repo } = fixture([['a.txt']])
+  const { require_host_for_protected_ref } = require('./looper-state')
+  const gitArgv = (cwd, argv) => git(cwd, ...argv)
+  const ref = 'refs/heads/main'
+  const configFile = path.join(repo, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(configFile))
+  const base = git(repo, 'rev-parse', 'HEAD')
+  const verify = (tip, branch = ref) => require_host_for_protected_ref(gitArgv, repo, tip, branch)
+  const commitConfig = (text, note) => {
+    fs.writeFileSync(configFile, text)
+    git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', note)
+    return git(repo, 'rev-parse', 'HEAD')
+  }
+  const enabled = { ...config, switches: { ...config.switches, 'gate-risk': 'high' }, 'protected-refs': [ref] }
+  fs.writeFileSync(configFile, JSON.stringify(enabled))
+  assert.doesNotThrow(() => verify(base))
+  const protectedTip = commitConfig(JSON.stringify(enabled), 'enable protection')
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json')
+  assert.throws(() => verify(protectedTip), /requires host continuation/)
+  assert.doesNotThrow(() => verify(protectedTip, 'refs/heads/other'))
+  const candidate = commitConfig(JSON.stringify(config), 'candidate removes protection')
+  git(repo, 'replace', protectedTip, candidate)
+  assert.throws(() => verify(protectedTip), /requires host continuation/)
+  for (const [note, text] of [
+    ['invalid JSON', '{'],
+    ['missing refs', JSON.stringify({ switches: { 'gate-risk': 'high' } })],
+    ['duplicate refs', JSON.stringify({ ...enabled, 'protected-refs': [ref, ref] })],
+    ['glob ref', JSON.stringify({ ...enabled, 'protected-refs': ['refs/heads/*'] })]
+  ]) assert.throws(() => verify(commitConfig(text, note)), /cannot verify target policy/)
+  fs.mkdirSync(path.join(repo, 'custom'))
+  git(repo, 'mv', '.agentflow/ag.json', 'custom/ag.json')
+  fs.writeFileSync(path.join(repo, 'custom/ag.json'), JSON.stringify({ ...enabled, switches: { ...enabled.switches, 'ag-dir': 'custom' } }))
+  fs.mkdirSync(path.join(repo, 'nested'))
+  fs.writeFileSync(path.join(repo, 'nested/ag.json'), '{}')
+  git(repo, 'add', 'custom/ag.json', 'nested/ag.json'); git(repo, 'commit', '-m', 'custom canonical policy')
+  assert.throws(() => verify(git(repo, 'rev-parse', 'HEAD')), /requires host continuation/)
+  fs.mkdirSync(path.join(repo, '.agentflow'), { recursive: true })
+  fs.writeFileSync(configFile, JSON.stringify(config))
+  git(repo, 'add', '.agentflow/ag.json'); git(repo, 'commit', '-m', 'ambiguous canonical policy')
+  assert.throws(() => verify(git(repo, 'rev-parse', 'HEAD')), /multiple target policies/)
+})
+
 test('third group starts while first integration waits and second task still runs', { timeout: 30000 }, async () => {
   const { root } = fixture([['a.txt'], ['b.txt'], ['c.txt']])
   const third = deferred(), integration = deferred(), second = deferred()

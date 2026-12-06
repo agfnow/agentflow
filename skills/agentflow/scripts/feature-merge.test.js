@@ -174,6 +174,65 @@ test('gate remains unresolved and default auto-commit delivers only feature reco
   await assert.rejects(merge('demo', { cwd: f.root, checks }), /Configured gate requires host/)
   assert.match(fs.readFileSync(path.join(f.target, '.agentflow/features/demo/demo.devlog.md'), 'utf8'), /Stream: open/)
 })
+test('terminal merge defers to the host when only the committed target enables the risk gate', async () => {
+  const f = fixture()
+  const file = path.join(f.root, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(file))
+  config.switches['gate-risk'] = 'high'
+  config['protected-refs'] = ['refs/heads/main']
+  fs.writeFileSync(file, JSON.stringify(config))
+  git(f.root, 'add', '.agentflow/ag.json'); git(f.root, 'commit', '-m', 'protect main')
+  const old = git(f.root, 'rev-parse', 'HEAD')
+  await assert.rejects(merge('demo', { cwd: f.root, checks }), /Risk gate requires host continuation.*refs\/heads\/main/)
+  assert.equal(git(f.root, 'rev-parse', 'HEAD'), old)
+  assert.equal(git(f.target, 'rev-parse', 'HEAD'), f.tip)
+  assert.equal(fs.readFileSync(path.join(f.root, 'product'), 'utf8'), 'base\n')
+  assert.equal(git(f.root, 'diff', '--cached', '--name-only'), '')
+  assert.match(fs.readFileSync(path.join(f.target, '.agentflow/features/demo/demo.devlog.md'), 'utf8'), /Stream: open/)
+})
+test('terminal merge detects a distinct protected remote branch before configured push', async () => {
+  const f = fixture()
+  const file = path.join(f.root, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(file))
+  config.switches['gate-risk'] = 'high'
+  config['protected-refs'] = ['refs/heads/release']
+  fs.writeFileSync(file, JSON.stringify(config))
+  git(f.root, 'add', '.agentflow/ag.json'); git(f.root, 'commit', '-m', 'protect release')
+  const targetFile = path.join(f.target, '.agentflow/ag.json')
+  const featureConfig = JSON.parse(fs.readFileSync(targetFile))
+  featureConfig.switches['auto-push'] = 'on'
+  fs.writeFileSync(targetFile, JSON.stringify(featureConfig))
+  git(f.target, 'add', '.agentflow/ag.json'); git(f.target, 'commit', '-m', 'request configured delivery')
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-risk-remote-'))
+  git(remote, 'init', '--bare')
+  git(f.root, 'remote', 'add', 'origin', remote)
+  git(f.root, 'push', '-u', 'origin', 'main:refs/heads/release')
+  git(f.root, 'remote', 'set-url', '--push', 'origin', remote)
+  git(f.root, 'remote', 'set-url', 'origin', path.join(remote, 'unused-fetch-location'))
+  const old = git(f.root, 'rev-parse', 'HEAD')
+  await assert.rejects(merge('demo', { cwd: f.root, checks }), /Risk gate requires host continuation.*refs\/heads\/release/)
+  assert.equal(git(f.root, 'rev-parse', 'HEAD'), old)
+  assert.equal(git(remote, 'rev-parse', 'refs/heads/release'), old)
+})
+test('unprotected delivery follows pushurl and pushInsteadOf without consulting the fetch target', async () => {
+  for (const mechanism of ['pushurl', 'pushInsteadOf']) {
+    const f = fixture()
+    const file = path.join(f.target, '.agentflow/ag.json')
+    const config = JSON.parse(fs.readFileSync(file))
+    config.switches['auto-push'] = 'on'
+    fs.writeFileSync(file, JSON.stringify(config))
+    git(f.target, 'add', '.agentflow/ag.json'); git(f.target, 'commit', '-m', 'deliver')
+    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-delivery-push-'))
+    git(remote, 'init', '--bare')
+    git(f.root, 'remote', 'add', 'origin', 'fixture:fetch')
+    if (mechanism === 'pushurl') git(f.root, 'remote', 'set-url', '--push', 'origin', remote)
+    else git(f.root, 'config', `url.${remote}.pushInsteadOf`, 'fixture:fetch')
+    git(f.root, 'push', '-u', 'origin', 'main')
+    git(f.root, 'push', 'origin', 'feature/demo')
+    await merge('demo', { cwd: f.root, checks })
+    assert.equal(git(remote, 'rev-parse', 'refs/heads/main'), git(f.root, 'rev-parse', 'HEAD'))
+  }
+})
 test('combined-main check failure does not retire and never retries automatically', async () => {
   const f = fixture()
   const argv = [process.execPath, '-e', `if(process.cwd()===${JSON.stringify(fs.realpathSync(f.root))})process.exit(7)`]

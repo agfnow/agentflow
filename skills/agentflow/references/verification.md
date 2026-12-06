@@ -46,6 +46,16 @@ These are alternatives, not mandatory stages. Use the smallest adequate check; d
 
 - Use stateful/model-based tests against actual code and a simpler independently justified model when sequence behavior needs proof. Exercise invalid actions as well as legal sequences; generators restricted to valid actions cannot prove rejection. Control relevant scheduling/crash points separately. Retain reduced failing sequences/replay inputs only under the applicable evidence rules or authorized regression tests.
 
+## Functional core and imperative shell
+
+- Prefer deterministic decision functions for new or substantially rewritten consequential logic: business rules, money, permissions, data integrity and consequential transitions. For lifecycles, use a shape such as `transition(state, event) -> { next_state, effects }`. Pass time, randomness, IDs and observations as data. Keep I/O, persistence and effect execution in the shell; feed effect results back as data.
+
+- Run applicable architecture checks; add a focused boundary check only when authorized and useful. Review for I/O, hidden nondeterminism and business decisions crossing the boundary, including through allowed imports.
+
+- Check the core with requirement-derived examples and mock-free properties, including relevant rejected inputs and sequences. For consequential money or permissions, prefer an independently derived model and targeted mutation when they expose a plausible missed violation; use cheaper proof covering the same risk. Reserve formal methods for precise remaining obligations.
+
+- Check shell ordering, idempotency, duplicate results and crash/restart between saving and executing at relevant persistence/effect boundaries. Replay authorized recorded inputs when useful to recheck core invariants; replay covers observed sequences and grants no logging or retention authority.
+
 ## Formal methods
 
 - Select only for a precise consequential guarantee whose remaining gap justifies the work over cheaper checks. Model checking (e.g. TLA+/TLC) suits coordination/interleavings; deductive verification (e.g. suitable Dafny code/contracts or TLAPS obligations) suits supported theorems/kernels. These do not automatically verify arbitrary repository code or require one tool before another.

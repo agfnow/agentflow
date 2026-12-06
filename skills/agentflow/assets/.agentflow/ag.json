@@ -7,6 +7,7 @@
     "auto-commit": "on",
     "auto-push": "on",
     "gate-design": "off",
+    "gate-risk": "off",
     "gate-tracker": "off",
     "inline-reply": "off",
     "omit-asker": "on",

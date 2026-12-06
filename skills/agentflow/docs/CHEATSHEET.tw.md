@@ -20,11 +20,15 @@ Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；�
 
 實作審查（含事後審查）會檢查 **intent 與 decisions**：已接受的設計目標／驗收條件 → 程式／測試；重要機制 → 已接受的用途。評估取捨、失敗路徑和較簡單且足夠的做法，指出不符與缺少證明之處。
 
+需求、驗收條件、不變量或狀態轉移有變動時，審查者會比對已接受的版本。測試修改或移除時，也會檢查有效斷言、拒絕與失敗案例，以及真實邊界是否仍有足夠的替代測試。
+
 沒有設計時，依已接受的需求檢查並揭露缺少的背景。不新增階段或重新驗證產品目標。參見[審查檢查表（review.md，第 102 行）](../references/review.md#inspect-the-finished-result)。
 
 [適應式驗證（verification.md，第 5 行）](../references/verification.md#choose-a-discriminating-check) 先找出適用的保證，再選擇能揭露可能違規、成本最低的檢查。優先使用專案既有工具或人工檢查。出現具體缺口時，可評估 XState、Stately Studio、性質測試、針對性變異測試或 TLA+/TLC。工具範例不授權安裝相依套件或上傳資料。形式驗證須說明假設與範圍，再另外確認實作是否對應模型。
 
 修改依狀態而異的行為前，即使關閉規劃也要列出允許的狀態轉移。審查者從程式碼還原實際轉移，並與已接受的規則比對。[狀態與順序（verification.md，第 41 行）](../references/verification.md#state-and-ordering)
+
+新增或大幅改寫重要邏輯時，優先把可重現的決策與 I/O 分開。以範例、性質及適用的獨立模型或變異測試檢查決策，並在實際儲存與執行邊界驗證順序、重試、冪等性及中斷復原。已獲授權且有助益時，可重播既有輸入。[函式核心與命令式外層](../references/verification.md#functional-core-and-imperative-shell)。
 
 重大修正若能重現，應在獲准且可行時保留回歸測試。獲准稽核子系統時，以實際程式碼檢查已接受的保證，或明列證明缺口。也要查找缺乏回歸測試的重大或反覆出現的舊錯誤。唯讀稽核回報發現或交由主代理執行的檢查。[稽核規則（verification.md，第 19 行）](../references/verification.md#subsystem-audits)
 
@@ -378,7 +382,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 規劃順序：足以達成成果 → 已接受範圍 → 最精簡方案。閱讀並套用[共用檢查表](../references/simple-check.md#check)：保留必要成果／防護、排除未授權範圍，並嘗試具體、較簡單的替代方案。審查會比較整體負擔，包含操作、主代理／人員注意力與復原成本。[主代理規則（planning.md，第 1 行）](../references/planning.md) 涵蓋架構檢查、各別職責決策與選用技術資訊蒐集；[審查（review.md，第 102 行）](../references/review.md#inspect-the-finished-result) 使用原始輸入及明確差異。執行已授權檢查；只詢問尚未解決的權限／成果／限制選擇。
 
-結果會簡述實作或審查時實際採用的進階技巧，例如狀態圖、性質測試或針對性的突變測試。說明各方法幫助做了什麼決定或檢查了什麼，以及結果和重要限制。只有例行單元測試或端對端測試時，無須因此另外說明。參見[回報規則（verification.md，第 83 行）](../references/verification.md#acceptance-and-claims)
+結果會簡述實作或審查時實際採用的進階技巧，例如狀態圖、性質測試或針對性的突變測試。說明各方法幫助做了什麼決定或檢查了什麼，以及結果和重要限制。只有例行單元測試或端對端測試時，無須因此另外說明。參見[回報規則（verification.md，第 93 行）](../references/verification.md#acceptance-and-claims)
 
 這些檢查不新增文件、必要替代方案或審查階段；若無新的衝突證據，不重新開啟已定決策。
 
@@ -406,7 +410,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   每批完成時保存其 Reply；最終回條指出最近完成的 Ask，或在 inline-on 時，於回條前依序顯示所有本次新完成的 Reply；每個新完成批次的必要通知也依序包含。
 
-- **重新命名／封存：** 超過 750 行或依要求，將較早已完成輪次依序附加到相鄰的單一 `<notebook-stem>.archive.md`；保留既有歷史、未解決工作及最近完成輪次。不建立編號分期檔案。明確重新命名筆記時，封存檔也一併更名。
+- **重新命名／封存** — 超過 750 行或依要求，將所有符合條件的較早完成輪次依序附加到相鄰的單一 `<notebook-stem>.archive.md`。未解決工作與最新完成輪次留在現行筆記。更新系統不變條件登錄等維護中紀錄的引用，並在需要時於 STATUS 之外放置驗證過的轉接連結。STATUS 只顯示一個封存檔連結。明確重新命名筆記時，封存檔也一併更名。[封存規則](../references/delivery.md#notebook-and-delivery)
 
 - **新資料夾：** `godev`；Git 可選：設定寫入前先在聊天詢問（即使 `inline-reply: off` 也一樣），除非先前已明確選定。同意則初始化 Git；不同意則繼續但不使用 Git；未回答則等待。失敗須檢查後復原；核准不涵蓋既有無關檔案、遠端與發布。
 
@@ -523,6 +527,8 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 - **`auto-push`** — `on`：將已授權 commit push 至已驗證的遠端／分支；`off`：不自動 push。預設 `on`；不會啟用 commit。
 
 - **`gate-design`** — `on`：實作前等待設計核准；`off`：不新增核准關卡。預設 `off`；在 optional／must 下要求有設計；與 `plan-mode: off` 衝突，並停止相依工作等待選擇。
+
+- **`gate-risk`** — `off|high`，預設 `off`。在目標已提交的設定中用 `protected-refs` 列出完整分支參照。高風險變更須先取得擁有者對確切候選 commit 與動作的核准；終端機功能合併與 looper 先暫停，由主代理接手。適用規則、候選 commit 或目標端點變動時，原核准失效。[核准程序](../references/planning.md#protected-branch-approval)
 
 - **`gate-tracker`** — `on`：最終交付前等待已檢查結果獲核准；`off`：不新增核准關卡。預設 `off`；此關卡適用於任務追蹤文件，僅用來儲存待處理批次的追蹤文件除外。功能整合前提仍適用。
 

@@ -234,5 +234,57 @@ const takeover_claim = (file, expected_token, children = []) => {
   return acquire_claim(file, identity)
 }
 
-module.exports = { windows_component, powershell, powershell_options, write_json, read_json, safe_path, checked_file, inspect_path,
+function target_policy(configs, tip, fold) {
+  const canonical = []
+  for (const { file, mode, text } of configs) {
+    const invalid = () => Error(`Risk gate cannot verify target policy at ${tip}: ${JSON.stringify(file)}; continue with host`)
+    if (!['100644', '100755'].includes(mode)) throw invalid()
+    let config
+    try { config = JSON.parse(text) } catch { throw invalid() }
+    if (!config || typeof config !== 'object' || Array.isArray(config) ||
+        ('switches' in config && (!config.switches || typeof config.switches !== 'object' || Array.isArray(config.switches)))) throw invalid()
+    const parent = fold(file.slice(0, Math.max(0, file.lastIndexOf('/'))))
+    const { 'ag-dir': directory = '.agentflow' } = config.switches || {}
+    if (typeof directory !== 'string' || !directory ||
+        directory.split('/').some(part => !part || part === '.' || part === '..') || /[\\\x00-\x1f\x7f]/.test(directory)) throw invalid()
+    if (parent === fold(directory)) canonical.push({ config, invalid })
+    else if (parent === '' || parent === '.agentflow') throw invalid()
+  }
+  if (canonical.length > 1) throw Error(`Risk gate found multiple target policies at ${tip}; continue with host`)
+  if (!canonical.length) return null
+  const { config, invalid } = canonical[0]
+  const { 'gate-risk': gate = 'off' } = config.switches || {}
+  const { 'protected-refs': refs = [] } = config
+  if (!['off', 'high'].includes(gate) || !Array.isArray(refs) ||
+      (gate === 'high' && !refs.length) || new Set(refs).size !== refs.length ||
+      refs.some(name => typeof name !== 'string' || !name.startsWith('refs/heads/'))) throw invalid()
+  return { gate, refs, invalid }
+}
+
+// Use the destination's old commit, independent of the checkout, index or candidate.
+function require_host_for_protected_ref(git, repo, tip, ref) {
+  if (!/^[a-f0-9]{40,64}$/.test(tip)) throw Error('Risk gate requires an exact target policy revision')
+  const read = args => git(repo, ['--no-replace-objects', ...args])
+  const fold = ['darwin', 'win32'].includes(process.platform) ? name => name.toLowerCase() : name => name
+  const configs = []
+  for (const row of read(['ls-tree', '-rtz', tip]).split('\0').filter(Boolean)) {
+    const tab = row.indexOf('\t')
+    const file = row.slice(tab + 1)
+    const [mode, , blob] = row.slice(0, tab).split(' ')
+    if (fold(file) === '.agentflow' && mode !== '040000')
+      throw Error(`Risk gate cannot verify the target configuration directory at ${tip}; continue with host`)
+    const parts = fold(file).split('/')
+    if (parts.at(-1) !== 'ag.json' || parts.some(part => ['node_modules', '.aglite-records'].includes(part))) continue
+    configs.push({ file, mode, text: ['100644', '100755'].includes(mode) ? read(['cat-file', 'blob', blob]) : null })
+  }
+  const policy = target_policy(configs, tip, fold)
+  if (!policy) return
+  for (const name of policy.refs) {
+    try { read(['check-ref-format', name]) } catch { throw policy.invalid() }
+  }
+  if (policy.gate === 'high' && policy.refs.includes(ref))
+    throw Error(`Risk gate requires host continuation for ${ref} at ${tip}`)
+}
+
+module.exports = { windows_component, powershell, powershell_options, write_json, read_json, safe_path, checked_file, inspect_path, require_host_for_protected_ref,
   acquire_claim, verify_claim, release_claim, process_identity, process_alive, writer_stopped, takeover_claim }
