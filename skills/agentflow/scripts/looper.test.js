@@ -1551,7 +1551,7 @@ test('repair accepts a legitimate Markdown setext heading underline', { timeout:
   assert.equal(fs.readFileSync(path.join(repo, 'a.md'), 'utf8'), 'Legitimate heading\n=======\n\nResolved product documentation.\n')
 })
 
-test('ag.json alone selects shared implementation/acceptance tiers and extensible catalogs', () => {
+test('ag.json alone selects shared implementation/acceptance tiers and extensible catalogs and labels', () => {
   const { root, repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json')
   const config = JSON.parse(fs.readFileSync(file))
@@ -1561,7 +1561,8 @@ test('ag.json alone selects shared implementation/acceptance tiers and extensibl
     acceptance: { kind: 'native', provider: 'owner-host', 'model-family': 'owner-catalog' },
     '//': 'ignored explanatory text'
   }
-  config['model-family'] = { 'owner-catalog': { basic: 'namespace/model/low', better: 'review-model/high', '//': 'comment' } }
+  config['model-family'] = { 'owner-catalog': { fast: 'namespace/model/low', better: 'review-model/high', '//': 'comment' } }
+  config['pipeline-roles'].implementation = 'fast'
   config['pipeline-roles']['//'] = 'comment'
   fs.writeFileSync(file, JSON.stringify(config))
   const settings = L.read_settings(repo)
@@ -1569,6 +1570,7 @@ test('ag.json alone selects shared implementation/acceptance tiers and extensibl
   assert.equal(L.select(settings, 'task').effort, L.select(settings, 'repair').effort)
   assert.equal(L.select(settings, 'task').model, 'namespace/model')
   assert.equal(L.select(settings, 'task').effort, 'low')
+  assert.equal(L.select(settings, 'task').source.tier, 'fast')
   assert.deepEqual(L.select(settings, 'review'), L.select(settings, 'acceptance'))
   assert.equal(L.select(settings, 'review').model, 'review-model')
   assert.equal(L.select(settings, 'review').source.tier, 'better')

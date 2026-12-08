@@ -67,7 +67,7 @@ function instructions(old, dir) {
   return old.slice(0, offset) + (offset && !old.slice(0, offset).endsWith(newline + newline) ? newline : '') + addition + old.slice(offset)
 }
 function complete(root, config) {
-  const dir = config.agDir, name = config.settings['notebook-name'] || (() => { const stem = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, ''); return stem ? `${stem}.devlog.md` : 'devlog.md' })()
+  const dir = config.agDir, name = config.settings['notebook-name'] || C.defaultNotebookName(root)
   for (const file of [`${dir}/${name}`, `${dir}/backlog.md`, `${dir}/sys-invariants.md`, 'AGENTS.md']) S.checked_file(safePath(root, file))
   for (const sub of ['artifacts', 'features', '.tmp']) insist(fs.statSync(safePath(root, `${dir}/${sub}`)).isDirectory(), `Missing setup directory: ${dir}/${sub}`)
   const text = readOptional(safePath(root, `${dir}/${name}`))

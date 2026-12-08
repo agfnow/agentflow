@@ -5,6 +5,7 @@
   "switches": {
     "ag-dir": ".agentflow",
     "auto-commit": "on",
+    "auto-format": "on",
     "auto-push": "on",
     "gate-design": "off",
     "gate-risk": "off",

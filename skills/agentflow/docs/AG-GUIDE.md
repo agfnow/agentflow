@@ -1,4 +1,4 @@
-# Agentflow 9.1.19 — everyday guide
+# Agentflow 9.2.0 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -110,7 +110,7 @@ New questions put `Suggested default:` in its own indented paragraph, with a bla
   - ans:
 ```
 
-Missing or mismatched records are reported rather than accepted as proof. You can add a note next to the text you want the host to revisit. Put your initials before it, as in `+jx:`, to make the note easy to identify. On ordinary on-record activation, the host checks the latest delivered round and addresses unresolved notes in the next Reply within the scope you authorized. With no unfinished work, the host asks for your next request; idle activation does not schedule backlog work or add records.
+Missing or mismatched records are reported rather than accepted as proof. You can add a note next to the text you want the host to revisit. Put your initials before it, as in `+jx:`, to make the note easy to identify. On ordinary on-record activation, the host checks the latest delivered round and addresses unresolved notes in the next Reply within the scope you authorized. After the Reply records a complete resolution, the host marks an editable source note with `✅+jx:` (using your initials). Closed notebook history requires explicit permission to annotate. With no unfinished work, the host asks for your next request; idle activation does not schedule backlog work or add records.
 
 Notebook ownership prevents cooperating sessions from writing the same notebook together. Another session's claim requires a handoff; age or silence does not authorize taking it over.
 
@@ -133,7 +133,7 @@ Open that notebook to read the answer. Set `inline-reply: on` for full chat answ
 
 A short Reply gives you the answer and any limit that changes it. A report first shows how the subject works, then gives the findings. The agent checks whether you can follow the explanation and tell who acts next. [Writing guide, writing.md, line 5](../references/writing.md#choose-the-readers-path)
 
-When an answer goes in a separate report, its heading is followed by enough of your original question to identify what it answers. The exact rule is at [writing.md, line 29](../references/writing.md#29).
+When an answer goes in a separate report, its heading is followed by enough of your original question to identify what it answers. The exact rule is at [the writing guide](../references/writing.md#preserve-formats).
 
 Necessary notices, blockers and actual feature handoffs still appear in chat. Human labels, including the receipt, follow the configured language.
 
@@ -243,7 +243,7 @@ A bare command uses clear unfinished work; otherwise the host asks for a task or
 
 Explicit plans/reviews, configured gates and feature rules still apply; `skip-review` replaces earlier review requests, while same-message or later explicit review requirements prevail.
 
-For host-led production and edits of slides or media, a subagent implements the work. The host retains its model and effort. Agentflow tries Astra at medium, then Opus at medium, and reports a blocker if both are unavailable. Explicit executor, model or effort choices take precedence. [Visual implementation routing](../references/work.md#visual-implementation)
+In host-led work, a subagent produces and edits HTML lessons, standalone images or graphics, 2D or 3D assets, animation, audio or video. Other deliverables follow ordinary routing. The host retains its model and effort. Agentflow tries Astra at medium, then Opus at medium, and reports a blocker if both are unavailable. Explicit executor, model or effort choices take precedence. [Visual implementation routing](../references/work.md#visual-implementation)
 
 Use `go-hunt <topic>` for a requirements interview. The host inspects context, asks connected short rounds about the goal, assumptions and strongest relevant challenge, then follows up on your answers.
 
@@ -275,9 +275,9 @@ Use `brownfield <task>` for an eight-step path through unfamiliar existing code,
 
 An existing repository alone does not activate it. No separate installation or eight-advisor sequence is required; ordinary approvals and review remain. Questions go in the devlog; waiting for your answer closes the round and releases its settled claim. Passed gates proceed automatically unless you requested a guided pause. See the [agent brownfield procedure](../references/brownfield.md).
 
-Use `advisors: requirements, explore` for focused advice. The host can also choose advisors for a named investigation gap; advice authorizes no proposed changes and requires no separate worker per role.
+Brownfield saves each gate outcome before continuing, even with `save-evidence: off`.
 
-Agentflow structures slide outlines before rendering. A new HTML deck uses `foo.in.md` for your draft, `foo.out.md` for the structured outline, and `foo.slide.html` for offline review. Press **C** to annotate, then export JSON for the agent. Request a final audience version to get a separate playback file with annotation controls removed. Use `slide-guides [request]` to apply the full guide, including projection design and rehearsal. [Slide guides](../references/slide-guides.md)
+Use `advisors: requirements, explore` for focused advice. The host can also choose advisors for a named investigation gap; advice authorizes no proposed changes and requires no separate worker per role.
 
 ### Advisors and references
 
@@ -591,6 +591,12 @@ Preserve evidence until failures are understood; do not clear claims or rewrite 
 
 Settings live at `<checkout>/<ag-dir>/ag.json`, normally `.agentflow/ag.json`. Ask for named changes or edit deliberately; missing ordinary keys use defaults. Current configuration schema is 14, separate from package version.
 
+Feature and Looper share project settings discovery. With one canonical `.agentflow/ag.json`, they can skip a broken sample under `examples/`. They stop and name the paths if another potential settings file is broken or two files claim the project.
+
+Omit `ag-dir` to use `.agentflow`. Explicit null is invalid.
+
+Choose a bundled worker label or define your own. Set `pipeline-roles.implementation` to `fast`, then add its `model/effort` pair to the selected `model-family` group. [Worker settings](../references/review.md#worker-settings)
+
 `use-lang` controls new user-facing text, including template labels and receipts. Machine-facing instructions, repository agent directives and native/external worker prompts stay English regardless of OS/configured locale; quoted inputs/source stay intact. Worker prompts specify user-facing deliverable language separately. Without it, the host uses OS locale then `en-us`; typing in a language does not select it. Explicit response/target-language requests override the setting.
 
 Original input, history, machine syntax and established artifact languages stay intact. Changing the setting does not translate the past.
@@ -602,6 +608,10 @@ Verified task changes and owner edits are committed separately, subject to the p
 `save-evidence` is required `on|off`, default `off`, in schema 14. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
 
 `saving-mode` is required and defaults off. Migration adds a missing value as off and preserves existing on/off. Turning it on reduces optional prose/records and reuses evidence; comprehension, requested detail, required checks, gates and recovery remain. It changes no models or routes.
+
+`auto-format` defaults to `on`. The bundled Node.js 20+ formatter pretty-prints new and revised English and Chinese Markdown prose, including reports. It splits dense prose into shorter paragraphs and puts grouped standalone links on separate lines. Set `switches.auto-format` to `"off"` in `ag.json` to skip formatting.
+
+The formatter edits the supplied draft in place. For the devlog, format only the new Reply in a separate draft. Verify list nesting, links, code, quotes and fixed fields before delivery, and preserve historical text. [Markdown formatting (writing.md)](../references/writing.md#markdown-formatting)
 
 ### Save-evidence and saving-mode together
 
@@ -617,7 +627,7 @@ Read each combination below as `save-evidence` / `saving-mode`:
 
 - **`on` / `on`:** less optional writing, while retaining useful minimal separate evidence. Saving mode never enables evidence storage that is off.
 
-All four preserve files produced to do the work, requested deliverables, required checks and review, approvals, and essential recovery. Dedicated lifecycle, looper, migration and release operational records remain required where applicable. Neither switch changes models or review routes; turning evidence storage on applies prospectively, without recreating past proof.
+All four preserve files produced to do the work, requested deliverables, required checks and review, approvals, and essential recovery. Dedicated Brownfield, lifecycle, looper, migration and release operational records remain required where applicable. Neither switch changes models or review routes; turning evidence storage on applies prospectively, without recreating past proof.
 
 `pipeline-roles` and `model-family` select models/effort for work already chosen, and launch nothing alone. Unsupported selected settings block rather than change silently.
 
@@ -649,7 +659,7 @@ When `next_update_date` is due, the host checks the Agentflow stable feed once a
 
 ## Know the limits and keep docs current
 
-Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; initialization, looper and the terminal feature CLI are bounded runtime exceptions.
+Agentflow relies on the host following instructions. Installed files and valid paths do not prove discovery, unattended continuation or support on every host. Ordinary work needs no hooks or background runner; initialization, looper and the terminal feature CLI are bounded runtime exceptions. The host invokes the Markdown formatter as a drafting step.
 
 Windows looper use needs Node.js 20+ and Git for Windows. Follow the [agent Windows rules](../references/windows.md); tests on another platform do not prove native Windows or provider/editor behavior.
 

@@ -1,0 +1,162 @@
+[
+  [
+    "- 清單。另一句。\n1.\n\n    原文。原文。\n",
+    "- 清單。\n\n  另一句。\n1.\n\n    原文。原文。\n"
+  ],
+  [
+    "正文。另一句。\n1.\n原文。原文。\n",
+    "正文。\n\n另一句。\n1.\n原文。原文。\n"
+  ],
+  [
+    "Dr. A. Patel used v1.2.3, 2.50 kg, e.g. one bag, and https://example.org/v1.2.\n\nThe U.S. team paused ... then resumed. It worked.\n",
+    "Dr. A. Patel used v1.2.3, 2.50 kg, e.g. one bag, and https://example.org/v1.2.\n\nThe U.S. team paused ... then resumed.\n\nIt worked.\n"
+  ],
+  [
+    "See Fig. 2. Consult No. 5. A. Patel checked it.",
+    "See Fig. 2.\n\nConsult No. 5.\n\nA. Patel checked it."
+  ],
+  [
+    "1. First sentence. Next sentence.\n\n   - 中文第一句。第二句。\n",
+    "1. First sentence.\n\n   Next sentence.\n\n   - 中文第一句。\n\n     第二句。\n"
+  ],
+  [
+    "```text\n- ```\nKeep this. Exactly.\n```\n\nFirst. Second.\n",
+    "```text\n- ```\nKeep this. Exactly.\n```\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "```text\n> ```\nKeep this. Exactly.\n```\n\nFirst. Second.\n",
+    "```text\n> ```\nKeep this. Exactly.\n```\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "```text\n    ```\nKeep this. Exactly.\n```\n\nFirst. Second.\n",
+    "```text\n    ```\nKeep this. Exactly.\n```\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "- ```text\n  Inside. Same line.\n  ```\n\nFirst. Second.\n",
+    "- ```text\n  Inside. Same line.\n  ```\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "> ```text\n> Inside. Same line.\n> ```\n\nFirst. Second.\n",
+    "> ```text\n> Inside. Same line.\n> ```\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "$$\n\nRaw math text. Do not split.\n\n$$\n\nFirst. Second.\n",
+    "$$\n\nRaw math text. Do not split.\n\n$$\n\nFirst.\n\nSecond.\n"
+  ],
+  [
+    "1. **問題**\n\n   第一句。第二句。\n\n   - 子項。下一句。\n\n         print(\"甲。乙。\")\n",
+    "1. **問題**\n\n   第一句。\n\n   第二句。\n\n   - 子項。\n\n     下一句。\n\n         print(\"甲。乙。\")\n"
+  ],
+  [
+    "- 條目。\n# 標題\n\n    原始值一。原始值二。\n",
+    "- 條目。\n# 標題\n\n    原始值一。原始值二。\n"
+  ],
+  [
+    "- 條目。\n> 引用\n\n    原始值一。原始值二。\n",
+    "- 條目。\n> 引用\n\n    原始值一。原始值二。\n"
+  ],
+  [
+    "- 條目。\n***\n\n    原始值一。原始值二。\n",
+    "- 條目。\n***\n\n    原始值一。原始值二。\n"
+  ],
+  [
+    "[Read this. First.](guide.md) and `a. b`. “Keep this. Exactly.” **Check it.** Done.",
+    "[Read this. First.](guide.md) and `a. b`.\n\n“Keep this. Exactly.”\n\n**Check it.**\n\nDone."
+  ],
+  [
+    "They wrote ‘It’s ready. Keep the wording.’ They left. Then she said 'Don’t move. Stay here.'",
+    "They wrote ‘It’s ready. Keep the wording.’\n\nThey left.\n\nThen she said 'Don’t move. Stay here.'"
+  ],
+  [
+    "正文。另一句。\n<div>\n  + 項目。次句。\n",
+    "正文。\n\n另一句。\n<div>\n  + 項目。次句。\n"
+  ],
+  [
+    "- 清單。另一句。\n\n    <div>\n    - 原文。原文。\n",
+    "- 清單。\n\n  另一句。\n\n    <div>\n    - 原文。原文。\n"
+  ],
+  [
+    "第一句。第二句。\n2. 第三句。第四句。\n",
+    "第一句。第二句。\n2. 第三句。第四句。\n"
+  ],
+  [
+    "1. 第一句。第二句。\n2. 第三句。第四句。\n",
+    "1. 第一句。\n\n   第二句。\n2. 第三句。\n\n   第四句。\n"
+  ],
+  [
+    "Title. Second sentence.\n======\n",
+    "Title. Second sentence.\n======\n"
+  ],
+  [
+    "> A sentence. Another.\n",
+    "> A sentence. Another.\n"
+  ],
+  [
+    "```md\nFirst. Second.\n```\n",
+    "```md\nFirst. Second.\n```\n"
+  ],
+  [
+    "<!-- First. Second. -->\n",
+    "<!-- First. Second. -->\n"
+  ],
+  [
+    "First. - Keep as text.\n",
+    "First. - Keep as text.\n"
+  ],
+  [
+    "First.  \nHard break.\n",
+    "First.  \nHard break.\n"
+  ],
+  [
+    "---\nx: First. Second.\n---\n",
+    "---\nx: First. Second.\n---\n"
+  ],
+  [
+    "First. Second.\r\nThird.\n",
+    "First. Second.\r\nThird.\n"
+  ],
+  [
+    "First paragraph.\n\n\nSecond paragraph.\n\n",
+    "First paragraph.\n\n\nSecond paragraph.\n\n"
+  ],
+  [
+    "- <pre>\n  Code. Literal text.\n\n  These are literal bytes. These too.\n  </pre>\n",
+    "- <pre>\n  Code. Literal text.\n\n  These are literal bytes. These too.\n  </pre>\n"
+  ],
+  [
+    "正文。另一句。\n- - -\n    原文。原文。\n",
+    "正文。\n\n另一句。\n- - -\n    原文。原文。\n"
+  ],
+  [
+    "[One](one.md) · [Two](two.md) · [Three](three.md)\n",
+    "[One](one.md)\n\n[Two](two.md)\n\n[Three](three.md)\n"
+  ],
+  [
+    "See [One](one.md) · [Two](two.md)\n",
+    "See [One](one.md) · [Two](two.md)\n"
+  ],
+  [
+    "> [One](one.md) · [Two](two.md)\n",
+    "> [One](one.md) · [Two](two.md)\n"
+  ],
+  [
+    "    [One](one.md) · [Two](two.md)\n",
+    "    [One](one.md) · [Two](two.md)\n"
+  ],
+  [
+    "![Build](build.svg) · ![Coverage](coverage.svg)\n",
+    "![Build](build.svg) · ![Coverage](coverage.svg)\n"
+  ],
+  [
+    "[![Build](build.svg)](status.md) · [Details](details.md)\n",
+    "[![Build](build.svg)](status.md) · [Details](details.md)\n"
+  ],
+  [
+    "The source says “First line.\nSecond line.” Continue here.",
+    "The source says “First line.\nSecond line.” Continue here."
+  ],
+  [
+    "Run `a.\nb`. Check the result.",
+    "Run `a.\nb`. Check the result."
+  ]
+]

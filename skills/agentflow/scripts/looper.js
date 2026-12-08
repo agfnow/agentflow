@@ -6,9 +6,8 @@ const crypto = require('node:crypto')
 const S = require('./looper-state')
 const G = require('./looper-integration')
 const A = require('./looper-agent')
-const { legacySetting } = require('./feature-common')
+const { discover } = require('./feature-common')
 const skill = path.resolve(__dirname, '..')
-const current_schema = require('../assets/.agentflow/ag.json')['schema-version']
 const now = () => new Date().toISOString()
 const insist = (ok, message) => { if (!ok) throw Error(message) }
 const text = value => typeof value === 'string' && value.trim() && !value.includes('\0')
@@ -27,67 +26,8 @@ function worker(selection) {
   }
 }
 function read_settings(repo) {
-  const canonical = [], legacy = [], other = [], uncertain = []
-  // Probe the former fixed locations for unsafe components, even when a custom
-  // canonical config exists. Never follow links during the filename inventory.
-  for (const relative of ['ag.json', '.agentflow/ag.json']) S.safe_path(repo, relative)
-  function walk(directory) {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      if (['.git', 'node_modules', '.aglite-records'].includes(entry.name)) continue
-      const file = path.join(directory, entry.name)
-      const relative = path.relative(repo, file).split(path.sep).join('/')
-      if (entry.isSymbolicLink()) {
-        insist(entry.name !== 'ag.json', `Symlink path refused: ${file}`)
-        uncertain.push(relative)
-        continue
-      }
-      if (entry.name !== 'ag.json') {
-        if (entry.isDirectory() && !fs.existsSync(path.join(file, '.git'))) walk(file)
-        continue
-      }
-      S.checked_file(file)
-      const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW)
-      let source
-      try { source = fs.readFileSync(fd, 'utf8') } finally { fs.closeSync(fd) }
-      let config
-      try { config = JSON.parse(source) } catch (error) {
-        if (['ag.json', '.agentflow/ag.json'].includes(relative)) throw Error(`${file}: ${error.message}`)
-        other.push(relative); continue
-      }
-      if (!config || typeof config !== 'object' || Array.isArray(config) ||
-          (config.switches !== undefined && (!config.switches || typeof config.switches !== 'object' || Array.isArray(config.switches)))) {
-        if (['ag.json', '.agentflow/ag.json'].includes(relative)) throw Error(`${file}: ag.json and switches must be objects`)
-        other.push(relative); continue
-      }
-      const ag_dir = config.switches?.['ag-dir'] === undefined ? '.agentflow' : config.switches['ag-dir']
-      // Validate even a legacy source's declared destination before choosing it.
-      const declared = S.safe_path(repo, ag_dir)
-      const candidate = { file: relative, config, source }
-      if (path.dirname(file) === declared) canonical.push(candidate)
-      else if (relative === 'ag.json' || (relative === '.agentflow/ag.json' &&
-        (config['schema-version'] === undefined || config['schema-version'] === 'aglite-5' ||
-          (Number.isInteger(config['schema-version']) && config['schema-version'] >= 9 && config['schema-version'] < current_schema)))) legacy.push(candidate)
-      else {
-        insist(relative !== '.agentflow/ag.json', `Misplaced configuration ${relative}: owner reconciliation required`)
-        other.push(relative)
-      }
-    }
-  }
-  walk(repo)
-  insist(canonical.length + legacy.length <= 1,
-    `Configuration collision: ${[...canonical, ...legacy].map(value => value.file).join(', ')}; owner reconciliation required`)
-  insist(!legacy.length, `Legacy configuration ${legacy[0]?.file}: relocate to <ag-dir>/ag.json via the owner-facing host`)
-  insist(canonical.length === 1, `No canonical <ag-dir>/ag.json; resolve configuration routing${other.length || uncertain.length ? ': ' + [...other, ...uncertain].join(', ') : ''}`)
-  const { config, source, file } = canonical[0]
-  insist(config['schema-version'] === undefined || config['schema-version'] === current_schema, `ag.json schema-version: migrate to integer ${current_schema} via the host`)
-  const legacy_key = legacySetting(config)
-  insist(!legacy_key, `Configuration migration requires host continuation: ${file} (${legacy_key})`)
-  const saving = config.switches?.['saving-mode']
-  insist(saving !== undefined, 'ag.json switches.saving-mode missing: migrate via the owner-facing host')
-  insist(saving === 'on' || saving === 'off', 'ag.json switches.saving-mode must be on or off')
-  const evidence = config.switches?.['save-evidence']
-  insist(evidence !== undefined, 'ag.json switches.save-evidence missing: migrate via the owner-facing host')
-  insist(evidence === 'on' || evidence === 'off', 'ag.json switches.save-evidence must be on or off')
+  const { value: config, source, file: absolute } = discover(repo, { looper: true })
+  const file = path.relative(repo, absolute).split(path.sep).join('/')
   const limits = config['looper-limits'] === undefined ? {} : config['looper-limits']
   insist(limits && typeof limits === 'object' && !Array.isArray(limits), 'ag.json looper-limits must be an object')
   const max_workers = limits['max-workers'] === undefined ? 3 : limits['max-workers']
@@ -111,7 +51,7 @@ function select(settings, role) {
   for (const key of ['model', 'effort']) insist(!Object.hasOwn(value, key), `${label}.${key} belongs in model-family`)
   const role_key = ['task', 'repair'].includes(role) ? 'implementation' : 'acceptance'
   const tier = settings.config['pipeline-roles']?.[role_key]
-  insist(text(tier), `ag.json pipeline-roles.${role_key} required; coordinator has no host defaults`)
+  insist(text(tier) && !tier.startsWith('//'), `ag.json pipeline-roles.${role_key} required; coordinator has no host defaults`)
   const model_key = `model-family.${value['model-family']}.${tier}`
   const pair = settings.config['model-family']?.[value['model-family']]?.[tier]
   insist(text(pair) && pair.lastIndexOf('/') > 0 && pair.lastIndexOf('/') < pair.length - 1,

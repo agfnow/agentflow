@@ -9,7 +9,6 @@ const shell = require('./feature-shell')
 const continuation = target => process.platform === 'win32' ? `Set-Location -LiteralPath ${shell.psQuote(target)}` : `cd -- ${shell.quote(target)}`
 const locale = c => c.settings['use-lang'] || R.resolve_locale()
 const chinese = c => /^zh(?:$|[-_](?:tw|hant)(?:[-_]|$))/i.test(locale(c))
-const fallback = c => { C.supportedRecordLocale(c.settings); return '' }
 
 function retired(text) { return /^(?:Stream|功能):\s*(?:merged|dropped)|^(?:Session|工作階段):\s*retired/m.test(text || '') }
 function scaffold(c) {
@@ -92,7 +91,7 @@ async function create(name, options = {}) {
     } else C.writeChanged(c.notebook, null, scaffold(c))
     if (c.config.absent) {
       owner.verify()
-      if (c.config.inheritedFrom) C.insist(C.readOptional(c.config.inheritedFrom) === c.config.inheritedSource, 'Main configuration changed during feature preparation; preserve partial state and reconcile with host')
+      if (c.config.inheritedFrom) C.insist(C.readOptional(c.config.inheritedFrom, null)?.equals(c.config.inheritedSource), 'Main configuration changed during feature preparation; preserve partial state and reconcile with host')
       fs.mkdirSync(path.dirname(c.config.file), { recursive: true })
       C.writeChanged(c.config.file, null, JSON.stringify(c.config.value, null, 2) + '\n')
     }
@@ -112,7 +111,7 @@ async function create(name, options = {}) {
   }
   return {
     destination: c.target,
-    message: fallback(c) + (zh ? `功能已就緒：${c.target}\n\n筆記本：${c.notebook}${warning}` : `Feature ready: ${c.target}\n\nNotebook: ${c.notebook}${warning}`),
+    message: (zh ? `功能已就緒：${c.target}\n\n筆記本：${c.notebook}${warning}` : `Feature ready: ${c.target}\n\nNotebook: ${c.notebook}${warning}`),
     continuation: (zh ? '接續操作：' : 'Continue: ') + continuation(c.target),
     hint: zh ? '在新的功能工作目錄開啟 coding agent，繼續工作。' : 'Open your coding agent in the new worktree directory to continue working.',
     directHint: zh ? '切換目錄後，開啟 coding agent 繼續工作。' : 'After changing directory, open your coding agent to continue working.',
@@ -122,7 +121,7 @@ async function drop(name, options = {}) {
   const c = C.context(options.cwd || process.cwd(), name, 'drop-feature')
   if (!c.featureTip) {
     C.insist(!c.registration && !C.exists(c.target), 'Mismatched remaining feature objects; request host reconciliation')
-    return { destination: c.main, message: fallback(c) + (chinese(c) ? `功能 ${c.name} 已不存在；工作目錄、登錄與分支均未變更。` : `Feature ${c.name} is already absent; no checkout, registration or branch changed.`) }
+    return { destination: c.main, message: (chinese(c) ? `功能 ${c.name} 已不存在；工作目錄、登錄與分支均未變更。` : `Feature ${c.name} is already absent; no checkout, registration or branch changed.`) }
   }
   if (!options.abandon) {
     const raw = C.readOptional(path.join(path.dirname(c.notebook), 'merge-state.json'))
@@ -137,8 +136,6 @@ async function drop(name, options = {}) {
       }
     }
   }
-  const result = C.retire(c, { abandon: Boolean(options.abandon) })
-  result.message = fallback(c) + result.message
-  return result
+  return C.retire(c, { abandon: Boolean(options.abandon) })
 }
 module.exports = { create, drop, retired, scaffold, assertTrackable, resumePreparation }

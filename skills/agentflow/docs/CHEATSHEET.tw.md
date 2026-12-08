@@ -2,7 +2,7 @@
 
 [English](CHEATSHEET.md) · 繁體中文
 
-啟動時只讀取所選路徑需要的指示。一般有留紀錄的啟動會檢查最近一次已回覆的輪次有無未回覆的附註。沒有待處理的附註或工作時，啟動不會認領筆記或新增紀錄。主代理會先認領筆記，再復原或執行工作。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 30 行）](../SKILL.md#load-only-the-applicable-procedure)。
+啟動時只讀取所選路徑需要的指示。一般有留紀錄的啟動會檢查最近一次已回覆的輪次有無未回覆的附註。Reply 記錄完整處理結果後，會在可編輯的原附註縮寫前加上 `✅`。沒有待處理的附註或工作時，啟動不會認領筆記或新增紀錄。主代理會先認領筆記，再復原或執行工作。主代理重用仍在背景中的靜態規則，讀取適用章節與前置規則，並保留必要的完整安全檢查。[載入規則（SKILL.md，第 30 行）](../SKILL.md#load-only-the-applicable-procedure)。
 
 一般 agentflow 會把推測的目標視為不能凌駕明確要求的假設，提出建議方向，並簡短指出影響結果的後續需求。低影響的模糊處可採用並說明假設；重大決定仍需你的意見。
 
@@ -40,7 +40,7 @@ Codex 子代理：每次 `spawn_agent` 都明確設定 `fork_turns: "none"`；�
 
 啟用 `save-evidence: on` 時，新證據依序使用**範圍 → 檢查 → 發現 → 續作**，省略空白／不適用欄位、例行輸出與重複事實。保留必要來源／操作身分、必要結果／審查處置、限制及下一個安全動作。
 
-一般工作只用幾個短項目，保留無法安全重建的事實及完成／重用所需的最低檢查與審查處置。整併當前已過時筆記，省略草稿副本、工具設定過程及重複模型／控制說明。無事實須保留時不建檔。此規則獨立於 saving-mode；生命週期／looper／遷移／發佈的必要操作紀錄仍保留，不得作為停存證據的替代位置。[精簡欄位（session.md，第 57 行）](../references/session.md#round-evidence)。
+一般工作只用幾個短項目，保留無法安全重建的事實及完成／重用所需的最低檢查與審查處置。整併當前已過時筆記，省略草稿副本、工具設定過程及重複模型／控制說明。無事實須保留時不建檔。此規則獨立於 saving-mode；Brownfield 各關的結果，以及生命週期／looper／遷移／發佈的必要操作紀錄仍保留，不得作為停存證據的替代位置。[精簡欄位（session.md，第 59 行）](../references/session.md#round-evidence)。
 
 啟用時，有用的新證據存入 `<ag-dir>/.tmp/A-NNN.md`，並在 Reply 前，從 Current 與產生該證據的 Ask 連結。其他筆記使用 `<ag-dir>/.tmp/<notebook-basename>/A-NNN.md`；重用前先確認筆記與 Ask 身分。
 
@@ -132,7 +132,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
 - **`append-tasks <work>`** — `append-rounds` 的完全相同別名：所有批次規則均適用，擷取輸入時保留你輸入的拼法。它新增稍後的 Ask／Reply 批次，不會將任務加入 looper 佇列。[批次規則（batches.md，第 1 行）](../references/batches.md#append-rounds)。
 
-- **`brownfield [task]`** — 在 agentflow 中，為不熟悉既有程式碼的已授權功能選用八步驟流程。未指定內容時，使用明確的目前任務，否則詢問是哪個任務；不保存常駐設定，也不自行創造工作。[程序（brownfield.md，第 1 行）](../references/brownfield.md)。
+- **`brownfield [task]`** — 在 agentflow 中，為不熟悉既有程式碼的已授權功能選用八步驟流程。未指定內容時，使用明確的目前任務，否則詢問是哪個任務；不保存常駐設定，也不自行創造工作。即使 `save-evidence: off`，也要儲存各關結果。[程序（brownfield.md，第 1 行）](../references/brownfield.md)。
 
 - **`deep-review [target]`** — 對指定的變更、差異或成果進行深入驗證，即使風險低也會執行。省略目標時，採用明確的目前成果或剛完成的成果。可檢查並執行安全的探測。保留測試或修正程式仍須實作授權。
 
@@ -146,7 +146,7 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 
   沿用仍適用的證據，只針對剩餘缺口做檢查。每次實作成果審查，包括事後審查，都會說明變更的風險等級與簡短理由。devlog 的 Reply 會在問題區之前，以一段靠左且不縮排的文字，說明這項評估供人工程式碼審查參考。答案也呈現影響判斷的阻礙／不確定性、須注意的敏感動作及實際核准要求。其他例行路徑／核准細節只存於已啟用的證據；off 不改存其他位置。既有核准規則仍適用。[程序（deep-review.md，第 1 行）](../references/deep-review.md)。
 
-- **`design-sync [範圍]`** — 以唯讀方式盤點共用設計資產，列出具體變更，逐項取得核准後才同步。若變更共用設計或其使用方式時發現明確落差，Agentflow 也可以在結案時提出同步建議。[設計同步](../references/design-sync.md)
+- **`design-sync [範圍]`** — 以唯讀方式盤點共用設計資產，列出具體變更，逐項取得核准後才同步。若變更共用設計或其使用方式時發現明確落差，Agentflow 也可以在結案時提出同步建議。不記錄模式在聊天中提出項目及取得核准。[設計同步](../references/design-sync.md)
 
 - **`devlog`** — 啟動 agentflow；開始／續作優先使用 `godev`。
 
@@ -213,8 +213,6 @@ Codex／Claude Code 交接使用 `/cd <destination>`，再執行 `godev`；每�
 - **`skip-review [task]`** — 單一任務只由主代理審查；保留規劃與檢查，豁免一般獨立審查及其風險邊界規則。
 
 - **`skip: <request>`** — 同 `nolog:`。
-
-- **`slide-guides [需求]`** — 套用完整簡報指南。一般簡報需求也會採用標準大綱格式，新建 HTML 簡報預設使用 `foo.in.md`、`foo.out.md`、`foo.slide.html`。[簡報指南](../references/slide-guides.md)
 
 - **`spec-out [request]`** — 明確要求使用[內建流程](../references/spec-out.md)與[範本](../references/spec-out-template.md)，在既有 design 中建立或修訂一份 Product／Tech／Art 契約。未帶內容時使用明確的目前目標，否則先釐清。
 
@@ -342,7 +340,7 @@ Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run
 
 面向擁有者的主代理讀取 `ag.json` 頂層的 `next_update_date`（UTC `YYYY-MM-DD`；缺漏／null 代表到期）。該日期前不發出版本查詢；到期時只檢查 [Agentflow 穩定版資訊](https://github.com/agfnow/agentflow/releases)，然後將下次檢查排在兩個日曆日後，即使查詢失敗也一樣。
 
-受委派代理／隔離的 looper 工作階段，以及不留紀錄互動，兩者皆不執行。Agentflow 9 穩定版接續先前的 aglite beta；Agentflow 8.x 絕不是兩者的升級版本。替換安裝（包括轉移至 9+）仍需核准，並保留來源的未完成工作。參閱[版本檢查（configuration.md，第 33 行）](../references/configuration.md#session-release-check)。
+受委派代理／隔離的 looper 工作階段，以及不留紀錄互動，兩者皆不執行。Agentflow 9 穩定版接續先前的 aglite beta；Agentflow 8.x 絕不是兩者的升級版本。替換安裝（包括轉移至 9+）仍需核准，並保留來源的未完成工作。參閱[版本檢查（configuration.md，第 39 行）](../references/configuration.md#session-release-check)。
 
 只有佇列 JSON 管理排程／進度；只有 `ag.json` 管理可編輯設定。
 
@@ -444,7 +442,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   說明讀者會學到什麼，以及為何重要。長文件或面向多種讀者的文件，在開頭概述與適用的主要答案之後、細節之前，放精簡的連結目錄與依目的安排的閱讀路徑：從哪裡開始、哪些部分重要、哪些可以略過。解釋各主要部分如何幫助讀者；面向單一讀者群的短文件只需清楚的開頭與標題。參閱[閱讀指引（writing.md，第 11 行）](../references/writing.md#11)。
 
-  如果你指出 devlog 或報告難懂、太長、太簡略或沒直切重點，代理會改寫內容。專案擁有者授權編輯寫作指引時，代理可以在指引中加入去除敏感資訊的通用改寫範例。參閱[寫作修正案例（writing.md，第 50 行）](../references/writing.md#writing-corrections-from-reader-feedback)。
+  如果你指出 devlog 或報告難懂、太長、太簡略或沒直切重點，代理會改寫內容。專案擁有者授權編輯寫作指引時，代理可以在指引中加入去除敏感資訊的通用改寫範例。參閱[寫作修正案例（writing.md，第 64 行）](../references/writing.md#writing-corrections-from-reader-feedback)。
 
   新寫的 CJK 段落中，相鄰的 CJK 字元與英文單字或數字之間留一個空格，例如 `檔內 Signoff 均不能 123 項比對`。保留引文、程式碼、精確識別字、路徑、固定語法及歷史內容。參閱 [CJK 間距（writing.md，第 25 行）](../references/writing.md#25)。
 
@@ -460,7 +458,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   簡短開頭與它所引介的要求放在同一引文。依語意與結構分開引用不同要求、修正及子要求。先遮蔽憑證。Reply 的每個引文會將同一要求或子要求內的換行、空白行及相鄰縮排合併成單一空格。能容納時引用完整要求，若超過 100 個 Unicode 碼位（含空白與標點），則取可安全引用的最長開頭。保留完整字素及原樣反引號，不加反斜線跳脫。若截斷造成反引號未成對，就截在該反引號之前。省略處加上 `...`。保留完整 Ask 輸入。若引文仍無法辨識原要求，就直接連到原始 Ask。
 
-  答案另存於 devlog 外的報告／檔案時，在回答標題正下方引述每個原始問題至少前 50 個 Unicode 碼位；不足 50 個則完整引述。保留原文與組合字元，省略處加 `...`、遮蔽憑證，合併回答仍逐題引述。文件必要開頭、Reply 摘錄與歷史內容維持不變。見[問題脈絡（writing.md，第 29 行）](../references/writing.md#29)。
+  答案另存於 devlog 外的報告／檔案時，在回答標題正下方引述每個原始問題至少前 50 個 Unicode 碼位；不足 50 個則完整引述。保留原文與組合字元，省略處加 `...`、遮蔽憑證，合併回答仍逐題引述。文件必要開頭、Reply 摘錄與歷史內容維持不變。見[問題脈絡](../references/writing.md#preserve-formats)。
 
   刪除重複；多份文件以巢狀 `-` 項目列出，項目間留空白行。
 
@@ -486,7 +484,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   文件、機械式與僅測試變更只需相關檢查。若無法合理執行變更前測試，須在實作前記錄原因、替代證據與剩餘缺口。
 
-  只有實際觀察到預期測試在變更前失敗、變更後通過，才可宣稱採用 TDD。參閱[任務檢查（work.md，第 47 行）](../references/work.md#47)。
+  只有實際觀察到預期測試在變更前失敗、變更後通過，才可宣稱採用 TDD。參閱[任務檢查](../references/work.md#execute-and-checkpoint)。
 
 - **網頁檢查：** 預設使用 Stagehand 自動化程式碼與 Browserbase `browse` CLI Chrome 操作（[官方瀏覽器技能](https://github.com/browserbase/skills/blob/main/skills/browser/SKILL.md)）；擁有者／專案偏好可覆寫。
 
@@ -501,6 +499,10 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 ## `ag.json` → `switches` — 依字母排序
 
 以下格式：**值 → 效果；缺少鍵時的預設值**。明確編輯指定鍵。既有／新專案的設定都位於 `<checkout>/<ag-dir>/ag.json`；預設為 `.agentflow`。探索時比對檔案所在目錄與其宣告的 ag-dir，遇到歧義就停止。
+
+功能指令與 Looper 共用探索規則。唯一的專案設定為 `.agentflow/ag.json` 時，可略過 `examples/` 下損壞的範例。可能的專案設定檔損壞、設定宣告衝突，或設定路徑不安全時會停止。
+
+省略 `ag-dir` 會採預設值。明確填入 null 無效。 [探索規則](../references/configuration.md#discovery-and-validation)
 
 設定可能包含私人值。主代理在本機檢查，只回報必要的非機密欄位或雜湊／狀態；不印出完整設定或 hook 檔案。
 
@@ -523,6 +525,10 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 - **`auto-commit`** — `on`：commit 已驗證工作，擁有者修改分開處理；`off`：不自動建立交付 commit。預設 `on`。
 
   符合條件的首次設定或明確在 main 執行 new-feature，也授權在已驗證且無任何 commit 的儲存庫建立一次空白初始 commit，即使此設定為 off；明確禁止 commit 時優先。初始提交本身不授權 push。
+
+- **`auto-format`** — 預設 `on`，使用內附的 Node.js 20+ 工具排版新寫或修改的中英文 Markdown；`off` 略過。缺少此設定時直接使用預設值。保留引文、固定格式及歷史內容。[Markdown 排版（writing.md）](../references/writing.md#markdown-formatting)
+
+  獨立連結群組會拆成每行一個連結。
 
 - **`auto-push`** — `on`：將已授權 commit push 至已驗證的遠端／分支；`off`：不自動 push。預設 `on`；不會啟用 commit。
 
@@ -576,7 +582,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
   - `host` — 主代理直接審查；不探測執行代理。
 
-- **`save-evidence`** — 必填 `on|off`，預設 `off`；設定／遷移補入缺少的 `off`、保留有效值，無效值則停止。終端命令遇到缺少屬性時須由主代理遷移。`off`：省略選用的每輪證據及其一般復原讀取。工作中已產生的檔案全部保留，所有操作與路徑原本就需要產生的草稿都會逐字留存，包括只存在工作階段中的草稿。不可將選用證據改存其他位置。`on` 只存有用的最少證據。既有檔案不動；明確檢視／指定交付物要求在其範圍內優先。檢查、審查、核准、必要待辦狀態及生命週期／looper／遷移／發佈操作紀錄仍保留。缺少證明須重新檢查，不得視為通過；日後開啟只影響後續。[儲存規則](../references/session.md#evidence-storage)。
+- **`save-evidence`** — 必填 `on|off`，預設 `off`；設定／遷移補入缺少的 `off`、保留有效值，無效值則停止。終端命令遇到缺少屬性時須由主代理遷移。`off`：省略選用的每輪證據及其一般復原讀取。工作中已產生的檔案全部保留，所有操作與路徑原本就需要產生的草稿都會逐字留存，包括只存在工作階段中的草稿。不可將選用證據改存其他位置。`on` 只存有用的最少證據。既有檔案不動；明確檢視／指定交付物要求在其範圍內優先。檢查、審查、核准、必要待辦狀態、Brownfield 各關結果及生命週期／looper／遷移／發佈操作紀錄仍保留。缺少證明須重新檢查，不得視為通過；日後開啟只影響後續。[儲存規則](../references/session.md#evidence-storage)。
 
 - **`saving-mode`** — `on`：載入[節省模式（saving-mode.md，第 1 行）](../references/saving-mode.md)，使用最低充分文字／紀錄、減少選用文件並重用有效證據；`off`：一般行為。必填；設定／遷移的預設值為 `off`，保留既有值。例行 100–200 詞是彈性目標；明確細節要求、理解、防護、必要紀錄／檢查／審查、核准關卡與交付物優先。不變更模型／路徑，也不追溯補回。 [與 save-evidence 的四種組合比較](AG-GUIDE.tw.md#搭配使用-save-evidence-與-saving-mode)。
 
@@ -592,7 +598,9 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 起草者使用選定顧問角色，否則用 `threeways`；Codex 盲寫／質疑／整合沿用 challenger 綁定與 `threeways` 層級。結果審查／final-audit 使用 `acceptance`。
 
-缺少原生角色時繼承主代理預設；缺少外部角色時使用傳輸預設；選用的 looper 角色／路徑必須設定；內附／根角色包含 `product-docs: better`。執行代理模型／層級選擇：[執行代理設定（review.md，第 11 行）](../references/review.md#worker-settings)。
+缺少原生角色時繼承主代理預設；缺少外部角色時使用傳輸預設；選用的 looper 角色／路徑必須設定；內附／根角色包含 `product-docs: better`。執行代理模型／層級選擇：[執行代理設定（review.md，第 15 行）](../references/review.md#worker-settings)。
+
+若要使用自訂標籤（如 `fast`），在 `pipeline-roles` 指定該角色的標籤，再於選用的 `model-family` 群組新增對應的 `model/effort`。
 
 為規劃者多樣性考慮其他模型前，先驗證選定審查路徑的一般設定。所選設定缺漏、無效或不受支援時需要決定；不可換模型來繞過。
 
@@ -604,15 +612,13 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 Looper 路徑與已存嘗試選擇保留其明確設定。參閱[審查選擇（review.md，第 102 行）](../references/review.md#inspect-the-finished-result)。
 
-新設定使用 `gpt-latest-<family>/<effort>` 或 `claude-latest-<family>/<effort>`。例如，`gpt-latest-sol/high` 會選用查得到且支援高推理強度的最新穩定 Sol 模型。填入實際配對即可鎖定兩個值。派工時才查詢，保留設定值，無法驗證符合條件的配對就暫停派工。重試沿用已儲存的配對。獨立執行的 looper 透過 Codex 與 Claude CLI 支援選擇器。其他 looper 路徑請填入實際配對。[執行代理設定（review.md，第 11 行）](../references/review.md#worker-settings)。
+新設定使用 `gpt-latest-<family>/<effort>` 或 `claude-latest-<family>/<effort>`。例如，`gpt-latest-sol/high` 會選用查得到且支援高推理強度的最新穩定 Sol 模型。填入實際配對即可鎖定兩個值。派工時才查詢，保留設定值，無法驗證符合條件的配對就暫停派工。重試沿用已儲存的配對。獨立執行的 looper 透過 Codex 與 Claude CLI 支援選擇器。其他 looper 路徑請填入實際配對。[執行代理設定（review.md，第 15 行）](../references/review.md#worker-settings)。
 
 ## Copilot 選擇
 
 對於 Copilot 主代理或選定路徑，載入 [Copilot（copilot.md，第 1 行）](../references/copilot.md)。
 
-主代理主持簡報或媒體製作時，沿用目前的模型和推理強度，並優先委派給 Astra／medium，再選 Opus／medium。[視覺與媒體實作規則](../references/work.md#visual-implementation)
-
-HTML 簡報預覽內建可離線使用的註記控制項。按 **C** 新增註記，再匯出 JSON 交給代理套用。明確要求產出給觀眾的最終版時，代理會另建移除註記控制項的播放檔。
+主代理主持製作 HTML 教學、獨立圖片或圖形、2D 或 3D 素材、動畫、音訊或影片時，沿用目前的模型和推理強度，並優先委派給 Astra／medium，再選 Opus／medium。[視覺與媒體實作規則](../references/work.md#visual-implementation)
 
 選用的 `native-workers` 將 `planner`、`challenger`、`implementation`、`acceptance` 綁定至 `{ "model-family": "catalog", "agent": "optional-verified-preset" }`。配對留在目錄中；角色選擇層級；任務覆寫先於驗證。
 

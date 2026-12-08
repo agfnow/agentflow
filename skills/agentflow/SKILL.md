@@ -1,13 +1,13 @@
 ---
 name: agentflow
-description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, slide-guides, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
+description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
 metadata:
-  version: "9.1.19"
+  version: "9.2.0"
 ---
 
-# Agentflow 9.1.19
+# Agentflow 9.2.0
 
-Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Infer goals as hypotheses; recommend useful directions and surface consequential next needs without expanding execution scope. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to new user-facing text, including template labels. Write machine-facing instructions and native/external worker prompts in English; preserve original quoted inputs/source and specify user-facing output language separately. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors. Apply [evidence storage](references/session.md#evidence-storage) throughout: retain produced work files and save every already-needed draft, including in-session drafts, even with save-evidence off.
+Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Infer goals as hypotheses; recommend useful directions and surface consequential next needs without expanding execution scope. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to new user-facing text, including template labels. Apply [Markdown formatting](references/writing.md#markdown-formatting) before delivery when enabled. Write machine-facing instructions and native/external worker prompts in English; preserve original quoted inputs/source and specify user-facing output language separately. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors. Apply [evidence storage](references/session.md#evidence-storage) throughout: retain produced work files and save every already-needed draft, including in-session drafts, even with save-evidence off.
 
 `append-tasks` is an exact alias of `append-rounds` in every linked rule; capture the spelling the owner used. Commands in quoted examples do not activate modes; owner-quoted task payload remains input.
 
@@ -39,8 +39,6 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [UX prototypes](references/ux-prototype.md): before authorized prototype planning, creation or revision, inside or outside `spec-out`; use the unified isolation, fidelity, UX report, tour and handoff rules. Planning alone grants no executable prototype authority.
 
-- [Slide guides](references/slide-guides.md): load **Start with the source** before authoring or revising a slide outline or deck. For interactive HTML decks also load [player controls](references/slide-guides.md#interactive-html), [inline review](references/slide-guides.md#inline-review-for-html-slides-and-websites) and [rehearsal](references/slide-guides.md#rehearse-the-delivered-artifact). Explicit, unquoted `slide-guides` applies the full guide.
-
 - [Design sync](references/design-sync.md): load for an unquoted `design-sync [scope]` request, to resume a saved synchronization approval, or when [delivery](references/delivery.md#notebook-and-delivery) routes a closeout offer. Obtain item-by-item owner approval before synchronization.
 
 - [Spec out](references/spec-out.md): load only for an explicit, unquoted `spec-out [request]` invocation, never from task size, ordinary planning, `spec` advice, quoted examples or `eli5:` payloads. Continue the same authorized draft design with the bundled template toward an implementation-ready design and tracker; bare invocation uses an unambiguous active target or asks without creating one. Activation adds no implementation authority.
@@ -57,7 +55,7 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Setup](references/setup.md): eligible initial creation (including missing `agf` shell binding with visible notice) or AGENTS adoption on actual work. [Upkeep](references/upkeep.md): config migration/relocation or approved installation replacement; recognized Agentflow8/integration triggers first load [legacy migration](references/legacy-migration.md); neither grants publication or unrelated edits.
 
-- [Looper](references/looper.md): before `prepare-tasks`, `run-tasks`, `handle-tasks`, execution or recovery. Preparation saves the Current-linked queue/planned files and stops; run executes it; handle combines both. Its scoped Node coordinator/`agf` launcher, the [initializer](references/setup.md#standalone-initialization) and [terminal feature CLI](references/features.md#terminal-cli) are the only runtime exceptions. Preserve ordinary task settings, isolation, native live-host/mailbox requirements and owner-only boundaries; no CLI substitution or push/release authority follows. Cleanup requires explicit `agf looper cleanup` or `run --cleanup` under that contract.
+- [Looper](references/looper.md): before `prepare-tasks`, `run-tasks`, `handle-tasks`, execution or recovery. Preparation saves the Current-linked queue/planned files and stops; run executes it; handle combines both. Its scoped Node coordinator/`agf` launcher, the [initializer](references/setup.md#standalone-initialization) and [terminal feature CLI](references/features.md#terminal-cli) are the only runtime exceptions. [Markdown formatting](references/writing.md#markdown-formatting) is a manual host step. Preserve ordinary task settings, isolation, native live-host/mailbox requirements and owner-only boundaries; no CLI substitution or push/release authority follows. Cleanup requires explicit `agf looper cleanup` or `run --cleanup` under that contract.
 
 - [Windows](references/windows.md): Windows or explicit portability work. For affected web journeys/requested end-to-end checks, read [browser testing](references/browser-testing.md) before tool selection or declaring browser access unavailable; Stagehand/`browse` require no browser plugin/connector. Other specialized references load at work/review triggers; do not load all routinely. With `saving-mode: on`, read [saving mode](references/saving-mode.md) before authoring; off preserves normal behavior; missing saving-mode follows configuration migration.
 

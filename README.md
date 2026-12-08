@@ -1,4 +1,4 @@
-# Agentflow v9.1.19
+# Agentflow v9.2.0
 
 **English** · [繁體中文](README.zh-tw.md)
 
@@ -57,6 +57,8 @@ By default, complete answers are saved in the notebook. Chat ends with a receipt
 ```
 
 Open that file to read the answer. Set `inline-reply: on` for full saved answers in chat, or explicitly request a particular answer there. Human labels and receipts follow `use-lang`.
+
+Agentflow now pretty-prints English and Chinese Markdown reports by default. The bundled formatter uses Node.js 20+ to split dense prose into easier-to-scan paragraphs and put grouped links on separate lines. To turn it off, set `switches.auto-format` to `"off"` in your project's `ag.json`. [Markdown formatting](skills/agentflow/references/writing.md#markdown-formatting)
 
 ## Everyday choices
 
@@ -213,7 +215,7 @@ Both v8 and v9 also use the skill name `agentflow` and project directory `.agent
 
 ## Configuration and limits
 
-Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 14 is separate from package version 9.1.19.
+Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 14 is separate from package version 9.2.0.
 
 Use `use-lang` for new human-facing text and `plan-mode` for when to create planning documents. Simple, understood, low-risk plans stay with the host. Complex planning uses `plan-order`; worker routes prefer a Claude draft followed by Codex review, correction and the final plan. An explicit route or configured `3ways` takes precedence; `plan-order: host` keeps planning with the host.
 

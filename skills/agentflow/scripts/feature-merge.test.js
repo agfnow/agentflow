@@ -148,10 +148,16 @@ function stub(f, body) {
   fs.writeFileSync(file, '#!' + process.execPath + '\n' + body, { mode: 0o755 })
   return file
 }
-test('isolated conflict resolver accepts only conflict changes and preserves original merge parents', async () => {
+test('isolated conflict resolver uses a custom worker label and preserves original merge parents', async () => {
   const f = fixture(); diverge(f)
+  const file = path.join(f.target, '.agentflow/ag.json')
+  const config = JSON.parse(fs.readFileSync(file))
+  config['pipeline-roles'] = { implementation: 'fast' }
+  config['model-family'] = { openai: { fast: 'selected-model/high' } }
+  fs.writeFileSync(file, JSON.stringify(config))
+  git(f.target, 'add', '.agentflow/ag.json'); git(f.target, 'commit', '-m', 'custom worker label')
   const old = git(f.root, 'rev-parse', 'HEAD')
-  const codex = stub(f, 'const fs=require("node:fs");if(fs.existsSync(".agentflow/root.devlog.md"))process.exit(2);fs.writeFileSync("product","resolved both intentions\\n")')
+  const codex = stub(f, 'const fs=require("node:fs");if(fs.existsSync(".agentflow/root.devlog.md"))process.exit(2);if(process.argv[process.argv.indexOf("--model")+1]!=="selected-model"||!process.argv.some(arg=>arg.startsWith("model_reasoning_effort=")&&arg.includes("high")))process.exit(3);fs.writeFileSync("product","resolved both intentions\\n")')
   await merge('demo', { cwd: f.root, checks, codex })
   assert.equal(git(f.root, 'show', 'HEAD:product'), 'resolved both intentions')
   assert.equal(git(f.root, 'show', '-s', '--format=%P', 'HEAD'), `${old} ${git(f.target, 'rev-parse', 'HEAD')}`)

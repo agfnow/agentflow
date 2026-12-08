@@ -4,16 +4,21 @@ const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const crypto = require('node:crypto')
+const { isUtf8 } = require('node:buffer')
 const { spawnSync } = require('node:child_process')
 const S = require('./looper-state')
 const insist = (ok, message) => { if (!ok) throw Error(message) }
 const safePath = (root, relative) => S.safe_path(root, relative)
 const exists = file => { try { fs.lstatSync(file); return true } catch (e) { if (e.code !== 'ENOENT') throw e; return false } }
-function readOptional(file) {
+function defaultNotebookName(root) {
+  const stem = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, '')
+  return stem ? `${stem}.devlog.md` : 'devlog.md'
+}
+function readOptional(file, encoding = 'utf8') {
   S.inspect_path(file)
   if (!exists(file)) return null
   S.checked_file(file)
-  return fs.readFileSync(file, 'utf8')
+  return fs.readFileSync(file, encoding)
 }
 function git(cwd, args, options = {}) {
   const env = { ...process.env }
@@ -44,36 +49,68 @@ function legacySetting(config) {
   if (Object.values(config['external-workers'] || {}).some(value =>
     value && typeof value === 'object' && (Object.hasOwn(value, 'tiers') || Object.hasOwn(value, 'family')))) return 'external-workers'
 }
-function discover(root, { allowAbsent = false, diagnosticLocale = 'en' } = {}) {
-  const candidates = [], unresolved = [], unknownLinks = []
+function discover(root, { allowAbsent = false, diagnosticLocale = 'en', looper = false } = {}) {
+  const targetSchema = require('../assets/.agentflow/ag.json')['schema-version']
+  const candidates = [], unresolved = [], examples = [], unmatched = [], unknownLinks = []
+  const reserved = ['ag.json', '.agentflow/ag.json']
+  for (const relative of reserved) safePath(root, relative)
+
   function walk(dir) {
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (['.git', 'node_modules', '.aglite-records'].includes(ent.name)) continue
-      const file = path.join(dir, ent.name)
-      if (ent.isSymbolicLink()) { if (ent.name === 'ag.json') unresolved.push(file); else unknownLinks.push(file); continue }
-      if (ent.name === 'ag.json') insist(ent.isFile(), `Nonregular configuration: ${file}`)
-      if (ent.isDirectory()) { if (!exists(path.join(file, '.git'))) walk(file); continue }
-      if (ent.name !== 'ag.json') continue
-      insist(ent.isFile(), `Nonregular configuration: ${file}`)
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (['.git', 'node_modules', '.aglite-records'].includes(entry.name)) continue
+      const file = path.join(dir, entry.name)
+      const relative = path.relative(root, file).split(path.sep).join('/')
+      if (entry.name !== 'ag.json') {
+        if (entry.isDirectory() && !exists(path.join(file, '.git'))) walk(file)
+        if (entry.isSymbolicLink()) unknownLinks.push(file)
+        continue
+      }
+      insist(entry.isFile() || entry.isSymbolicLink(), `Nonregular configuration: ${file}`)
+      const inspected = S.checked_file(file)
+      const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
+      let source
+      try {
+        const opened = fs.fstatSync(fd)
+        insist(opened.isFile() && opened.dev === inspected.dev && opened.ino === inspected.ino, `Configuration changed while opening: ${file}`)
+        source = fs.readFileSync(fd)
+      } finally { fs.closeSync(fd) }
       let value
-      try { value = JSON.parse(fs.readFileSync(file, 'utf8')) } catch { unresolved.push(file); continue }
-      insist(value && typeof value === 'object' && !Array.isArray(value), `Invalid configuration object: ${file}`)
-      insist(!value.switches || typeof value.switches === 'object' && !Array.isArray(value.switches), `Invalid switches: ${file}`)
-      const settings = value.switches || {}, agDir = settings['ag-dir'] ?? '.agentflow'
-      insist(typeof agDir === 'string' && !/[\x00-\x1f\x7f]/.test(agDir), `Unsafe ag-dir: ${file}`)
-      const parent = path.relative(root, path.dirname(file)).split(path.sep).join('/')
-      safePath(root, agDir)
-      if (parent === agDir || parent === '' || parent === '.agentflow') candidates.push({ file, value, settings, agDir, canonical: parent === agDir })
-      // Bundled or unrelated configurations are not canonical candidates.
+      if (isUtf8(source)) {
+        try { value = JSON.parse(source.toString('utf8')) } catch { /* Categorize malformed input below. */ }
+      }
+      const settings = value?.switches === undefined ? {} : value.switches
+      if (!value || typeof value !== 'object' || Array.isArray(value) ||
+          !settings || typeof settings !== 'object' || Array.isArray(settings)) {
+        // A malformed shipped example does not obscure the default project file.
+        const ambiguous = relative.startsWith('examples/') ? examples : unresolved
+        ambiguous.push(file)
+        continue
+      }
+      const { 'ag-dir': agDir = '.agentflow' } = settings
+      insist(typeof agDir === 'string' && !/[\x00-\x1f\x7f]/.test(agDir), `Invalid switches.ag-dir: ${file}; expected a safe relative path`)
+      let declared
+      try { declared = safePath(root, agDir) }
+      catch (error) { throw Error(`Invalid switches.ag-dir: ${file}; ${error.message}`) }
+      const canonical = path.dirname(file) === declared
+      const schema = value['schema-version']
+      const predecessor = schema === undefined || schema === 'aglite-5' ||
+        (Number.isInteger(schema) && schema >= 9 && schema < targetSchema)
+      if (!canonical && relative === '.agentflow/ag.json' && !predecessor) {
+        throw Error(`Misplaced configuration ${file}: owner reconciliation required`)
+      }
+      if (canonical || reserved.includes(relative)) candidates.push({ file, value, settings, agDir, canonical, source })
+      else unmatched.push(file)
     }
   }
   walk(root)
-  if (!candidates.length) unresolved.push(...unknownLinks)
+  if (!candidates.length) unresolved.push(...unmatched, ...unknownLinks)
+  if (candidates.length !== 1 || path.relative(root, candidates[0].file).split(path.sep).join('/') !== '.agentflow/ag.json') {
+    unresolved.push(...examples)
+  }
   if (!candidates.length && !unresolved.length && allowAbsent) {
     const value = JSON.parse(JSON.stringify(require('../assets/.agentflow/ag.json')))
     value.switches['use-lang'] = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase()
-    const stem = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, '')
-    value.switches['notebook-name'] = stem ? `${stem}.devlog.md` : 'devlog.md'
+    value.switches['notebook-name'] = defaultNotebookName(root)
     return { file: safePath(root, '.agentflow/ag.json'), value, settings: value.switches, agDir: '.agentflow', canonical: true, absent: true }
   }
   if (candidates.length !== 1 || unresolved.length) {
@@ -91,13 +128,25 @@ function discover(root, { allowAbsent = false, diagnosticLocale = 'en' } = {}) {
     lines.push(...(zh
       ? ['請確認這是要操作的專案目錄；若在包含多個專案的上層目錄，請先 cd 到目標專案再重跑原命令。', '若目錄正確，請讓 AI 主代理檢查現有設定與上述項目，再重試；請勿為了通過檢查而刪除檔案或連結。']
       : ['Check that this is the intended project directory. If it is a parent folder containing several projects, cd into the target project and rerun your command.', 'If this directory is correct, ask your AI host to inspect the existing configuration and these entries before retrying. Do not delete files or links just to bypass this check.']))
+    if (looper && !candidates.length) {
+      const examples = paths.slice(0, 3).map(file => display(path.relative(root, file))).join(', ')
+      lines.unshift(`No canonical <ag-dir>/ag.json; resolve configuration routing${examples ? ': ' + examples : ''}`)
+    }
+    if (candidates.length > 1) lines.push('Configuration collision; owner reconciliation required.')
     throw Error(lines.join('\n'))
   }
-  const c = candidates[0], targetSchema = require('../assets/.agentflow/ag.json')['schema-version']
+  const c = candidates[0]
+  const schema = c.value['schema-version']
+  insist(c.canonical, `Legacy configuration ${c.file}: relocate to <ag-dir>/ag.json via the owner-facing host for migration`)
+  insist(schema === undefined || schema === targetSchema, `${c.file} schema-version: migrate to integer ${targetSchema} via the host`)
   const legacy = legacySetting(c.value)
   insist(!legacy, `Configuration migration requires host continuation: ${c.file} (${legacy})`)
-  insist(c.canonical && (c.value['schema-version'] === undefined || c.value['schema-version'] === targetSchema) && c.settings['saving-mode'] !== undefined && c.settings['save-evidence'] !== undefined, `Configuration migration requires host continuation: ${c.file}`)
-  for (const key of ['inline-reply', 'omit-asker', 'omit-run', 'omit-wip', 'gate-design', 'gate-tracker', 'auto-commit', 'auto-push', 'save-evidence', 'saving-mode']) {
+  for (const key of ['saving-mode', 'save-evidence']) {
+    insist(c.settings[key] !== undefined, `Configuration migration requires host continuation: ${c.file} (switches.${key} missing; migrate via the owner-facing host)`)
+    insist(['on', 'off'].includes(c.settings[key]), `switches.${key} must be on or off: ${c.file}`)
+  }
+  if (looper) return c
+  for (const key of ['inline-reply', 'omit-asker', 'omit-run', 'omit-wip', 'gate-design', 'gate-tracker', 'auto-commit', 'auto-format', 'auto-push', 'save-evidence', 'saving-mode']) {
     insist(c.settings[key] === undefined || ['on', 'off'].includes(c.settings[key]), `Invalid ${key}: ${c.file}; expected on|off`)
   }
   for (const [key, values] of [['plan-mode', ['must', 'optional', 'off']], ['plan-order', ['3ways', 'external', 'native', 'host']], ['review-order', ['external', 'native', 'host']]]) {
@@ -143,10 +192,9 @@ function preflightTrash(target) {
 function inheritedConfig(main, target) {
   const source = discover(main), value = JSON.parse(JSON.stringify(source.value))
   if (value.switches['notebook-name'] === undefined) {
-    const stem = path.basename(main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, '')
-    value.switches['notebook-name'] = stem ? `${stem}.devlog.md` : 'devlog.md'
+    value.switches['notebook-name'] = defaultNotebookName(main)
   }
-  return { file: safePath(target, `${source.agDir}/ag.json`), value, settings: value.switches, agDir: source.agDir, canonical: true, absent: true, inheritedFrom: source.file, inheritedSource: readOptional(source.file) }
+  return { file: safePath(target, `${source.agDir}/ag.json`), value, settings: value.switches, agDir: source.agDir, canonical: true, absent: true, inheritedFrom: source.file, inheritedSource: source.source }
 }
 function localLifecycleConfig(c, { previousPath } = {}) {
   const relative = `${c.agDir}/ag.json`
@@ -158,12 +206,11 @@ function localLifecycleConfig(c, { previousPath } = {}) {
   if (headEntry && git(c.target, ['diff', '--quiet', 'HEAD', '--', relative], { allowFailure: true }).status !== 0) return null
   const main = discover(c.main), feature = discover(c.target)
   insist(main.agDir === c.agDir && feature.agDir === c.agDir, 'Private inherited config routing changed; continue with the host')
-  const stem = path.basename(c.main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '')
   const normalize = source => {
     const value = JSON.parse(JSON.stringify(source))
     delete value.next_update_date
     value.switches['ag-dir'] ??= '.agentflow'
-    value.switches['notebook-name'] ??= stem ? `${stem}.devlog.md` : 'devlog.md'
+    value.switches['notebook-name'] ??= defaultNotebookName(c.main)
     const sorted = item => Array.isArray(item) ? item.map(sorted) : item && typeof item === 'object'
       ? Object.fromEntries(Object.keys(item).sort().map(key => [key, sorted(item[key])])) : item
     return JSON.stringify(sorted(value))
@@ -367,4 +414,4 @@ function retire(c, { abandon = false, expectedTip = c.featureTip, allowedPaths =
   return { destination: c.main, message: zh ? `已移除 ${c.target}\n\n已取消工作目錄登錄並刪除 ${c.branch}（${expectedTip}）。${recovered ? `\n\n可復原的工作目錄：${recovered}` : process.platform === 'win32' ? '\n\nWindows 功能工作目錄已永久刪除。' : '\n\n工作目錄原已不存在；本次明確要求已完成剩餘 Git 清理。'}` : `Removed ${c.target}\n\nUnregistered worktree and deleted ${c.branch} at ${expectedTip}.${recovered ? `\n\nRecoverable checkout: ${recovered}` : process.platform === 'win32' ? '\n\nWindows permanent feature cleanup.' : '\n\nCheckout was already absent; renewed command completed remaining Git cleanup.'}` }
 }
 
-module.exports = { insist, exists, safePath, readOptional, git, writeChanged, discover, legacySetting, registrations, noOperation, context, assertIdentity, localExclude, claim, retire, cleanFeature, treeDigest, roundHeadings, supportedRecordLocale, preflightClaimDisposal, preflightTrash, localLifecycleConfig }
+module.exports = { defaultNotebookName, insist, exists, safePath, readOptional, git, writeChanged, discover, registrations, noOperation, context, assertIdentity, localExclude, claim, retire, cleanFeature, treeDigest, roundHeadings, supportedRecordLocale, preflightClaimDisposal, preflightTrash, localLifecycleConfig }

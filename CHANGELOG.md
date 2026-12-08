@@ -1,5 +1,17 @@
 # Changelog
 
+## 9.2.0 — 2026-12-08
+
+- Format new and revised English and Chinese Markdown with the bundled Node.js 20+ formatter. Set `auto-format: off` to skip it. Quoted input, fixed Markdown and notebook history stay outside the formatting step. The port was verified on macOS. Native Windows and Linux execution remains unverified.
+
+- Use the same project settings discovery rules in the Feature and Looper CLIs. Support custom worker labels across chat, Feature and Looper when the selected model catalog defines the label.
+
+- Save Brownfield stage outcomes for recovery even with `save-evidence: off`. Mark fully resolved inline owner notes at their source after saving the Reply.
+
+- Clarify writing and final-audit guidance with concrete examples, explicit conclusions and the limits of each check.
+
+- Remove the dedicated `slide-guides` workflow. Standalone deck requests follow ordinary task routing.
+
 ## 9.1.19 — 2026-12-06
 
 - Compare material changes with accepted requirements and check test diffs for lost behavioral coverage during ordinary result review.

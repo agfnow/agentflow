@@ -12,7 +12,6 @@ const shell = require('./feature-shell')
 const { process_alive, require_host_for_protected_ref } = require('./looper-state')
 const zh = ctx => /^zh(?:$|[-_](?:tw|hant)(?:[-_]|$))/i.test(ctx.settings['use-lang'] || report.resolve_locale())
 const localized = (ctx, en, tw) => zh(ctx) ? tw : en
-const fallback = ctx => report.supported_locale(ctx.settings['use-lang'] || report.resolve_locale()) ? '' : `Unsupported CLI locale (${ctx.settings['use-lang']}); using English. `
 const fail = message => { throw new Error(message) }
 const run = (cwd, command, args, options = {}) => {
   const r = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...options })
@@ -87,17 +86,17 @@ const executeChecks = async (cwd, checks, options) => {
 const modelArgs = ctx => {
   const config = ctx.config.value, tier = config['pipeline-roles']?.implementation
   if (tier === undefined) return []
-  if (typeof tier !== 'string' || !tier) fail('Invalid pipeline-roles.implementation; host decision required')
+  if (typeof tier !== 'string' || !tier.trim() || tier.includes('\0') || tier.startsWith('//')) fail('Invalid pipeline-roles.implementation; host decision required')
   const pair = config['model-family']?.openai?.[tier]
-  if (typeof pair !== 'string' || pair.lastIndexOf('/') < 1) fail(`Missing model-family.openai.${tier}; host decision required`)
+  const modelKey = `model-family.openai.${tier}`
+  if (typeof pair !== 'string' || pair.lastIndexOf('/') < 1) fail(`Invalid or missing ${modelKey}; expected model/effort; host decision required`)
   const model = pair.slice(0, pair.lastIndexOf('/')), effort = pair.slice(pair.lastIndexOf('/') + 1)
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(model) || !['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].includes(effort)) fail('Selected implementation model/effort unsupported by the Codex transport; host decision required')
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(model) || !['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].includes(effort)) fail(`Selected ${modelKey} model/effort unsupported by the Codex transport; host decision required`)
   return ['--model', model, '-c', `model_reasoning_effort=${JSON.stringify(effort)}`]
 }
 function rootRouting(ctx) {
   const config = common.discover(ctx.main)
-  const stem = path.basename(ctx.main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '')
-  return { agDir: config.agDir, notebook: config.settings['notebook-name'] ?? (stem ? `${stem}.devlog.md` : 'devlog.md') }
+  return { agDir: config.agDir, notebook: config.settings['notebook-name'] ?? common.defaultNotebookName(ctx.main) }
 }
 function rootRecord(state, p) {
   const { agDir, notebook } = state.routing
@@ -327,7 +326,7 @@ async function resumeRemoved(ctx, options, stateFile) {
     const head = git(ctx.main, ['rev-parse', state.mainRef])
     if (state.phase === 'complete') {
       if (!state.finalNotebook || text !== state.finalNotebook || common.git(ctx.main, ['merge-base', '--is-ancestor', state.featureTip, head], { allowFailure: true }).status !== 0) fail('Completed feature record/ancestry changed; host reconciliation required')
-      return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
+      return { destination: ctx.main, message: localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
     }
     if (ctx.settings['gate-design'] === 'on' || ctx.settings['gate-tracker'] === 'on') fail('Configured gate requires host continuation')
     if (![state.commit, state.deliveryBase, state.delivery].filter(Boolean).includes(head)) fail('Main ref changed after cleanup; continue with host')
@@ -351,7 +350,7 @@ async function resumeRemoved(ctx, options, stateFile) {
     }
     state.finalNotebook = common.readOptional(notebook)
     state.phase = 'complete'; claim.verify(); save(stateFile, state)
-    return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
+    return { destination: ctx.main, message: localized(ctx, `Merge ${state.commit} complete. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${state.cleanupResult.message}`, `合併 ${state.commit} 已完成。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${state.cleanupResult.message}`) }
   } finally { claim.release() }
 }
 async function merge(name, options = {}) {
@@ -407,8 +406,7 @@ async function merge(name, options = {}) {
       if (!Array.isArray(include) || include.some(p => typeof p !== 'string')) fail('--include requires literal checkout-relative paths')
       for (const p of include) checkedPath(ctx.target, p)
       const mainConfig = common.discover(ctx.main)
-      const defaultStem = path.basename(ctx.main).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-+$/, '')
-      const defaultName = defaultStem ? `${defaultStem}.devlog.md` : 'devlog.md'
+      const defaultName = common.defaultNotebookName(ctx.main)
       const rootName = mainConfig.settings['notebook-name'] ?? defaultName
       const featureRootName = ctx.settings['notebook-name'] ?? defaultName
       for (const value of [rootName, featureRootName]) if (typeof value !== 'string' || !value || /[\\/\x00-\x1f]/.test(value) || ['.', '..'].includes(value) || value.endsWith('.owner')) fail('Invalid notebook routing; host decision required')
@@ -718,8 +716,8 @@ async function merge(name, options = {}) {
     state.phase = 'complete'; saveState(state)
     integratedClaim.release(); integratedClaim = null
     if (!sourceRetired) claim.release()
-    if (options.cleanup) { const result = cleanupResult || state.cleanupResult; return { ...result, message: fallback(ctx) + localized(ctx, `Merged as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${result.message}`, `已合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${result.message}`) } }
-    return { destination: ctx.main, message: fallback(ctx) + localized(ctx, `Merged feature/${ctx.name} as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. Retained checkout and branch; no pending cleanup.`, `已將 feature/${ctx.name} 合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。保留工作目錄與分支；無待完成清理。`) + (state.discarded?.length ? localized(ctx, ' Discarded excluded feature paths/blobs: ', ' 已排除的功能路徑與物件：') + JSON.stringify(state.discarded) : '') }
+    if (options.cleanup) { const result = cleanupResult || state.cleanupResult; return { ...result, message: localized(ctx, `Merged as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. ${result.message}`, `已合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。${result.message}`) } }
+    return { destination: ctx.main, message: localized(ctx, `Merged feature/${ctx.name} as ${state.commit}. ${checkSummary(ctx, state.checks)}; hooks bypassed. Retained checkout and branch; no pending cleanup.`, `已將 feature/${ctx.name} 合併為 ${state.commit}。${checkSummary(ctx, state.checks)}；未執行提交掛鉤。保留工作目錄與分支；無待完成清理。`) + (state.discarded?.length ? localized(ctx, ' Discarded excluded feature paths/blobs: ', ' 已排除的功能路徑與物件：') + JSON.stringify(state.discarded) : '') }
   } catch (error) {
     if (error.unsettled) retainClaims = true
     error.message += state ? `\nRecoverable merge state: ${sourceRetired ? mainStateFile : stateFile}${state.cleanupAuthorized ? `; integrated recovery copy: ${mainStateFile}` : ''}; workspace: ${state.workspace}. Continue with the host; do not reset or remerge.` : ''

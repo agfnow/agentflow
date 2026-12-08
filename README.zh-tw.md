@@ -1,4 +1,4 @@
-# Agentflow v9.1.19
+# Agentflow v9.2.0
 
 [English](README.md) · **繁體中文**
 
@@ -57,6 +57,8 @@ godev 改善歡迎頁面。保留現有連結，發佈前先讓我檢查。
 ```
 
 開啟收據中的檔案就能看答案。想在聊天看到完整答案，可設定 `inline-reply: on`，或明確要求這次把答案貼在聊天；人類閱讀的標籤與收據依 `use-lang` 顯示。
+
+Agentflow 現在會自動排版中英文 Markdown 報告。內附的工具使用 Node.js 20+，將密集的文字拆成容易掃讀的段落，並將成組的獨立連結分行排列。若要關閉排版，請在專案的 `ag.json` 中將 `switches.auto-format` 設為 `"off"`。[Markdown 排版](skills/agentflow/references/writing.md#markdown-formatting)
 
 ## 常用選擇
 
@@ -213,7 +215,7 @@ v8 與 v9 也共用 `agentflow` 技能名稱及 `.agentflow/` 專案目錄。同
 
 ## 設定與限制
 
-專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 14，與套件版本 9.1.19 分開。
+專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 14，與套件版本 9.2.0 分開。
 
 `use-lang` 決定新增文字的語言，`plan-mode` 決定何時建立規劃文件。需求與做法清楚、風險低時，主代理直接規劃。複雜規劃採用 `plan-order`；需要其他代理時，優先由 Claude 起草，再由 Codex 質疑、修正並產出最終計畫。明確指定的路徑或設定的 `3ways` 優先；`plan-order: host` 則由主代理規劃。
 
