@@ -1,4 +1,4 @@
-# Agentflow v9.2.0
+# Agentflow v9.2.2
 
 **English** · [繁體中文](README.zh-tw.md)
 
@@ -58,7 +58,7 @@ By default, complete answers are saved in the notebook. Chat ends with a receipt
 
 Open that file to read the answer. Set `inline-reply: on` for full saved answers in chat, or explicitly request a particular answer there. Human labels and receipts follow `use-lang`.
 
-Agentflow now pretty-prints English and Chinese Markdown reports by default. The bundled formatter uses Node.js 20+ to split dense prose into easier-to-scan paragraphs and put grouped links on separate lines. To turn it off, set `switches.auto-format` to `"off"` in your project's `ag.json`. [Markdown formatting](skills/agentflow/references/writing.md#markdown-formatting)
+Agentflow now pretty-prints English and Chinese Markdown reports by default. The bundled formatter uses Node.js 20+ to split dense prose into easier-to-scan paragraphs and put grouped links on separate lines. To turn it off, set `switches.pretty-print` to `"off"` in your project's `ag.json`. [Markdown formatting](skills/agentflow/references/writing.md#markdown-formatting)
 
 ## Everyday choices
 
@@ -186,11 +186,11 @@ See the [looper contract](skills/agentflow/references/looper.md) and [settings](
 
 Finish or safely hand off active old workers, streams and queues first. Keep their records; old queue files cannot become new looper jobs by renaming them.
 
-When the host encounters a recognized Agentflow 8 project, it loads a separate migration procedure. Safe cases upgrade automatically to schema 14; unsupported restrictions, old consequential-only approval rules or ambiguous ownership wait for a specific decision.
+When the host encounters a recognized Agentflow 8 project, it loads a separate migration procedure. Safe cases upgrade automatically to schema 15; unsupported restrictions, old consequential-only approval rules or ambiguous ownership wait for a specific decision.
 
 Migration updates project configuration and STATUS, retires confirmed old project hooks/startup units, and retains private recoverable originals. Conversation history and unrelated settings survive.
 
-Known agentflow schemas 9/10/11/12/13 also migrate to 14. Required `saving-mode` and `save-evidence` are added as `off` only when missing; valid existing values stay unchanged and invalid values stop dependent work.
+Known agentflow schemas 9/10/11/12/13/14 also migrate to 15. Required `saving-mode` and `save-evidence` are added as `off` only when missing; valid existing values stay unchanged and invalid values stop dependent work.
 
 In particular, `skip-wip: off` becomes `omit-wip: off`, preserving its meaning.
 
@@ -200,22 +200,24 @@ See [migration steps](skills/agentflow/docs/AG-GUIDE.md#migration-and-installati
 
 ### Switch Claude Code from the old plugin
 
-Version 8 and v9 share `agentflow@agentflow`; a cached marketplace can still point to v8. Inspect `/plugin` → Installed and your marketplace sources first. To deliberately replace a user-scope v8 plugin with v9, use the Claude Code CLI:
+Version 8 and v9 share `agentflow@agentflow`. Check the installed version and scope in `/plugin` → Installed, then use `claude plugin marketplace list` to check the marketplace source. If it already points to v9, refresh it with `claude plugin marketplace update agentflow` and update the plugin at its installed scope.
+
+Use the commands below only when the v8 plugin and its marketplace are both declared solely at user scope. Removing the marketplace’s last declaration uninstalls its plugins and can delete saved settings and data. Review the affected plugins and back up any data you need first. If the declarations span multiple scopes, review each scope before replacing the source.
 
 ```sh
 claude plugin uninstall agentflow@agentflow --scope user
-claude plugin marketplace remove agentflow
-claude plugin marketplace add agfnow/agentflow
+claude plugin marketplace remove agentflow --scope user
+claude plugin marketplace add agfnow/agentflow --scope user
 claude plugin install agentflow@agentflow --scope user
 ```
 
-Use the actual `project` or `local` scope when appropriate. For the earlier beta, disable `aglite@aglite` at its installed scope before enabling v9. Open a new session afterward; this release does not replace any installed copy automatically.
+For a project-only or local-only setup, use the actual scope on all four commands. For the earlier beta, disable `aglite@aglite` at its installed scope before enabling v9. Open a new session afterward.
 
 Both v8 and v9 also use the skill name `agentflow` and project directory `.agentflow/`. Choose one active version per host/project. To stay on v8, explicitly reinstall/rebind from `agfnow/agentflow-v8` before using an updater that still records the old source URL. Keep existing work and hooks until the guarded project migration has settled them; do not load both versions for the same project.
 
 ## Configuration and limits
 
-Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 14 is separate from package version 9.2.0.
+Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 15 is separate from package version 9.2.2.
 
 Use `use-lang` for new human-facing text and `plan-mode` for when to create planning documents. Simple, understood, low-risk plans stay with the host. Complex planning uses `plan-order`; worker routes prefer a Claude draft followed by Codex review, correction and the final plan. An explicit route or configured `3ways` takes precedence; `plan-order: host` keeps planning with the host.
 

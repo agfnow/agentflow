@@ -32,7 +32,7 @@ Write for the reader’s role, prior knowledge and next need. Apply this guide t
 
 ## Markdown formatting
 
-With effective `auto-format: on`, use the bundled zero-dependency formatter before delivering new or revised human-facing Markdown prose, including reports, plans, documentation, trackers and notebook Replies. With `off`, skip this step. Non-Markdown output, machine prompts, quoted inputs, examples requiring exact layout, approved formatting and historical bytes stay outside it.
+With effective `pretty-print: on`, use the bundled zero-dependency formatter before delivering new or revised human-facing Markdown prose, including reports, plans, documentation, trackers and notebook Replies. With `off`, skip this step. Non-Markdown output, machine prompts, quoted inputs, examples requiring exact layout, approved formatting and historical bytes stay outside it.
 
 With Node.js 20+, run `node "<resolved-skill>/scripts/format_report.js" -- "PATH.md"` on the editable draft. The script rewrites a regular UTF-8 Markdown file in place. For an existing mixed document, stage only the new or revised editable text with its Markdown context. For the devlog, stage only the newly authored Reply, preserving exact excerpts, answer fields and fixed labels; never pass the notebook or archive to the formatter. Follow [draft retention](session.md#evidence-storage) for both versions.
 

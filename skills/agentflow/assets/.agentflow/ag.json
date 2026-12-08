@@ -1,11 +1,10 @@
 {
-  "schema-version": 14,
+  "schema-version": 15,
   "default-editor": "vscode",
   "next_update_date": null,
   "switches": {
     "ag-dir": ".agentflow",
     "auto-commit": "on",
-    "auto-format": "on",
     "auto-push": "on",
     "gate-design": "off",
     "gate-risk": "off",
@@ -16,6 +15,7 @@
     "omit-wip": "on",
     "plan-mode": "optional",
     "plan-order": "external",
+    "pretty-print": "on",
     "review-order": "external",
     "save-evidence": "off",
     "saving-mode": "off",

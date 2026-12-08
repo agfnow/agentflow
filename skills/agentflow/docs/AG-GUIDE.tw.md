@@ -1,4 +1,4 @@
-# Agentflow 9.2.0 — 日常使用指南
+# Agentflow 9.2.2 — 日常使用指南
 
 [English](AG-GUIDE.md) · 繁體中文
 
@@ -587,7 +587,7 @@ CLI 任務會請協調程序另開全新工作階段做獨立審查。這能保�
 
 ## 有意識地調整設定
 
-設定放在 `<checkout>/<ag-dir>/ag.json`，通常是 `.agentflow/ag.json`。可以要求修改指定欄位，或自行編輯；缺少一般欄位會採預設值。目前設定 schema 是 14，與套件版本分開。
+設定放在 `<checkout>/<ag-dir>/ag.json`，通常是 `.agentflow/ag.json`。可以要求修改指定欄位，或自行編輯；缺少一般欄位會採預設值。目前設定 schema 是 15，與套件版本分開。
 
 功能指令與 Looper 使用相同的設定探索規則。若唯一的專案設定是 `.agentflow/ag.json`，可略過 `examples/` 下損壞的範例。若其他可能的設定檔損壞，或有兩份檔案宣告同一專案，指令會停止並指出路徑。
 
@@ -603,11 +603,13 @@ CLI 任務會請協調程序另開全新工作階段做獨立審查。這能保�
 
 已驗證任務修改與你的其他修改分開提交，也受初始提交後的既有內容排除規則約束。Git 交付不授權部署、發布、對外訊息或無關修改。
 
-schema 14 的 `save-evidence` 必填 `on|off`，預設 `off`。設定／遷移只在缺少時補入 `off`，保留既有有效值；無效值會停止依賴工作。終端功能／looper 命令遇到不完整設定時，須先由主代理遷移。`on` 保存最少獨立證據；`off` 減少復原細節，但仍能透過 design／tracker／devlog／Git 續作，不豁免檢查、審查或核准。
+schema 15 的 `save-evidence` 必填 `on|off`，預設 `off`。設定／遷移只在缺少時補入 `off`，保留既有有效值；無效值會停止依賴工作。終端功能／looper 命令遇到不完整設定時，須先由主代理遷移。`on` 保存最少獨立證據；`off` 減少復原細節，但仍能透過 design／tracker／devlog／Git 續作，不豁免檢查、審查或核准。
 
 `saving-mode` 必填，預設 off。遷移將缺少的值補為 off，保留已有 on/off。開啟時減少可省略文字／紀錄並重用證據；可理解性、要求的細節、必要檢查、關卡與復原仍保留。它不改模型或路徑。
 
-`auto-format` 預設為 `on`。內附的 Node.js 20+ 工具會排版新寫或修改的中英文 Markdown 文字，包括報告。排版會將密集的文字拆成短段落，並將成組的獨立連結分行排列。若要略過排版，請在 `ag.json` 中將 `switches.auto-format` 設為 `"off"`。
+`pretty-print` 預設為 `on`。內附的 Node.js 20+ 工具會排版新寫或修改的中英文 Markdown 文字，包括報告。排版會將密集的文字拆成短段落，並將成組的獨立連結分行排列。若要略過排版，請在 `ag.json` 中將 `switches.pretty-print` 設為 `"off"`。
+
+主代理會將既有的 `auto-format` 改名為 `pretty-print`，並保留原本的 `on` 或 `off`。若兩個鍵的值不同，須先由你決定要保留哪個值。
 
 排版工具會直接改寫傳入的草稿。devlog 每次只將新的 Reply 另存為草稿來排版。交付前核對清單層級、連結、程式碼、引文及固定欄位，並保留歷史內容。[Markdown 排版（writing.md）](../references/writing.md#markdown-formatting)
 
@@ -647,7 +649,7 @@ Copilot 請先看[選擇速查](CHEATSHEET.tw.md#copilot-選擇)。連結的 [Co
 
 確認 V8 來源且省略 `threeways` 層級時，保留有效的 `better`；明確層級維持不變。主代理更新設定與目前狀態，只移除已確認的舊專案 hooks／啟動單元，保留歷史、其他設定與可還原私人原始檔。
 
-先前 aglite 的 schema 9–13 升到 14。缺少 `saving-mode` 或 `save-evidence` 時補 off，已有 on/off 保留；無效值會停止。例如 `skip-wip: off` 對應 `omit-wip: off`，保留原意而非套用缺省預設。
+較早的設定 schema 9–14 升到 15。缺少 `saving-mode` 或 `save-evidence` 時補 off，已有 on/off 保留；無效值會停止。例如 `skip-wip: off` 對應 `omit-wip: off`，保留原意而非套用缺省預設。
 
 先讀保存的結果，若已載入舊整合則重新啟動。舊執行中佇列／stream 需先完成或交接，不能直接變成新 looper 佇列。精確對照見[代理遷移規則](../references/legacy-migration.md)，以及[後續格式維護](../references/upkeep.md#automatic-migration)。
 

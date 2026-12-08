@@ -1,6 +1,6 @@
 {
   "name": "agentflow",
-  "version": "9.2.0",
+  "version": "9.2.2",
   "description": "Save project requests, decisions and answers so another session can resume the work.",
   "author": {
     "name": "agfnow"

@@ -282,7 +282,7 @@ test('recognized exact A-001 preparation appends only missing Reply and next Ask
 })
 test('invalid recognized switches stop before branch/worktree mutation', async t => {
   const root = fixture(t), configPath = path.join(root, '.agentflow/ag.json')
-  for (const [key, value] of [['save-evidence', undefined], ['save-evidence', 'invalid'], ['save-evidence', true], ['auto-commit', 'invalid'], ['gate-tracker', true], ['plan-mode', 'always'], ['plan-order', 'unrecognized'], ['review-order', 'external-first']]) {
+  for (const [key, value] of [['save-evidence', undefined], ['save-evidence', 'invalid'], ['save-evidence', true], ['auto-commit', 'invalid'], ['pretty-print', true], ['auto-format', 'off'], ['gate-tracker', true], ['plan-mode', 'always'], ['plan-order', 'unrecognized'], ['review-order', 'external-first']]) {
     const config = { 'schema-version': require('../assets/.agentflow/ag.json')['schema-version'], switches: { 'save-evidence': 'off', 'saving-mode': 'off', [key]: value } }
     fs.writeFileSync(configPath, JSON.stringify(config))
     const before = fs.readFileSync(configPath)

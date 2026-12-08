@@ -1845,7 +1845,7 @@ test('request mutation after a native pause blocks resume while status preserves
 test('coordinator requires host migration for old configuration schema without rewriting it', () => {
   const { repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json'), config = JSON.parse(fs.readFileSync(file))
-  for (const version of ['aglite-5', 8, 9, 10, 11, 12, 13, String(current_schema), current_schema + 1]) {
+  for (const version of ['aglite-5', 8, 9, 10, 11, 12, 13, 14, String(current_schema), current_schema + 1]) {
     config['schema-version'] = version; fs.writeFileSync(file, JSON.stringify(config))
     const before = fs.readFileSync(file)
     assert.throws(() => L.read_settings(repo), new RegExp(`migrate to integer ${current_schema} via the host`))
@@ -1863,6 +1863,7 @@ test('terminal readers reject legacy fields even at the current schema', () => {
   const config = JSON.parse(fs.readFileSync(file))
   const C = require('./feature-common')
   for (const legacy of [
+    { switches: { 'auto-format': 'off' } },
     { switches: { 'skip-plan': 'on' } },
     { switches: { 'review-order': 'external-first' } },
     { switches: { 'review-order': 'native-first' } },
@@ -1878,7 +1879,7 @@ test('terminal readers reject legacy fields even at the current schema', () => {
     assert.throws(() => C.discover(repo), /migration/i)
     assert.throws(() => L.read_settings(repo), /migration/i)
     const key = Object.keys(legacy.switches || {})[0]
-    if (key === 'skip-plan' || legacy.switches?.[key] === 'external-first') {
+    if (['auto-format', 'skip-plan'].includes(key) || legacy.switches?.[key] === 'external-first') {
       const result = spawnSync(process.execPath, [path.join(__dirname, 'agf.js'), 'looper', 'run', root], { cwd: repo, encoding: 'utf8', timeout: 15000 })
       assert.equal(result.status, 1, result.stderr || result.stdout)
       assert.match(result.stdout, new RegExp('migration.*' + key))
@@ -2123,7 +2124,7 @@ test('configuration collisions and legacy locations fail before claims or writes
 test('current config requires the bundled schema and safe ag-dir, without rewriting source', () => {
   const { repo } = fixture([['a.txt']])
   const file = path.join(repo, '.agentflow/ag.json'), original = fs.readFileSync(file)
-  for (const version of [9, 10, 11, 12, 13, 'aglite-5', String(current_schema), current_schema + 1]) {
+  for (const version of [9, 10, 11, 12, 13, 14, 'aglite-5', String(current_schema), current_schema + 1]) {
     const config = JSON.parse(original); config['schema-version'] = version
     const bytes = JSON.stringify(config); fs.writeFileSync(file, bytes)
     assert.throws(() => L.read_settings(repo), new RegExp(`migrate to integer ${current_schema}`))
@@ -2136,6 +2137,14 @@ test('current config requires the bundled schema and safe ag-dir, without rewrit
   }
   const config = JSON.parse(original); delete config['schema-version']
   fs.writeFileSync(file, JSON.stringify(config)); assert.doesNotThrow(() => L.read_settings(repo))
+  config.switches['pretty-print'] = 'off'
+  fs.writeFileSync(file, JSON.stringify(config))
+  assert.doesNotThrow(() => L.read_settings(repo))
+  config.switches['pretty-print'] = false
+  const invalid = JSON.stringify(config)
+  fs.writeFileSync(file, invalid)
+  assert.throws(() => L.read_settings(repo), /Invalid pretty-print/)
+  assert.equal(fs.readFileSync(file, 'utf8'), invalid)
 })
 
 test('saving-mode accepts exact on/off and refuses missing or invalid values before claims', async () => {

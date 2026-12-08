@@ -1,5 +1,21 @@
 # Changelog
 
+## 9.2.2 — 2026-12-09
+
+- Rename the Markdown formatting switch to `pretty-print`.
+
+  Formatting stays enabled by default.
+
+  Set `pretty-print: off` to opt out.
+
+- Upgrade project settings to schema 15.
+
+  The host carries existing `auto-format` values to `pretty-print`, preserving opt-outs.
+
+  Feature and Looper commands direct projects with the old key to the host for migration.
+
+- Clarify how to replace a Claude Code marketplace source within the intended settings scope.
+
 ## 9.2.0 — 2026-12-08
 
 - Format new and revised English and Chinese Markdown with the bundled Node.js 20+ formatter. Set `auto-format: off` to skip it. Quoted input, fixed Markdown and notebook history stay outside the formatting step. The port was verified on macOS. Native Windows and Linux execution remains unverified.

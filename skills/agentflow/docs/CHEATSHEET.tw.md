@@ -334,7 +334,7 @@ CLI 任務會透過協調程序要求原有的獨立審查，由協調程序在�
 
 若舊 `agf` 函式將擷取的一般輸出當成目錄或可執行內容，請明確要求升級，檢閱 `agf shell <zsh|bash|powershell>` 產生的函式後，依 [shell 設定](../references/setup.md#agf-command-setup) 安全替換。使用獨立目的地檔案的現行函式可切換目錄，應予保留。不要刪除認領或略過檢查來續作。
 
-Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run-tasks` 則從 Current 解析。佇列 schema 2 與 `ag.json` schema 14 相互獨立。
+Shell 根目錄預設為 cwd；缺少 `queue.json` 會報錯。聊天命令 `run-tasks` 則從 Current 解析。佇列 schema 2 與 `ag.json` schema 15 相互獨立。
 
 `request` 是相對於 run-root 的檔案路徑（通常為 `request.md`）；必要的 `request_sha256` 保全準備當時精確的 UTF-8 要求內容。準備時一併 commit 該檔案。輸入缺漏／為空／不安全／遭變更時，在取得所有權宣告前就阻擋執行／續作；status 同時回報輸入錯誤與進度。Schema 1 的內嵌要求須明確轉換，不得默默採納。
 
@@ -506,7 +506,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 設定可能包含私人值。主代理在本機檢查，只回報必要的非機密欄位或雜湊／狀態；不印出完整設定或 hook 檔案。
 
-有提供 `schema-version` 時，必須是 JSON 整數 `14`；未來修訂獨立於套件版本遞增。必填的 `saving-mode` 與 `save-evidence` 接受 `on|off`；設定／遷移只在缺少時補上 `off`，保留有效值，遇到無效值就停止。其他缺少欄位使用預設值；讀取完整的目前版本不寫入任何內容。 已安裝 skill 的[內附範本](../assets/.agentflow/ag.json)定義目標；較新的 schema 會停止，與遠端發佈版本無關。
+有提供 `schema-version` 時，必須是 JSON 整數 `15`；未來修訂獨立於套件版本遞增。必填的 `saving-mode` 與 `save-evidence` 接受 `on|off`；設定／遷移只在缺少時補上 `off`，保留有效值，遇到無效值就停止。其他缺少欄位使用預設值；讀取完整的目前版本不寫入任何內容。 已安裝 skill 的[內附範本](../assets/.agentflow/ag.json)定義目標；較新的 schema 會停止，與遠端發佈版本無關。
 
 面向擁有者的主代理讀取時，會遷移已知舊版，保留有效選擇與未知／註解鍵。未知／較新 schema，以及有歧義或有損的變更，都需要決定。
 
@@ -516,7 +516,7 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 可辨識的 Agentflow 8 設定使用獨立的[舊版遷移（legacy-migration.md，第 1 行）](../references/legacy-migration.md)；只有無損且已授權的情況自動繼續。不支援的舊核准／限制、所有權、佇列或整合決定，會暫停受影響遷移。
 
-變更安裝前，先閱讀 [Agentflow 8 與 9 比較](agv8-agv9-comparison.md)。Schema 9／10／11／12／13 與 `aglite-5` 遷移至 14，並補齊必填的 saving-mode 與 save-evidence；舊省略鍵保留原意。
+變更安裝前，先閱讀 [Agentflow 8 與 9 比較](agv8-agv9-comparison.md)。Schema 9／10／11／12／13／14 與 `aglite-5` 遷移至 15，並補齊必填的 saving-mode 與 save-evidence；舊省略鍵保留原意。
 
 舊 `skip-plan: off` 改為 `plan-mode: optional`；`on` 改為 `off`，後者允許建立需要的追蹤文件。即使 schema 版本是最新的，初始化、終端功能命令與 looper 執行仍會要求主代理處理可辨識的舊設定。參閱[遷移（upkeep.md，第 5 行）](../references/upkeep.md#automatic-migration)。
 
@@ -525,10 +525,6 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 - **`auto-commit`** — `on`：commit 已驗證工作，擁有者修改分開處理；`off`：不自動建立交付 commit。預設 `on`。
 
   符合條件的首次設定或明確在 main 執行 new-feature，也授權在已驗證且無任何 commit 的儲存庫建立一次空白初始 commit，即使此設定為 off；明確禁止 commit 時優先。初始提交本身不授權 push。
-
-- **`auto-format`** — 預設 `on`，使用內附的 Node.js 20+ 工具排版新寫或修改的中英文 Markdown；`off` 略過。缺少此設定時直接使用預設值。保留引文、固定格式及歷史內容。[Markdown 排版（writing.md）](../references/writing.md#markdown-formatting)
-
-  獨立連結群組會拆成每行一個連結。
 
 - **`auto-push`** — `on`：將已授權 commit push 至已驗證的遠端／分支；`off`：不自動 push。預設 `on`；不會啟用 commit。
 
@@ -573,6 +569,10 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
   - `native` — 全新原生起草者；在支援的原生／主代理控制內優先由 Claude 起草，再由 Codex 質疑／整合。標明實際／缺少的角色，不得默默改用 CLI。
 
   - `host` — 目前主代理直接處理，不探測；揭露主代理撰寫與缺少的偏好角色。
+
+- **`pretty-print`** — 預設 `on`，使用內附的 Node.js 20+ 工具排版新寫或修改的中英文 Markdown；`off` 略過。兩個鍵都缺少時使用預設值。遷移會將 `auto-format` 改名並保留原值。兩者的值不同時，須先決定保留哪一個。保留引文、固定格式及歷史內容。[Markdown 排版（writing.md）](../references/writing.md#markdown-formatting)
+
+  獨立連結群組會拆成每行一個連結。
 
 - **`review-order`** — 一般順序；對於已要求的獨立審查，[規劃者多樣性（review.md，第 102 行）](../references/review.md#inspect-the-finished-result) 優先選用與已知主要規劃者不同的模型家族，其次選另一個已設定且支援的模型。主代理可揭露後重新選擇一般預設；任務層級硬性限制優先，同家族／模型仍可使用，但須揭露限制。
 

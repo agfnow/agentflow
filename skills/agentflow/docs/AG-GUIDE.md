@@ -1,4 +1,4 @@
-# Agentflow 9.2.0 — everyday guide
+# Agentflow 9.2.2 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -589,7 +589,7 @@ Preserve evidence until failures are understood; do not clear claims or rewrite 
 
 ## Change configuration deliberately
 
-Settings live at `<checkout>/<ag-dir>/ag.json`, normally `.agentflow/ag.json`. Ask for named changes or edit deliberately; missing ordinary keys use defaults. Current configuration schema is 14, separate from package version.
+Settings live at `<checkout>/<ag-dir>/ag.json`, normally `.agentflow/ag.json`. Ask for named changes or edit deliberately; missing ordinary keys use defaults. Current configuration schema is 15, separate from package version.
 
 Feature and Looper share project settings discovery. With one canonical `.agentflow/ag.json`, they can skip a broken sample under `examples/`. They stop and name the paths if another potential settings file is broken or two files claim the project.
 
@@ -605,11 +605,13 @@ Original input, history, machine syntax and established artifact languages stay 
 
 Verified task changes and owner edits are committed separately, subject to the pre-existing-content exclusion after bootstrap. Git delivery grants no deployment, publication, external-message or unrelated-change authority.
 
-`save-evidence` is required `on|off`, default `off`, in schema 14. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
+`save-evidence` is required `on|off`, default `off`, in schema 15. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
 
 `saving-mode` is required and defaults off. Migration adds a missing value as off and preserves existing on/off. Turning it on reduces optional prose/records and reuses evidence; comprehension, requested detail, required checks, gates and recovery remain. It changes no models or routes.
 
-`auto-format` defaults to `on`. The bundled Node.js 20+ formatter pretty-prints new and revised English and Chinese Markdown prose, including reports. It splits dense prose into shorter paragraphs and puts grouped standalone links on separate lines. Set `switches.auto-format` to `"off"` in `ag.json` to skip formatting.
+`pretty-print` defaults to `on`. The bundled Node.js 20+ formatter pretty-prints new and revised English and Chinese Markdown prose, including reports. It splits dense prose into shorter paragraphs and puts grouped standalone links on separate lines. Set `switches.pretty-print` to `"off"` in `ag.json` to skip formatting.
+
+On upgrade, the host renames `auto-format` to `pretty-print` and keeps its `on` or `off` value. If the two keys disagree, the host asks which value to keep.
 
 The formatter edits the supplied draft in place. For the devlog, format only the new Reply in a separate draft. Verify list nesting, links, code, quotes and fixed fields before delivery, and preserve historical text. [Markdown formatting (writing.md)](../references/writing.md#markdown-formatting)
 
@@ -649,7 +651,7 @@ Recognized Agentflow 8 input loads a separate procedure. Safe mappings run autom
 
 Proven V8 input with no `threeways` tier retains its effective `better`; explicit tiers survive. The host updates config and current STATUS, removes only confirmed old project hooks/startup units, and keeps history, foreign settings and recoverable private originals.
 
-Earlier aglite schemas 9–13 upgrade to 14. Missing `saving-mode` or `save-evidence` becomes off; existing on/off survives; invalid values stop. For example, `skip-wip: off` maps to `omit-wip: off`, preserving its meaning rather than using a missing-key default.
+Earlier configuration schemas 9–14 upgrade to 15. Missing `saving-mode` or `save-evidence` becomes off; existing on/off survives; invalid values stop. For example, `skip-wip: off` maps to `omit-wip: off`, preserving its meaning rather than using a missing-key default.
 
 Read the saved result and restart if old integrations were loaded. Old active queues/streams need completion or handoff before retirement; they do not become new looper queues. Exact mappings are [agent migration rules](../references/legacy-migration.md), with [later-format upkeep](../references/upkeep.md#automatic-migration).
 

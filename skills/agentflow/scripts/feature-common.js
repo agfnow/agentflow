@@ -41,7 +41,7 @@ function writeChanged(file, old, next) {
 }
 function legacySetting(config) {
   const settings = config.switches || {}
-  const legacy = ['skip-asker', 'skip-run', 'skip-wip', 'skip-plan', 'target-doc', 'workspace-dir', 'lang', 'ask-names', 'log-verbosity', 'allowed-worker', 'review-policy', 'cli-provider', 'allow-ag', 'away-gates', 'streams', 'auto-reply', 'notebook-ownership', 'large-work-minutes', 'git-timeout-ms', 'completion-cleanup', 'completion-cleanup-interval-days', 'metrics']
+  const legacy = ['auto-format', 'skip-asker', 'skip-run', 'skip-wip', 'skip-plan', 'target-doc', 'workspace-dir', 'lang', 'ask-names', 'log-verbosity', 'allowed-worker', 'review-policy', 'cli-provider', 'allow-ag', 'away-gates', 'streams', 'auto-reply', 'notebook-ownership', 'large-work-minutes', 'git-timeout-ms', 'completion-cleanup', 'completion-cleanup-interval-days', 'metrics']
   const key = legacy.find(name => Object.hasOwn(settings, name))
   if (key) return `switches.${key}`
   if (['external-first', 'native-first', 'host-only'].includes(settings['review-order'])) return 'switches.review-order'
@@ -145,8 +145,10 @@ function discover(root, { allowAbsent = false, diagnosticLocale = 'en', looper =
     insist(c.settings[key] !== undefined, `Configuration migration requires host continuation: ${c.file} (switches.${key} missing; migrate via the owner-facing host)`)
     insist(['on', 'off'].includes(c.settings[key]), `switches.${key} must be on or off: ${c.file}`)
   }
+  const prettyPrint = c.settings['pretty-print']
+  insist(prettyPrint === undefined || ['on', 'off'].includes(prettyPrint), `Invalid pretty-print: ${c.file}; expected on|off`)
   if (looper) return c
-  for (const key of ['inline-reply', 'omit-asker', 'omit-run', 'omit-wip', 'gate-design', 'gate-tracker', 'auto-commit', 'auto-format', 'auto-push', 'save-evidence', 'saving-mode']) {
+  for (const key of ['inline-reply', 'omit-asker', 'omit-run', 'omit-wip', 'gate-design', 'gate-tracker', 'auto-commit', 'auto-push', 'save-evidence', 'saving-mode']) {
     insist(c.settings[key] === undefined || ['on', 'off'].includes(c.settings[key]), `Invalid ${key}: ${c.file}; expected on|off`)
   }
   for (const [key, values] of [['plan-mode', ['must', 'optional', 'off']], ['plan-order', ['3ways', 'external', 'native', 'host']], ['review-order', ['external', 'native', 'host']]]) {

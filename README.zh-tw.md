@@ -1,4 +1,4 @@
-# Agentflow v9.2.0
+# Agentflow v9.2.2
 
 [English](README.md) · **繁體中文**
 
@@ -58,7 +58,7 @@ godev 改善歡迎頁面。保留現有連結，發佈前先讓我檢查。
 
 開啟收據中的檔案就能看答案。想在聊天看到完整答案，可設定 `inline-reply: on`，或明確要求這次把答案貼在聊天；人類閱讀的標籤與收據依 `use-lang` 顯示。
 
-Agentflow 現在會自動排版中英文 Markdown 報告。內附的工具使用 Node.js 20+，將密集的文字拆成容易掃讀的段落，並將成組的獨立連結分行排列。若要關閉排版，請在專案的 `ag.json` 中將 `switches.auto-format` 設為 `"off"`。[Markdown 排版](skills/agentflow/references/writing.md#markdown-formatting)
+Agentflow 現在會自動排版中英文 Markdown 報告。內附的工具使用 Node.js 20+，將密集的文字拆成容易掃讀的段落，並將成組的獨立連結分行排列。若要關閉排版，請在專案的 `ag.json` 中將 `switches.pretty-print` 設為 `"off"`。[Markdown 排版](skills/agentflow/references/writing.md#markdown-formatting)
 
 ## 常用選擇
 
@@ -186,11 +186,11 @@ CLI 任務透過協調程序轉送原有的獨立審查，保留任務沙箱與�
 
 先完成或安全交接舊版仍在跑的代理、stream 與佇列，並保留它們的紀錄。舊佇列不能只改檔名就當成新 looper 任務。
 
-遇到可辨識的 Agentflow 8 專案時，主代理才載入獨立遷移提示。可安全對照的內容會自動升成 schema 14；無法直接保留的限制、舊核准規則或不明認領，會先請你做具體決定。
+遇到可辨識的 Agentflow 8 專案時，主代理才載入獨立遷移提示。可安全對照的內容會自動升成 schema 15；無法直接保留的限制、舊核准規則或不明認領，會先請你做具體決定。
 
 遷移會更新專案設定與目前狀態，移除確認屬於舊版的專案 hooks 或啟動指示，並留下可還原的私人備份。對話歷史與其他工具的設定會保留。
 
-agentflow 的 schema 9、10、11、12、13 也能升級至 14。只有缺少必填的 `saving-mode` 或 `save-evidence` 時才補上 `off`；既有有效值保持不變，無效值會停止後續工作。
+agentflow 的 schema 9、10、11、12、13、14 也能升級至 15。只有缺少必填的 `saving-mode` 或 `save-evidence` 時才補上 `off`；既有有效值保持不變，無效值會停止後續工作。
 
 例如 `skip-wip: off` 會變成 `omit-wip: off`，保留原本意思。
 
@@ -200,22 +200,24 @@ agentflow 的 schema 9、10、11、12、13 也能升級至 14。只有缺少必�
 
 ### 從 Claude Code 舊外掛切換
 
-v8 與 v9 都使用 `agentflow@agentflow`，快取的市集來源可能仍指向 v8。請先在 `/plugin` → Installed 與市集設定確認版本、來源及安裝範圍。確定要把使用者範圍的 v8 外掛換成 v9 時，可使用 Claude Code CLI：
+v8 與 v9 都使用 `agentflow@agentflow`。先在 `/plugin` → Installed 確認已安裝的版本與範圍，再用 `claude plugin marketplace list` 確認市集來源。若來源已指向 v9，用 `claude plugin marketplace update agentflow` 重新整理市集，再依原安裝範圍更新外掛。
+
+只有 v8 外掛與市集都只在使用者範圍設定時，才使用下列指令。移除市集最後一處設定會解除安裝該市集的外掛，也可能刪除已儲存的設定與資料。請先確認受影響的外掛並備份需要保留的資料。若設定分布在多個範圍，請逐一確認後再替換來源。
 
 ```sh
 claude plugin uninstall agentflow@agentflow --scope user
-claude plugin marketplace remove agentflow
-claude plugin marketplace add agfnow/agentflow
+claude plugin marketplace remove agentflow --scope user
+claude plugin marketplace add agfnow/agentflow --scope user
 claude plugin install agentflow@agentflow --scope user
 ```
 
-若實際安裝於專案或本機範圍，請改用 `project` 或 `local`。先前 beta 的 `aglite@aglite` 也須先在原安裝範圍停用，再啟用 v9。完成後重開對話；此次發布不會自動替換任何已安裝內容。
+若只在專案或本機範圍設定，四個指令都要指定對應的範圍。先前 beta 的 `aglite@aglite` 須在原安裝範圍停用，再啟用 v9。完成後請開啟新的工作階段。
 
 v8 與 v9 也共用 `agentflow` 技能名稱及 `.agentflow/` 專案目錄。同一主機／專案只啟用其中一版。若要繼續用 v8，請先從 `agfnow/agentflow-v8` 明確重裝或重新綁定來源，再使用仍記錄舊來源網址的更新工具。舊工作與 hooks 須等安全遷移完成才退役，不要讓兩版同時處理同一專案。
 
 ## 設定與限制
 
-專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 14，與套件版本 9.2.0 分開。
+專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 15，與套件版本 9.2.2 分開。
 
 `use-lang` 決定新增文字的語言，`plan-mode` 決定何時建立規劃文件。需求與做法清楚、風險低時，主代理直接規劃。複雜規劃採用 `plan-order`；需要其他代理時，優先由 Claude 起草，再由 Codex 質疑、修正並產出最終計畫。明確指定的路徑或設定的 `3ways` 優先；`plan-order: host` 則由主代理規劃。
 
