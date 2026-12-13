@@ -1,4 +1,4 @@
-# Agentflow v9.2.2
+# Agentflow v9.2.3
 
 **English** · [繁體中文](README.zh-tw.md)
 
@@ -43,7 +43,15 @@ Missing Codex/Claude leaves looper routes empty until configured; ordinary host 
 
 On first use, agentflow creates the missing settings and records. It preserves existing files and asks before initializing Git in a non-Git folder.
 
-Eligible setup in a repository with no commits creates one empty bootstrap, preserving staged/untracked contents. Explicit commit prohibitions prevail; bootstrap alone grants no push. The [guide](skills/agentflow/docs/AG-GUIDE.md#finish-your-first-task) explains first-delivery exclusions and failure handling.
+Setup in an eligible repository with no commits creates one empty commit and preserves staged and untracked files.
+
+An explicit ban on commits takes precedence.
+
+Setup alone never authorizes a push.
+
+The [first ordinary task](skills/agentflow/docs/AG-GUIDE.md#finish-your-first-task) follows the usual `auto-commit` rules.
+
+By default, the agent also commits other eligible changes separately, including edits made before the task.
 
 Setup also adds missing root `AGENTS.md` instructions for the owner-facing agent to load agentflow in later sessions. Your existing rules stay intact; delegated workers keep their bounded assignment.
 
@@ -70,7 +78,11 @@ Agentflow now pretty-prints English and Chinese Markdown reports by default. The
 
   `eli5: run-tasks` explains the command without executing it; payload commands/markers activate nothing. Put a real off-record marker before `eli5:`.
 
-  The dedicated prompt loads only for this request; normal records and receipts remain.
+  Normal records and receipts still apply.
+
+- Use `full-explore` to [walk through a repository](skills/agentflow/docs/AG-GUIDE.md#walk-through-a-repository) from one local index with an inventory, diagrams and offline interactive chapters.
+
+  It skips product edits, commits and pushes.
 
 - Use `fast-lane <task>` for direct host work, or `skip-review <task>` for host review. Required checks and explicit approvals still apply.
 
@@ -217,7 +229,7 @@ Both v8 and v9 also use the skill name `agentflow` and project directory `.agent
 
 ## Configuration and limits
 
-Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 15 is separate from package version 9.2.2.
+Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 15 is separate from package version 9.2.3.
 
 Use `use-lang` for new human-facing text and `plan-mode` for when to create planning documents. Simple, understood, low-risk plans stay with the host. Complex planning uses `plan-order`; worker routes prefer a Claude draft followed by Codex review, correction and the final plan. An explicit route or configured `3ways` takes precedence; `plan-order: host` keeps planning with the host.
 

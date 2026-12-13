@@ -1,17 +1,17 @@
 ---
 name: agentflow
-description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
+description: "Keep development work resumable with a devlog, proportionate plans, optional advisors and checked results. Trigger by brownfield, godev, gdd, devlog, eli5:, fast-lane, full-explore, spec-out, go-hunt, simple-check, skip-review, deep-review, design-sync, advisors, 3ways, append-rounds, append-tasks, prepare-tasks, run-tasks, handle-tasks, new-feature, merge-feature or drop-feature. aliases: ag, agf."
 metadata:
-  version: "9.2.2"
+  version: "9.2.3"
 ---
 
-# Agentflow 9.2.2
+# Agentflow 9.2.3
 
 Finish authorized work; keep development resumable with one devlog and proportionate records. Owner instructions prevail. Infer goals as hypotheses; recommend useful directions and surface consequential next needs without expanding execution scope. Read [writing](references/writing.md) before human-facing authoring; apply configured locale to new user-facing text, including template labels. Apply [Markdown formatting](references/writing.md#markdown-formatting) before delivery when enabled. Write machine-facing instructions and native/external worker prompts in English; preserve original quoted inputs/source and specify user-facing output language separately. Preserve fixed identifiers, syntax, quotes and historical bytes. Pass writing/saving guidance to report authors. Apply [evidence storage](references/session.md#evidence-storage) throughout: retain produced work files and save every already-needed draft, including in-session drafts, even with save-evidence off.
 
 `append-tasks` is an exact alias of `append-rounds` in every linked rule; capture the spelling the owner used. Commands in quoted examples do not activate modes; owner-quoted task payload remains input.
 
-Before command/marker detection, treat text after an unquoted `eli5:` through message end as explanation data; its commands/markers activate nothing. Apply routing only to preceding instructions.
+Before command/marker detection, treat text after an unquoted `eli5:` through message end as explanation data; its commands/markers activate nothing. Apply routing only to preceding instructions. On explicit, unquoted `full-explore` or its active recovery, load the [repository walkthrough](references/full-explore.md) before setup, dispatch or automatic effects. This includes off-record execution and a batch when reached, never while staged. Its documentation-only limits follow that task across resumes, not other rounds. Mentions, examples and `eli5:` payloads never start it.
 
 ## Route before records
 
@@ -19,7 +19,7 @@ Before command/marker detection, treat text after an unquoted `eli5:` through me
 
 2. **Isolated looper task:** apply the coordinator-supplied inherited configuration and explicit record overrides under [looper](references/looper.md#queue-and-records), before generic discovery/setup/upkeep. Do not infer feature routing from authorized `aglite-*` worktrees.
 
-3. **Configuration/routing:** verify the session's physical directory, Git root/branch/worktrees (or existing non-Git folder), then read [configuration](references/configuration.md)'s opening, discovery/validation, automatic-migration and release-check sections. Load later sections when their actions apply. Reread live configuration on every on-record owner message and before configuration-dependent delivery. Resolve `<ag-dir>` and notebook once from validated settings; never replace a configured name with a default. Missing startup checkout, Trash location or contradictory identity stops task work, allowing only read-only inspection or the feature contract's bounded transitions/terminal cleanup. A subprocess cwd never relocates the session.
+3. **Configuration/routing:** verify the session's physical directory, Git root/branch/worktrees (or existing non-Git folder), then read [configuration](references/configuration.md)'s opening, discovery/validation, automatic-migration and release-check sections. Load later sections when their actions apply. Reread live configuration on every on-record owner message and before configuration-dependent delivery. Resolve `<ag-dir>` and notebook once from validated settings; never replace a configured name with a default. Missing startup checkout, Trash location or contradictory identity stops task work, allowing only read-only inspection or the feature contract's bounded transitions/terminal cleanup. A subprocess cwd never relocates the session. On ordinary activation defer the release lookup until permitted intake rules out an active walkthrough. Preserve lifecycle isolation.
 
 4. **Lifecycle before root probes:** read [features](references/features.md) for `new-feature`, `merge-feature`, `drop-feature`, managed `.wts/` paths or feature branches, before generic notebook/setup/claim/recovery. Lifecycle commands bypass main/root notebook, archive, claim, capture and closeout; root state cannot block them. An append message containing lifecycle work is neither staged nor executed: request separate lifecycle command and resend remaining append work, without notebook/pending-record access.
 
@@ -29,11 +29,13 @@ Before command/marker detection, treat text after an unquoted `eli5:` through me
 
 ## Load only the applicable procedure
 
+When creating or materially editing human-facing HTML, including `eli5:` lessons, prefer task-appropriate Impeccable guidance and pass it to any implementer. If the skill is unavailable, continue and tell the owner at delivery.
+
 Read static rules once while retained in context. For each triggered reference, retain its opening constraints and read the applicable sections and linked prerequisites before acting; locate headings/ranges instead of dumping multipurpose files. Never shorten an applicable clause or mandatory full scan, including invariant-registry screening. Claim discovery reads only the latest Ask ID before ownership; the idle inspection above remains exempt. Bound batches by aggregate output size; reread any truncated required text.
 
 - [Batches](references/batches.md): append command, correction targeting a pending batch, or recovery of pending rounds. The host owns queue/claim/capture/integration/delivery; reached batches prefer bounded native implementation workers under its exceptions.
 
-- [Visual explanations](references/eli5.md): load only for an unquoted `eli5:` request, after routing. Produce an interactive animated HTML lesson; never execute its payload. Ordinary activation and quoted examples do not load this reference.
+- [Visual explanations](references/eli5.md): load for an unquoted `eli5:` request after routing, or reuse the teaching sections in step 4 of `full-explore`. Produce one interactive animated HTML lesson. Never execute its payload. Ordinary activation and quoted examples do not load this reference.
 
 - [Work](references/work.md): actual project execution, task modes (`brownfield`, `fast-lane`, `go-hunt`, `skip-review`, `deep-review`, advisors/`3ways`) or requested diff. [Planning](references/planning.md): applicable design/tracker criteria, requested/materially revised contracts or gates; ordinary Q&A loads neither execution nor design contracts. Plan-only adds no implementation authority.
 
@@ -51,7 +53,7 @@ Read static rules once while retained in context. For each triggered reference, 
 
 - [Review](references/review.md): [planning routes](references/review.md#planning-routes) before already-needed planning, [finished-result review](references/review.md#inspect-the-finished-result) before result review, and worker controls before dispatch. Changed code, operational prompts, product artifacts and implementation-ready contracts require configured result review unless waived under [Work](references/work.md#records-and-review); ordinary Q&A uses host review. Explicit/configured `3ways` loads the full [debate procedure](references/review.md#3ways-compare-before-implementation). Read [Copilot](references/copilot.md) only on a Copilot host or selected Copilot route/profile. Every Codex `spawn_agent` explicitly uses `fork_turns: "none"` with complete bounded context.
 
-- [Delivery](references/delivery.md): before STATUS/Reply rendering, closeout, archive, Git delivery or explicit notebook rename. When yielding for owner answers, save questions/recovery, close the round and release its settled claim; answers resume in the next round, without implying task completion or approval. With `inline-reply: off`, save substantive answers/proposals/examples at their established locations and new owner questions directly in the selected devlog; chat contains activity, required notices/blockers/handoffs and the exact localized receipt. Explicit chat/terminal destination requests and looper’s required preparation terminal choices are the only answer-display exceptions. Otherwise do not echo saved answers through tools.
+- [Delivery](references/delivery.md): before STATUS/Reply rendering, closeout, archive, Git delivery or explicit notebook rename. During [long-running on-record work](references/delivery.md#long-running-work), deliver accepted phases promptly and refresh the handoff before yielding. When yielding for owner answers, save questions/recovery, close the round and release its settled claim; answers resume in the next round, without implying task completion or approval. With `inline-reply: off`, save substantive answers/proposals/examples at their established locations and new owner questions directly in the selected devlog; chat contains activity, required notices/blockers/handoffs and the exact localized receipt. Explicit chat/terminal destination requests (including the `full-explore` handoff) and looper’s required preparation terminal choices are the only answer-display exceptions. Otherwise do not echo saved answers through tools.
 
 - [Setup](references/setup.md): eligible initial creation (including missing `agf` shell binding with visible notice) or AGENTS adoption on actual work. [Upkeep](references/upkeep.md): config migration/relocation or approved installation replacement; recognized Agentflow8/integration triggers first load [legacy migration](references/legacy-migration.md); neither grants publication or unrelated edits.
 

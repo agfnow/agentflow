@@ -1,5 +1,27 @@
 # Changelog
 
+## 9.2.3 — 2026-12-14
+
+- Use `full-explore` to trace a repository’s major workflows from one local index.
+
+  Each chapter connects diagrams and an offline interactive example to the code and tests.
+
+  The walkthrough skips product edits, external workers, commits and pushes.
+
+- With `auto-commit` on, Agentflow commits verified task changes first, then saves other eligible changes in separate commits across the checkout.
+
+  Edits by other contributors or of unknown origin stay local unless you authorize pushing them.
+
+  If a push would include one of these local-only commits, Agentflow skips the entire push and tells you why.
+
+- Read the result of each accepted phase in the notebook while longer work continues.
+
+  The handoff includes the next checkpoint and, for continuing operations, the last observed activity and links to status and recovery.
+
+- When creating or substantially revising HTML for readers, Agentflow prefers relevant guidance from the Impeccable skill.
+
+  If the skill is unavailable, work continues and the host lets you know at delivery.
+
 ## 9.2.2 — 2026-12-09
 
 - Rename the Markdown formatting switch to `pretty-print`.

@@ -1,4 +1,4 @@
-# Agentflow v9.2.2
+# Agentflow v9.2.3
 
 [English](README.md) · **繁體中文**
 
@@ -39,7 +39,15 @@ godev 改善歡迎頁面。保留現有連結，發佈前先讓我檢查。
 
 首次使用時，agentflow 會補上缺少的設定與紀錄，保留既有檔案。資料夾還不是 Git 專案時，會先問你要不要建立 Git repo。
 
-符合設定條件且尚無 commit 的儲存庫，會建立一次空白初始 commit，保留暫存／未追蹤內容。明確禁止 commit 時優先；初始提交本身不授權 push。[指南](skills/agentflow/docs/AG-GUIDE.tw.md#先完成一件小事)說明首次交付排除範圍與失敗處理。
+如果儲存庫符合條件且尚無 commit，初始化時會建立一筆空白 commit，並保留已暫存與未追蹤的檔案。
+
+若你明確禁止提交，就不會建立這筆 commit。
+
+初始化本身不授權推送。
+
+[第一個一般任務](skills/agentflow/docs/AG-GUIDE.tw.md#先完成一件小事)會依照一般的 `auto-commit` 規則交付。
+
+依預設，代理也會另行提交其他符合條件的變更，包括任務開始前的編輯。
 
 也可先在目標目錄執行 `agf init [--lang zh-TW]`，不經模型建立 Git 與可編輯的 Agentflow 筆記。需要 Node 20+、Git 與可用的提交身分；英文與繁體中文可用；單獨的 `zh` 會保留並使用繁體中文，其他中文語系使用繁體中文並儲存 `zh-tw`；其他有效語系自動使用英文，並儲存 `use-lang: en-us` 供後續流程使用。完整既有專案略過且不改寫，不完整或衝突狀態則停止。命令只提交設定變更且不執行 Git hooks，不 push、不安裝 shell。
 
@@ -70,7 +78,11 @@ Agentflow 現在會自動排版中英文 Markdown 報告。內附的工具使用
 
   `eli5: run-tasks` 只解釋、不執行；內容中的指令／標記不會啟用動作。真正的不留紀錄標記請放在 `eli5:` 之前。
 
-  只有這項要求才載入獨立提示；既有紀錄與收據規則仍適用。
+  既有紀錄與收據規則仍適用。
+
+- 用 `full-explore` [走讀整個程式庫](skills/agentflow/docs/AG-GUIDE.tw.md#走讀整個程式庫)，從一個本機索引查看清冊、圖解與離線互動教材。
+
+  這項命令不修改產品、不提交也不推送。
 
 - `fast-lane <工作>` 由主代理直接處理；`skip-review <工作>` 由主代理自行審查。必要檢查與你明確要求的核准仍保留。
 
@@ -217,7 +229,7 @@ v8 與 v9 也共用 `agentflow` 技能名稱及 `.agentflow/` 專案目錄。同
 
 ## 設定與限制
 
-專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 15，與套件版本 9.2.2 分開。
+專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 15，與套件版本 9.2.3 分開。
 
 `use-lang` 決定新增文字的語言，`plan-mode` 決定何時建立規劃文件。需求與做法清楚、風險低時，主代理直接規劃。複雜規劃採用 `plan-order`；需要其他代理時，優先由 Claude 起草，再由 Codex 質疑、修正並產出最終計畫。明確指定的路徑或設定的 `3ways` 優先；`plan-order: host` 則由主代理規劃。
 

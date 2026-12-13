@@ -12,7 +12,7 @@ The alphabetical chat commands below are owner instructions, not shell commands.
 
 Owner-input capture: prefix each prose paragraph with `+ `; related paragraphs may share one first prefix. Preserve code interiors, existing prefixes and history; blank lines separate groups, with no standalone `--`. [Capture rule (session.md, line 5)](../references/session.md#activate-and-recover).
 
-Codex subagents: every `spawn_agent` explicitly sets `fork_turns: "none"`; supply all necessary context in the task message. [Delegation (review.md, line 36)](../references/review.md#give-one-bounded-assignment).
+Codex subagents: every `spawn_agent` explicitly sets `fork_turns: "none"`; supply all necessary context in the task message. [Delegation (review.md, line 40)](../references/review.md#give-one-bounded-assignment).
 
 `save-evidence` defaults `off`: checks and reviews still run. Skip optional round evidence and its ordinary recovery reads. Keep every file produced to do the work, including drafts and revisions from 3ways or any review, on host, native and external routes. Save already-needed drafts and revisions verbatim, including session-only ones, and reuse retained files for handoff or recovery. Do not redirect proof into the devlog, tracker or another path; retain only essential pending state, authority, blockers, operation identities and next action in Current/existing tracker. Explicit inspection or named deliverable requests prevail for their scope. Existing evidence/history remains unchanged; enabling later does not backfill it.
 
@@ -22,7 +22,7 @@ Implementation reviews, including retrospective reviews, check **intent and deci
 
 Reviewers compare changed requirements, acceptance criteria, invariants and transitions with the accepted revision. They also compare changed or removed tests with replacement coverage, including assertions, rejected cases, failures and real boundaries.
 
-Without a design, use accepted requirements and disclose missing context. No extra stage or product-goal revalidation. [Review checklist (review.md, line 102)](../references/review.md#inspect-the-finished-result).
+Without a design, use accepted requirements and disclose missing context. No extra stage or product-goal revalidation. [Review checklist (review.md, line 106)](../references/review.md#inspect-the-finished-result).
 
 [Adaptive verification (verification.md, line 5)](../references/verification.md#choose-a-discriminating-check) screens relevant guarantees and selects the cheapest check that can expose a plausible violation. Start with project tools or manual checks. Consider XState, Stately Studio, property tests, targeted mutation or TLA+/TLC when they fit a specific gap. Tool examples grant no permission to install dependencies or upload data. Formal results need explicit assumptions and bounds, plus a separate check against the implementation.
 
@@ -40,7 +40,7 @@ Existing records stay at their established locations. Retained feature records r
 
 With `save-evidence: on`, new evidence uses **Scope → Checks → Findings → Resume**, omitting empty/inapplicable fields, routine output and repeated facts. Keep necessary source/operation identities, required results/review dispositions, limits and next safe actions.
 
-Keep a few short bullets for ordinary work; retain only facts unsafe to reconstruct and the minimum check/review disposition needed for completion or reuse. Consolidate superseded active notes, omit copied drafts, setup narration and repeated model/control descriptions. No file when nothing needs retaining. This is independent of saving-mode; Brownfield gate records and mandatory lifecycle/looper/migration/release operational records remain, never alternate sinks for disabled evidence. [Compact fields (session.md, line 59)](../references/session.md#round-evidence).
+Keep a few short bullets for ordinary work; retain only facts unsafe to reconstruct and the minimum check/review disposition needed for completion or reuse. Consolidate superseded active notes, omit copied drafts, setup narration and repeated model/control descriptions. No file when nothing needs retaining. This is independent of saving-mode; Brownfield gate records and mandatory lifecycle/looper/migration/release operational records remain, never alternate sinks for disabled evidence. [Compact fields (session.md, line 61)](../references/session.md#round-evidence).
 
 When enabled, use `<ag-dir>/.tmp/A-NNN.md` for useful new proof, linked from Current and its producing Ask before Reply. Other notebooks use `<ag-dir>/.tmp/<notebook-basename>/A-NNN.md`; verify the notebook and Ask identity before reuse.
 
@@ -56,7 +56,7 @@ Preserve linked evidence and history. There is no automatic deletion, ignore rul
 
 Lifecycle recovery also retains the authorized operation/cleanup scope, exact retry-prevention references, last proven result, pending gates/path updates and next safe action. Multiple unfinished threads use one tracker, or labelled Current evidence links when tracker creation is waived.
 
-Follow the complete [Round evidence (session.md, line 57)](../references/session.md#round-evidence) rules for recovery and proof placement.
+Follow the complete [Round evidence (session.md, line 61)](../references/session.md#round-evidence) rules for recovery and proof placement.
 
 Codex/Claude Code handoffs use `/cd <destination>` then `godev`; every Codex/Claude Code surface must show successful creation using the exact three numbered template steps in the selected language: created branch/worktree, continuation commands and an editor-open suggestion with the actual configured feature-notebook path.
 
@@ -88,7 +88,7 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
   Codex may resolve technical dissent with reasons; retain both positions. Consensus requires both accepting identical final content; changed content needs reconfirmation.
 
-  Missing required participation/valid blind drafts, authority/access/budget or owner-only choices leaves provisional work. Independent of review-order; no implementation approval or gate/proof bypass. [Planning routes (review.md, line 58)](../references/review.md#planning-routes).
+  Missing required participation/valid blind drafts, authority/access/budget or owner-only choices leaves provisional work. Independent of review-order; no implementation approval or gate/proof bypass. [Planning routes (review.md, line 62)](../references/review.md#planning-routes).
 
 - **`advisors: <names>`** — The host selects advice for named material questions needing structured investigation before dependent work; this command selects explicitly, e.g. `advisors: requirements, explore`. See [how advisor briefs use shared references](AG-GUIDE.md#advisors-and-references). Available roles:
 
@@ -156,9 +156,11 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
 
   For example, `eli5: run-tasks` explains the command without running it; payload commands/markers activate nothing. Put a real off-record marker before `eli5:`.
 
-  Only this invocation loads the [dedicated prompt (eli5.md, line 1)](../references/eli5.md); ordinary startup and quoted examples do not.
+  The [visual lesson guidance (eli5.md, line 1)](../references/eli5.md) also applies when `full-explore` builds its chapters. Ordinary startup and quoted examples do not load it.
 
   The [visual implementation rule](../references/work.md#visual-implementation) selects an HTML authoring subagent.
+
+  Prefer task-appropriate Impeccable guidance when creating or materially editing HTML for people, including this lesson. If the skill is unavailable, continue and mention it at delivery. [Skill instructions (SKILL.md, line 32)](../SKILL.md#load-only-the-applicable-procedure)
 
   Prefer one self-contained HTML with embedded assets and no runtime network dependency; depart only for essential teaching needs that cannot be met that way, minimizing and explaining exceptions.
 
@@ -169,6 +171,18 @@ Once selected, the [bundled reference (brownfield.md, line 1)](../references/bro
   Normal language, privacy, records and receipts still apply.
 
 - **`fast-lane [task]`** — One task, direct host execution; skip advisors, ordinary delegation/separate review, new design/tracker and routine RUN/WIP. Pending-batch storage and [visual implementation routing](../references/work.md#visual-implementation) still apply.
+
+- **`full-explore`** — [Walk through a repository](AG-GUIDE.md#walk-through-a-repository) from one local index.
+
+  The host builds an inventory, diagrams and an offline interactive lesson for each major journey.
+
+  Local documentation only.
+
+  No product edits, external workers, commits or pushes.
+
+  Chat includes the entry point and coverage limits.
+
+  [Command rules (full-explore.md, line 1)](../references/full-explore.md)
 
 - **`gdd`** — Activation alias; prefer `godev`.
 
@@ -336,7 +350,7 @@ Shell root defaults to cwd; missing `queue.json` errors. Chat `run-tasks` resolv
 
 The owner-facing host reads top-level `ag.json` `next_update_date` (UTC `YYYY-MM-DD`; missing/null means due). Before that date it makes no release request; when due it checks only the [Agentflow stable feed](https://github.com/agfnow/agentflow/releases), then schedules the next check two calendar days later even if lookup fails.
 
-Delegates/isolated looper sessions and off-record exchanges do neither. Agentflow 9 is the stable successor to the aglite beta; Agentflow 8.x is never an upgrade for either. Replacement, including the 9+ transition, still requires approval and preserves source WIP. See [Release check schedule](../references/configuration.md#session-release-check).
+Delegates, isolated looper sessions, off-record exchanges and `full-explore` skip both steps. Agentflow 9 is the stable successor to the aglite beta; Agentflow 8.x is never an upgrade for either. Replacement, including the 9+ transition, still requires approval and preserves source WIP. See [Release check schedule](../references/configuration.md#session-release-check).
 
 Queue JSON alone owns scheduling/progress; `ag.json` alone owns editable settings.
 
@@ -372,9 +386,9 @@ Resume preserves unfinished work and first proves old writers stopped; unresolve
 
 ## Quick recipes
 
-Advice, design/tracker creation, delegation and model choice are separate decisions in one workflow. Already-needed planning uses the proportionate host/complex-route decision below, including prepare-tasks grouping; this creates no extra plan or advisor stage. Mandatory contracts stay in [host rules (planning.md, line 1)](../references/planning.md), final-review checks in [review.md (review.md, line 102)](../references/review.md#inspect-the-finished-result); optional advisors add focused reasoning.
+Advice, design/tracker creation, delegation and model choice are separate decisions in one workflow. Already-needed planning uses the proportionate host/complex-route decision below, including prepare-tasks grouping; this creates no extra plan or advisor stage. Mandatory contracts stay in [host rules (planning.md, line 1)](../references/planning.md), final-review checks in [review.md (review.md, line 106)](../references/review.md#inspect-the-finished-result); optional advisors add focused reasoning.
 
-Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 102)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
+Planning: adequacy → accepted scope → minimality. Read and apply the [shared Check](../references/simple-check.md#check): preserve required outcomes/safeguards, reject unsupported scope and try concrete simpler replacements. Review compares total burden, including operation, host/human attention and recovery. [Host rules (planning.md, line 1)](../references/planning.md) cover architecture checks, separate responsibility decisions and optional technical intake; [review (review.md, line 106)](../references/review.md#inspect-the-finished-result) uses original inputs and explicit deltas. Run authorized checks; ask only unresolved authority/outcome/constraint choices.
 
 The result briefly names advanced techniques actually used in implementation or review, such as statecharts, property tests, or targeted mutation. It explains what each method helped decide or check, the outcome, and important limits. Routine unit and end-to-end tests alone need no such note. [Reporting rule (verification.md, line 93)](../references/verification.md#acceptance-and-claims)
 
@@ -410,7 +424,7 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Proactive setup requires no selected notebook, configured ag-dir, history or retirement. [Setup (setup.md, line 9)](../references/setup.md#first-time-setup) creates missing main/root backlog/empty registry and `artifacts/`, `features/`, `.tmp/` placeholders; adapts root config/resolved notebook, preserves existing/custom records and rejects unsafe paths. Managed feature initialization reuses shared records and creates only config/notebook.
 
-  Approved Git initialization or eligible setup in an existing repository without commits creates one empty bootstrap, preserving staged/untracked contents even with auto-commit off. Explicit prohibitions skip it; other refs, unsafe Git state or commit failure stop. Existing HEAD is reused. First delivery excludes unrelated pre-existing contents unless separately authorized; bootstrap alone grants no push. See [empty bootstrap](../references/setup.md#empty-bootstrap).
+  Approved Git initialization or eligible setup in an existing repository without commits creates one empty bootstrap, preserving staged/untracked contents even with auto-commit off. Explicit prohibitions skip it; other refs, unsafe Git state or commit failure stop. Existing HEAD is reused. The first ordinary task follows normal auto-commit rules. Bootstrap alone grants no push. See [empty bootstrap](../references/setup.md#empty-bootstrap).
 
   Successful `agf init` output shows only confirmation, the notebook path and the next step: add your request under Ask / A-002, then run `godev` in your coding agent. Setup details and the empty-registry notice stay in the notebook; accepted-guarantee changes still require normal notices. Archives, round documents and actual worktrees remain on demand. Off-record/feature rules prevail; no automatic Git initialization or rules.md copy.
 
@@ -466,11 +480,19 @@ These checks add no document, mandatory alternative or review stage and do not r
 
   Rewrite before asking if an unfamiliar reader cannot retell the work and consequence; respect settled decisions.
 
-- **Unfinished handoff:** Keep work/authorization/recovery in the tracker, or Current without one; link canonical recovery from STATUS Current, keeping new Asks empty apart from owner input and honoring legacy Ask links. [Git delivery (delivery.md, line 50)](../references/delivery.md#git-delivery) retains claim/retry/failure safeguards.
+- **Unfinished handoff:** Keep work/authorization/recovery in the tracker, or Current without one; link canonical recovery from STATUS Current, keeping new Asks empty apart from owner input and honoring legacy Ask links. [Git delivery (delivery.md, line 68)](../references/delivery.md#git-delivery) retains claim/retry/failure safeguards.
 
-- **Closed-round claim release:** Verify Reply plus next Ask; settle task-owned workers/operations and save unfinished authority, exact identities and next action before yielding. Owner-answer pauses, including approval gates, close/release the round; a process that may still mutate, failed persistence or unverified closeout blocks release. Non-question feature-lifecycle exceptions retain their rules. Release grants neither completion nor approval. Reacquire/reread before continuing.
+- **Long-running work** gets a Reply and the next Ask when a phase passes its acceptance checks, required review and any applicable approvals.
 
-  See [ownership, identity and refusal rules (session.md, line 31)](../references/session.md#notebook-ownership) and [prior-delivery separation (delivery.md, line 50)](../references/delivery.md#git-delivery).
+  The host carries the original authority in Current/tracker and continues an authorized next phase in the same session.
+
+  A verified project service can keep writing its own outputs.
+
+  The phase Reply and final handoff give its last observed activity and time, live status and recovery links, remaining checks and [next checkpoint](../references/delivery.md#long-running-work).
+
+- **Closed-round claim release:** Verify Reply plus next Ask; settle task-owned workers/operations and save unfinished authority, exact identities and next action before yielding. Owner-answer pauses, including approval gates, close/release the round; a task-owned process that may still mutate, failed persistence or unverified closeout blocks release. Non-question feature-lifecycle exceptions retain their rules. Release grants neither completion nor approval. Reacquire/reread before continuing.
+
+  See [ownership, identity and refusal rules (session.md, line 31)](../references/session.md#notebook-ownership) and [prior-delivery separation (delivery.md, line 68)](../references/delivery.md#git-delivery).
 
 - **Windows:** [Platform/runtime guidance (windows.md, line 1)](../references/windows.md); native/explicit Node entrypoints and verified npm Node shims use literal argv, Copilot stdin handles long prompts, CRLF bytes stay intact and unknown process observations retain claims. Unsupported custom wrappers need an explicit entrypoint. Native Windows execution needs its own proof.
 
@@ -516,11 +538,13 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 
 - **`ag-dir`** — Safe checkout-relative directory → configuration and record location; default `.agentflow`. No `..`/symlink escape. Explicit edits relocate config safely; records need separate move authority.
 
-- **`auto-commit`** — `on`: commit verified work, owner edits separately; `off`: no automatic delivery commits. Default `on`.
+- **`auto-commit`** — `on` (default) commits verified task work, then automatically commits eligible staged, unstaged and non-ignored untracked changes across the checkout separately, including pre-existing edits. The final status check accounts for any remaining paths. `off` disables automatic delivery commits. [Git delivery](../references/delivery.md#git-delivery)
 
   Eligible first setup or explicit main-rooted new-feature also authorizes one empty bootstrap in a verified repository without commits, even when off; explicit commit prohibitions prevail. Bootstrap alone grants no push.
 
-- **`auto-push`** — `on`: push authorized commits to verified remote/branch; `off`: no automatic push. Default `on`; does not enable commits.
+- **`auto-push`** — `on` (default) pushes authorized commits to the verified remote and branch. Other contributors’ and unknown-origin edits need separate push authority. `off` disables automatic push. [Git delivery](../references/delivery.md#git-delivery)
+
+  If a push would include one of these local-only commits, Agentflow skips the entire push and tells you why.
 
 - **`gate-design`** — `on`: await design approval before implementation; `off`: no added gate. Default `off`; requires a design under optional/must; conflicts with `plan-mode: off` and stops dependent work for a choice.
 
@@ -529,6 +553,8 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 - **`gate-tracker`** — `on`: await checked-result approval before final delivery; `off`: no added gate. Default `off`; the gate applies to task trackers, with an exception for trackers used only to store pending batches. Feature integration prerequisites remain.
 
 - **`inline-reply`** — `on`: full saved answer in chat; `off`: short receipt. Default `off`; preparation execution choices still appear in the final visible reply before the receipt. Other answers require explicit chat/terminal display requests. “Show me”, output examples and future-output changes do not.
+
+  `full-explore` explicitly requests the local entry path, first steps and coverage limits in chat even with `off`.
 
   Verify saved answers silently; explicit answer display and `on` still end with the two-line receipt. Notices, unfinished work, the pre-setup Git choice, taskless setup and actual feature handoffs retain their operational rules; hypothetical handoffs stay saved.
 
@@ -568,7 +594,7 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 
   Grouped standalone links go on separate lines.
 
-- **`review-order`** — Ordinary order; [planner diversity (review.md, line 102)](../references/review.md#inspect-the-finished-result) prefers a different family from the known principal planner, then another supported configured model, for already-required separate review. The host may reselect ordinary defaults with disclosure; task-level hard constraints prevail, and repeated family/model remains allowed with a disclosed limit.
+- **`review-order`** — Ordinary order; [planner diversity (review.md, line 106)](../references/review.md#inspect-the-finished-result) prefers a different family from the known principal planner, then another supported configured model, for already-required separate review. The host may reselect ordinary defaults with disclosure; task-level hard constraints prevail, and repeated family/model remains allowed with a disclosed limit.
 
   - `external` — Counterpart CLI → fresh-context native → labelled host fallback; default.
 
@@ -604,9 +630,9 @@ Another alias or effort value does not establish a different family/model; unkno
 
 Explicit task provider/model/effort, privacy, read-only and independence requirements prevail. Usable separate routes precede host fallback; host review does not prove independence, and required independent review under host order uses a fresh native context.
 
-Looper routes and saved attempt selections keep their explicit settings. See [review selection (review.md, line 102)](../references/review.md#inspect-the-finished-result).
+Looper routes and saved attempt selections keep their explicit settings. See [review selection (review.md, line 106)](../references/review.md#inspect-the-finished-result).
 
-New configurations use `gpt-latest-<family>/<effort>` or `claude-latest-<family>/<effort>`. Example: `gpt-latest-sol/high` selects the newest discoverable stable Sol model supporting high effort. A literal pair pins both values. Lookup happens at dispatch, preserves settings and blocks if no match can be verified. Retries use the saved pair. Standalone looper supports selectors on Codex and Claude CLI routes. Use literal pairs for other looper routes. [Worker settings (review.md, line 11)](../references/review.md#worker-settings).
+New configurations use `gpt-latest-<family>/<effort>` or `claude-latest-<family>/<effort>`. Example: `gpt-latest-sol/high` selects the newest discoverable stable Sol model supporting high effort. A literal pair pins both values. Lookup happens at dispatch, preserves settings and blocks if no match can be verified. Retries use the saved pair. Standalone looper supports selectors on Codex and Claude CLI routes. Use literal pairs for other looper routes. [Worker settings (review.md, line 15)](../references/review.md#worker-settings).
 
 ## Copilot selection
 
@@ -620,7 +646,7 @@ Absent bindings retain current resolution. Explicit looper routes and saved atte
 
 Selected external profiles and looper routes support `copilot`; default Codex↔Claude routing remains. Verified Copilot sessions may share transport with fresh independent contexts and observed-family/model diversity preference; unknown/repeated family is disclosed.
 
-Pinned model/effort needs actual supported controls; native editor proof, CLI outcome and effective provider effort are separate observations. No CLI substitute for an absent native host. [Worker schema (review.md, line 11)](../references/review.md#worker-settings).
+Pinned model/effort needs actual supported controls; native editor proof, CLI outcome and effective provider effort are separate observations. No CLI substitute for an absent native host. [Worker schema (review.md, line 15)](../references/review.md#worker-settings).
 
 ## Product documentation
 
