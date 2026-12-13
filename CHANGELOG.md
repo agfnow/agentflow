@@ -1,5 +1,13 @@
 # Changelog
 
+## 9.2.4 — 2026-12-14
+
+- Agents now reconsider optional work before starting, repeating or continuing it.
+
+  They reuse existing results, stop redundant work safely and expand a focused investigation only when the evidence warrants it.
+
+  Required checks, reviews and approvals still apply.
+
 ## 9.2.3 — 2026-12-14
 
 - Use `full-explore` to trace a repository’s major workflows from one local index.

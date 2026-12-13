@@ -1,4 +1,4 @@
-# Agentflow 9.2.3 — everyday guide
+# Agentflow 9.2.4 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -418,6 +418,12 @@ Every review of an implementation result, including a retrospective review, stat
 In the devlog Reply, look just before Questions for a flush-left paragraph that introduces the change’s risk assessment as a reference for human code review.
 
 The host may retain a verified recurring or severe review lesson in the existing team review record or `<ag-dir>/sys-review.md`. Lessons guide future reviews. See [triage (review.md, line 144)](../references/review.md#risk-triage) and [deep review (deep-review.md, line 1)](../references/deep-review.md).
+
+Agents [limit optional work](../references/project-rules.md#shared-project-rules) to a concrete need or credible risk when the extra effort could change the outcome or a decision.
+
+For example, if a test fails because its environment is misconfigured, correct the setup and rerun the affected test first.
+
+Widen the run if the same setting could invalidate other results.
 
 Checks are selected by the failure they can expose. For a consequential requirement that remains unproved, the agent chooses the cheapest check that distinguishes correct behavior from a plausible defect. It can use examples, properties, reference comparisons, input fuzzing, targeted mutation or integration/failure tests; these are options, not a fixed tool sequence.
 

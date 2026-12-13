@@ -436,6 +436,12 @@ These checks add no document, mandatory alternative or review stage and do not r
 
 - **Project rules:** Read the [shared baseline (project-rules.md, line 1)](../references/project-rules.md) plus optional local rules before work/review; no workflow activation by reading.
 
+  Before starting or continuing optional work, identify the need or risk and what could change.
+
+  Reuse completed or ongoing work.
+
+  Stop redundant work safely and keep required checks, reviews and approvals.
+
   Setup or an existing project’s next work session adds missing host-only default session-start use of the `agentflow` skill, discovered, loaded and followed through that agent's supported skill mechanism, without fixing a host, path or installation scope; if unavailable, report the missing skill without assuming a path or auto-installing.
 
   Preserve owner overrides; report broken existing project-relative skill targets with a proposed correction, never silently accept/rewrite them; delegated workers/reviewers never activate from this directive. Later owner sessions need no `godev` when the host honors activation.
