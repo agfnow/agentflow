@@ -1,4 +1,4 @@
-# Agentflow v9.2.4
+# Agentflow v9.2.5
 
 **English** · [繁體中文](README.zh-tw.md)
 
@@ -51,7 +51,9 @@ Setup alone never authorizes a push.
 
 The [first ordinary task](skills/agentflow/docs/AG-GUIDE.md#finish-your-first-task) follows the usual `auto-commit` rules.
 
-By default, the agent also commits other eligible changes separately, including edits made before the task.
+By default, the agent commits only files it changed for the task.
+
+If you both edit a file, the agent commits the entire file and includes it in the task’s automatic push.
 
 Setup also adds missing root `AGENTS.md` instructions for the owner-facing agent to load agentflow in later sessions. Your existing rules stay intact; delegated workers keep their bounded assignment.
 
@@ -229,7 +231,7 @@ Both v8 and v9 also use the skill name `agentflow` and project directory `.agent
 
 ## Configuration and limits
 
-Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 15 is separate from package version 9.2.4.
+Project settings live at `<checkout>/<ag-dir>/ag.json`; `.agentflow` is the default directory. Configuration schema 15 is separate from package version 9.2.5.
 
 Use `use-lang` for new human-facing text and `plan-mode` for when to create planning documents. Simple, understood, low-risk plans stay with the host. Complex planning uses `plan-order`; worker routes prefer a Claude draft followed by Codex review, correction and the final plan. An explicit route or configured `3ways` takes precedence; `plan-order: host` keeps planning with the host.
 

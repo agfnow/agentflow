@@ -1,4 +1,4 @@
-# Agentflow v9.2.4
+# Agentflow v9.2.5
 
 [English](README.md) · **繁體中文**
 
@@ -47,7 +47,9 @@ godev 改善歡迎頁面。保留現有連結，發佈前先讓我檢查。
 
 [第一個一般任務](skills/agentflow/docs/AG-GUIDE.tw.md#先完成一件小事)會依照一般的 `auto-commit` 規則交付。
 
-依預設，代理也會另行提交其他符合條件的變更，包括任務開始前的編輯。
+依預設，代理只會提交自己為這次任務修改過的檔案。
+
+如果你和代理都編輯了同一個檔案，代理會提交整個檔案，並在自動推送任務成果時一併推送。
 
 也可先在目標目錄執行 `agf init [--lang zh-TW]`，不經模型建立 Git 與可編輯的 Agentflow 筆記。需要 Node 20+、Git 與可用的提交身分；英文與繁體中文可用；單獨的 `zh` 會保留並使用繁體中文，其他中文語系使用繁體中文並儲存 `zh-tw`；其他有效語系自動使用英文，並儲存 `use-lang: en-us` 供後續流程使用。完整既有專案略過且不改寫，不完整或衝突狀態則停止。命令只提交設定變更且不執行 Git hooks，不 push、不安裝 shell。
 
@@ -229,7 +231,7 @@ v8 與 v9 也共用 `agentflow` 技能名稱及 `.agentflow/` 專案目錄。同
 
 ## 設定與限制
 
-專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 15，與套件版本 9.2.4 分開。
+專案設定放在 `<checkout>/<ag-dir>/ag.json`，預設目錄是 `.agentflow`。設定使用 schema 15，與套件版本 9.2.5 分開。
 
 `use-lang` 決定新增文字的語言，`plan-mode` 決定何時建立規劃文件。需求與做法清楚、風險低時，主代理直接規劃。複雜規劃採用 `plan-order`；需要其他代理時，優先由 Claude 起草，再由 Codex 質疑、修正並產出最終計畫。明確指定的路徑或設定的 `3ways` 優先；`plan-order: host` 則由主代理規劃。
 

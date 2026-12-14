@@ -82,7 +82,7 @@ Read [worker settings](review.md#worker-settings) before selected worker validat
 
 ## Git delivery
 
-Read [Git delivery](delivery.md#git-delivery) before task edits with auto-commit on and before staging, committing, pushing or reconciling prior delivery. Ordinary auto-commit includes separate commits for eligible remaining checkout changes. Checks, review, gates and lifecycle exclusions prevail.
+Read [Git delivery](delivery.md#git-delivery) before task edits with auto-commit on and before staging, committing, pushing or reconciling prior delivery. Ordinary auto-commit covers whole files changed by the agent for this Ask, including user edits in those files. Auto-push covers only authorized task commits. Checks, review, gates and lifecycle exclusions prevail.
 
 ## Notebook routing and rename
 

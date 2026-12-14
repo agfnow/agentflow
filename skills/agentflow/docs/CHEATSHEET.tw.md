@@ -548,13 +548,25 @@ Codex task／repair 命令保留 workspace-write 限制及已允許的對外網�
 
 - **`ag-dir`** — 安全的工作目錄相對路徑 → 設定與紀錄位置；預設 `.agentflow`。不得透過 `..`／符號連結越界。明確編輯可安全搬移設定；搬移紀錄須另有授權。
 
-- **`auto-commit`** — `on`（預設）先提交已驗證的任務修改，再掃描整個工作目錄，自動另行提交符合條件的已暫存、未暫存與非忽略的未追蹤變更，包含任務開始前的編輯。最後檢查 Git 狀態並交代剩餘路徑。`off` 關閉自動交付提交。[Git 交付](../references/delivery.md#git-delivery)
+- **`auto-commit`** — `on`（預設）只提交代理為這次任務修改過的檔案。
+
+  雙方共同編輯的檔案會整份提交，包含你的修改。
+
+  其他檔案的內容和暫存狀態維持不變。
+
+  `off` 關閉自動提交。
+
+  [Git 交付](../references/delivery.md#git-delivery)
 
   符合條件的首次設定或明確在 main 執行 new-feature，也授權在已驗證且無任何 commit 的儲存庫建立一次空白初始 commit，即使此設定為 off；明確禁止 commit 時優先。初始提交本身不授權 push。
 
-- **`auto-push`** — `on`（預設）將已授權的 commit 推送至已驗證的遠端與分支。其他貢獻者或來源不明的編輯須另經授權才會推送。`off` 關閉自動推送。[Git 交付](../references/delivery.md#git-delivery)
+- **`auto-push`** — `on`（預設）只將已授權的任務 commit 推送至已驗證的遠端與分支，包含雙方共同編輯的檔案。
 
-  如果推送會包含這類僅存於本機的 commit，代理會略過整次推送並說明原因。
+  如果還會送出其他 commit，代理就會略過整次推送。
+
+  `off` 關閉自動推送。
+
+  [Git 交付](../references/delivery.md#git-delivery)
 
 - **`gate-design`** — `on`：實作前等待設計核准；`off`：不新增核准關卡。預設 `off`；在 optional／must 下要求有設計；與 `plan-mode: off` 衝突，並停止相依工作等待選擇。
 

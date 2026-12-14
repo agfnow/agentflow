@@ -1,4 +1,4 @@
-# Agentflow 9.2.4 — everyday guide
+# Agentflow 9.2.5 — everyday guide
 
 English · [繁體中文](AG-GUIDE.tw.md)
 
@@ -647,11 +647,19 @@ Original input, history, machine syntax and established artifact languages stay 
 
 `auto-commit` and `auto-push` default on and are independent. Ask for both off if you want neither automatic delivery action; the narrow bootstrap exception above still applies unless commits are forbidden.
 
-When `auto-commit` is on, the agent commits verified task changes first, then scans the whole checkout and automatically commits other eligible changes separately. This covers staged and unstaged edits, deletions and non-ignored new files, including edits made before or during the task. The agent can use `chore: save user edits` for known user edits and a neutral message when authorship is unclear.
+With `auto-commit` on, the agent commits only files it changed for the task, including task records and settings.
 
-A final status check accounts for any remaining changes. Secrets, ignored untracked files and active work from other sessions stay out. The agent reports paths it cannot safely commit. Feature lifecycle commands and setup-only delivery follow their own commit rules. Commits containing edits by other contributors or of unclear origin stay local unless you authorize pushing them. [Git delivery](../references/delivery.md#git-delivery)
+If you change a heading and the agent fixes a link in the same file, the commit includes both edits.
 
-If a push would include one of these local-only commits, Agentflow skips the entire push and tells you why.
+The agent commits the whole file as it stands in the working tree, even if you staged only part of it.
+
+Files you alone edited keep their contents and staging.
+
+With `auto-push` on, the agent pushes authorized task commits, including any shared files.
+
+If the push would also send a separate commit of yours or another unrelated commit, the agent skips the entire push and tells you why.
+
+Setup and feature commands keep their own [Git delivery rules](../references/delivery.md#git-delivery).
 
 `save-evidence` is required `on|off`, default `off`, in schema 15. Setup/migration adds `off` only when absent and preserves valid values; invalid values stop dependent work. Terminal feature/looper commands require host migration before using incomplete settings. Use `on` for minimal separate proof; `off` reduces recovery detail without removing design/tracker/devlog/Git recovery. It does not waive checks, reviews or approvals.
 

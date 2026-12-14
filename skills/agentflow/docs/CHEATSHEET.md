@@ -544,13 +544,25 @@ Old `skip-plan: off` becomes `plan-mode: optional`; `on` becomes `off`, which pe
 
 - **`ag-dir`** — Safe checkout-relative directory → configuration and record location; default `.agentflow`. No `..`/symlink escape. Explicit edits relocate config safely; records need separate move authority.
 
-- **`auto-commit`** — `on` (default) commits verified task work, then automatically commits eligible staged, unstaged and non-ignored untracked changes across the checkout separately, including pre-existing edits. The final status check accounts for any remaining paths. `off` disables automatic delivery commits. [Git delivery](../references/delivery.md#git-delivery)
+- **`auto-commit`** — `on` (default) commits only files the agent changed for the task.
+
+  A shared file goes into the commit in full, including your edits.
+
+  Other files and their staging stay untouched.
+
+  `off` disables automatic delivery commits.
+
+  [Git delivery](../references/delivery.md#git-delivery)
 
   Eligible first setup or explicit main-rooted new-feature also authorizes one empty bootstrap in a verified repository without commits, even when off; explicit commit prohibitions prevail. Bootstrap alone grants no push.
 
-- **`auto-push`** — `on` (default) pushes authorized commits to the verified remote and branch. Other contributors’ and unknown-origin edits need separate push authority. `off` disables automatic push. [Git delivery](../references/delivery.md#git-delivery)
+- **`auto-push`** — `on` (default) pushes only authorized task commits to the verified remote and branch, including shared files.
 
-  If a push would include one of these local-only commits, Agentflow skips the entire push and tells you why.
+  Any other outgoing commit blocks the entire push.
+
+  `off` disables automatic push.
+
+  [Git delivery](../references/delivery.md#git-delivery)
 
 - **`gate-design`** — `on`: await design approval before implementation; `off`: no added gate. Default `off`; requires a design under optional/must; conflicts with `plan-mode: off` and stops dependent work for a choice.
 

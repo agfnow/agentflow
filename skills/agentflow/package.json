@@ -1,6 +1,6 @@
 {
   "name": "@agfnow/agentflow",
-  "version": "9.2.4",
+  "version": "9.2.5",
   "private": true,
   "description": "Host-driven Agentflow with optional feature CLI and group coordinator",
   "bin": {

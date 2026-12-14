@@ -1,5 +1,17 @@
 # Changelog
 
+## 9.2.5 — 2026-12-15
+
+- Agentflow now commits only files the agent changed for the task.
+
+  If you both edited the same file, the commit includes the whole current file, including your edits.
+
+  Other files keep their contents and staging.
+
+- Automatic pushes include these task commits and stop if any outgoing commit falls outside the authorized task.
+
+  An unpushed commit that an earlier version created separately for your edits will block automatic pushes.
+
 ## 9.2.4 — 2026-12-14
 
 - Agents now reconsider optional work before starting, repeating or continuing it.

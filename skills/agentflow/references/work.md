@@ -62,7 +62,7 @@ Use native `gpt-latest-astra/medium` first and `claude-latest-opus/medium` if As
 
 - At a separately accepted phase, follow [long-running work](delivery.md#long-running-work) promptly, including when RUN/WIP are suppressed. Tracker owns task state; devlog `Current:` links to it. Without a tracker, Current is the recovery note. Update canonical state; history states what was true then. After interruptions, verify running handles before replacing workers. Never promise background work without a live handle or automatic continuation the platform cannot provide.
 
-- Follow [Git delivery](delivery.md#git-delivery): record pre-existing changes before edits, commit verified task changes, separately commit eligible remaining changes across the checkout, then apply configured push. Stage named reviewed paths/hunks, never `git add .`/`-A`. Separate mixed files safely or report blocked delivery; add no release/deployment/send/deletion authority.
+- Follow [Git delivery](delivery.md#git-delivery) as configured. Identify pre-existing changes before edits. Commit only whole files the agent changed for this Ask, including user edits in those files. Preserve other files and their staging. Use named paths, never `git add .`/`-A`. Push only authorized task commits. No release/deployment/send/deletion authority follows.
 
 - On stop, immediately stop named work and tracked descendants, verify stopped state and preserve unrelated work. No relaunch without renewed authority; silence is not a hung-worker diagnosis.
 
