@@ -18,6 +18,6 @@
 
 ## 版本選擇
 
-從 `agfnow/agentflow` 安裝的外掛或 Git 副本會在更新時升到第 10 版，包括已啟用的自動更新。若要保留第 9 版，請關閉自動更新，移除原有市集來源，再從 `agfnow/agv9` 主分支安裝。請勿同時載入兩版。
+從 `agfnow/agentflow` 安裝的外掛或 Git 副本會在更新時升到第 10 版，包括已啟用的自動更新。若要保留第 9 版，請關閉自動更新，移除原有市集來源，再從 `agfnow/agentflow-v9` 主分支安裝。請勿同時載入兩版。
 
 需要平行佇列時，請手動安裝 [agf-looper](https://github.com/agfnow/agf-looper)。一般筆記工作只需要 Agentflow。

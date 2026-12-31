@@ -18,6 +18,6 @@ Restart the host. For a new project follow the [setup guide](skills/agentflow/do
 
 ## Versions
 
-Plugin or Git installs tracking `agfnow/agentflow` move to v10 when updated, including by auto-update if enabled. To stay on v9, disable auto-update, remove the original marketplace if present, then install from `agfnow/agv9` main. Do not install both together.
+Plugin or Git installs tracking `agfnow/agentflow` move to v10 when updated, including by auto-update if enabled. To stay on v9, disable auto-update, remove the original marketplace if present, then install from `agfnow/agentflow-v9` main. Do not install both together.
 
 For parallel queues install [agf-looper](https://github.com/agfnow/agf-looper) manually. Ordinary notebook work needs only Agentflow.
