@@ -1,8 +1,8 @@
 {
   "name": "@agfnow/agentflow",
-  "version": "9.2.5",
+  "version": "10.0.4",
   "private": true,
-  "description": "Host-driven Agentflow with optional feature CLI and group coordinator",
+  "description": "Host-driven engineering and recoverable Markdown records",
   "bin": {
     "agf": "scripts/agf.js"
   },
@@ -10,6 +10,6 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test scripts/format_report.test.js scripts/init.test.js scripts/looper-agent.test.js scripts/looper.test.js scripts/looper-copilot.test.js scripts/looper-report.test.js scripts/looper-cleanup.test.js scripts/feature.test.js scripts/feature-merge.test.js scripts/feature-shell.test.js"
+    "test": "node --test"
   }
 }

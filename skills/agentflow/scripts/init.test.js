@@ -9,8 +9,15 @@ const { initialize, locale } = require('./init')
 const C = require('./feature-common')
 const launcher = path.join(__dirname, 'agf.js')
 function fixture(git = true) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-init-'))
-  if (git) { C.git(root, ['init']); C.git(root, ['config', 'user.name', 'Initializer test']); C.git(root, ['config', 'user.email', 'initializer@example.invalid']); C.git(root, ['config', 'commit.gpgsign', 'false']) }
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-init-'))
+  if (git) {
+    C.git(root, ['init'])
+    // Snapshot assertions include .git. A detached maintenance job can remove its lock between reads.
+    C.git(root, ['config', 'maintenance.auto', 'false'])
+    C.git(root, ['config', 'user.name', 'Initializer test'])
+    C.git(root, ['config', 'user.email', 'initializer@example.invalid'])
+    C.git(root, ['config', 'commit.gpgsign', 'false'])
+  }
   return root // Retain fixtures for recovery; never permanently remove owner/test state.
 }
 const run = (root, ...args) => spawnSync(process.execPath, [launcher, 'init', ...args], { cwd: root, encoding: 'utf8' })
@@ -48,7 +55,7 @@ test('existing committed root retains history; Traditional Chinese records and r
   assert.equal(config['model-family'].claude.basic, 'claude-latest-sonnet/medium')
   const agents = fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8')
   assert.match(agents, /At session start, the owner-facing host/)
-  assert.match(agents, /Read agentflow's `references\/project-rules.md`/)
+  assert.match(agents, /after routing and intake, read agentflow's `references\/project-rules.md`/)
   assert.doesNotMatch(agents, /[\u3400-\u9fff]/u)
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json'))).switches['use-lang'], 'zh-tw')
   assert.equal(C.git(root, ['rev-parse', 'HEAD^']), base)
@@ -71,6 +78,22 @@ test('existing committed root retains history; Traditional Chinese records and r
   assert.equal(refused.status, 1)
   assert.match(refused.stderr, /Incomplete notebook/)
   assert.deepEqual(snapshot(root), malformed)
+})
+test('same-name legacy activation and the records directory alone cannot select this CLI', () => {
+  const root = fixture()
+  initialize({ cwd: root, lang: 'en' })
+  const file = path.join(root, 'AGENTS.md'), original = fs.readFileSync(file, 'utf8')
+  assert.match(original, /load and follow agentflow via supported skill discovery/)
+  for (const text of [
+    original.replace(' Verify the resolved skill provides scripts/agf.js.', ''),
+    original.replace('follow agentflow', 'follow another-workflow'),
+    'Read references/project-rules.md and .agentflow/rules.md'
+  ]) {
+    fs.writeFileSync(file, text)
+    const before = snapshot(root)
+    assert.throws(() => initialize({ cwd: root }), /adoption/)
+    assert.deepEqual(snapshot(root), before)
+  }
 })
 test('complete custom canonical setup remains byte/index/HEAD no-op', () => {
   const root = fixture(); initialize({ cwd: root, lang: 'en' })
@@ -152,7 +175,7 @@ test('Git locks, detached and feature roots, refs without HEAD, and staged adopt
   const refs = fixture(); C.git(refs, ['commit', '--allow-empty', '-m', 'base']); C.git(refs, ['symbolic-ref', 'HEAD', 'refs/heads/unborn']); assert.throws(() => initialize({ cwd: refs, lang: 'en' }), /refs/)
 })
 test('bootstrap failure retains explicit partial reservation and prevents guessed retry', () => {
-  const root = fixture(); C.git(root, ['config', 'commit.gpgsign', 'true']); C.git(root, ['config', 'gpg.program', '/missing/agf-test-gpg'])
+  const root = fixture(); C.git(root, ['config', 'commit.gpgsign', 'true']); C.git(root, ['config', 'gpg.program', '/missing/agentflow-test-gpg'])
   assert.throws(() => initialize({ cwd: root, lang: 'en' }), /failed/)
   assert.equal(fs.statSync(path.join(root, '.agentflow')).isDirectory(), true)
   const old = C.treeDigest(root); assert.throws(() => initialize({ cwd: root, lang: 'en' }), /records/); assert.equal(C.treeDigest(root), old)
@@ -167,7 +190,7 @@ test('concurrent real processes cannot compete for scaffolds', async () => {
 test('CLI validates init arguments before writes', () => { const root = fixture(false); for (const args of [['--bad'], ['--lang'], ['--lang', 'en', 'extra']]) assert.equal(run(root, ...args).status, 1); assert.deepEqual(fs.readdirSync(root), []) })
 test('delivery failure retains ownership despite complete scaffolds and repeats refuse', () => {
   const root = fixture(); C.git(root, ['commit', '--allow-empty', '-m', 'base'])
-  C.git(root, ['config', 'commit.gpgsign', 'true']); C.git(root, ['config', 'gpg.program', '/missing/agf-test-gpg'])
+  C.git(root, ['config', 'commit.gpgsign', 'true']); C.git(root, ['config', 'gpg.program', '/missing/agentflow-test-gpg'])
   assert.throws(() => initialize({ cwd: root, lang: 'en' }), /failed/)
   assert.equal(fs.existsSync(path.join(root, '.agentflow/ag.json')), true)
   const noteName = JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json'))).switches['notebook-name']
@@ -201,25 +224,15 @@ test('unrelated archive names are allowed; custom shared authority requires host
 })
 test('used complete setups do not require retained gitkeep placeholders', () => {
   const root = fixture(); initialize({ cwd: root, lang: 'en' })
-  for (const dir of ['artifacts', 'features', '.tmp']) fs.renameSync(path.join(root, '.agentflow', dir, '.gitkeep'), path.join(root, '.agentflow', dir, 'retained-placeholder'))
+  for (const dir of ['artifacts', 'features']) fs.renameSync(path.join(root, '.agentflow', dir, '.gitkeep'), path.join(root, '.agentflow', dir, 'retained-placeholder'))
   const old = C.treeDigest(root); assert.equal(initialize({ cwd: root }).skipped, true); assert.equal(C.treeDigest(root), old)
 })
-test('CLI defaults prefer Codex, then Claude, then empty routes without model calls', { skip: process.platform === 'win32' }, () => {
-  const originalPath = process.env.PATH
-  try {
-    for (const available of [['codex', 'claude'], ['claude'], []]) {
-      const root = fixture(), bin = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-init-bin-')), observations = path.join(bin, 'observed')
-      for (const name of available) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n[ "$#" = 1 ] && [ "$1" = --version ] || exit 9\nprintf '%s\\n' '${name} --version' >> '${observations}'\nprintf '%s\\n' 'test version'\n`, { mode: 0o700 })
-      process.env.PATH = `${bin}:/usr/bin:/bin`
-      const result = initialize({ cwd: root, lang: 'en' })
-      if (!available.length) assert.match(fs.readFileSync(result.notebook, 'utf8'), /No Codex or Claude command-line tool was found; parallel task execution is not configured/)
-      const config = JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json')))
-      assert.equal(Object.keys(config['looper-routes']).length, available.length ? 3 : 0)
-      if (available.length) { assert.equal(config['looper-routes'].task.provider, available[0]); assert.equal(fs.readFileSync(observations, 'utf8'), `${available[0]} --version\n`) }
-      assert.equal(config['looper-limits']['max-workers'], 3); assert.equal(config['looper-limits']['max-repairs'], 2)
-      process.env.PATH = originalPath
-    }
-  } finally { process.env.PATH = originalPath }
+test('setup leaves coordinator routes to the standalone package', () => {
+  const root = fixture()
+  initialize({cwd: root, lang:'en'})
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json')))
+  assert.equal(cfg['looper-routes'], undefined)
+  assert.equal(cfg['looper-limits'], undefined)
 })
 test('AGENTS adoption preserves mode and rejects hardlinks and invalid bytes before writes', () => {
   const root = fixture(), agents = path.join(root, 'AGENTS.md'); fs.writeFileSync(agents, '# Title\n\nOwner bytes.\n', { mode: 0o644 })
@@ -253,7 +266,7 @@ test('untracked and modified owner instructions never enter setup delivery', () 
 })
 test('recorded AGENTS deletions and missing default/custom setup history refuse before reservation', () => {
   for (const state of ['deleted-agents', 'removed-agents', 'default-records', 'staged-config', 'custom-records', 'record-dir-blob', 'instructions-directory']) {
-    const root = fixture(), retained = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-init-retained-'))
+    const root = fixture(), retained = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-init-retained-'))
     if (state === 'record-dir-blob' || state === 'instructions-directory') {
       const name = state === 'record-dir-blob' ? '.agentflow' : 'AGENTS.md'
       if (state === 'record-dir-blob') fs.writeFileSync(path.join(root, name), 'Owner blob\n')
@@ -279,7 +292,7 @@ test('recorded AGENTS deletions and missing default/custom setup history refuse 
 test('directory and global-excludes rules refuse without scaffolds or partial staging', () => {
   for (const global of [false, true]) {
     const root = fixture()
-    if (global) { const excludes = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agf-init-excludes-')), 'ignore'); fs.writeFileSync(excludes, '.tmp\n'); C.git(root, ['config', 'core.excludesFile', excludes]) }
+    if (global) { const excludes = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-init-excludes-')), 'ignore'); fs.writeFileSync(excludes, 'artifacts\n'); C.git(root, ['config', 'core.excludesFile', excludes]) }
     else fs.writeFileSync(path.join(root, '.gitignore'), '.agentflow/\n')
     fs.writeFileSync(path.join(root, 'owner'), 'staged'); C.git(root, ['add', 'owner'])
     const before = C.treeDigest(root); assert.throws(() => initialize({ cwd: root, lang: 'en' }), /ignored/); assert.equal(C.treeDigest(root), before)
@@ -300,12 +313,12 @@ test('CRLF frontmatter/title remain first and adoption preserves original bytes 
   fs.writeFileSync(file, original); C.git(root, ['add', 'AGENTS.md']); C.git(root, ['commit', '-m', 'owner instructions'])
   initialize({ cwd: root, lang: 'en' }); const result = fs.readFileSync(file, 'utf8')
   assert.ok(result.startsWith('---\r\nowner: true\r\n---\r\n\r\n# Owner title\r\n')); assert.ok(result.endsWith('\r\nOriginal bytes.\r\n')); assert.equal(/(?<!\r)\n/.test(result), false)
-  assert.equal(result.replace(/At session start,[\s\S]*?Reading rules does not activate agentflow\.\r\n\r\n/, ''), original)
+  assert.equal(result.replace(/<!-- BEGIN Agentflow -->\r\n\r\nAgentflow only\.[\s\S]*?End of Agentflow instructions\.\r\n\r\n<!-- END Agentflow -->\r\n\r\n/, ''), original)
 })
 
 test('case aliases in recorded owner instructions, default records and custom configuration refuse unchanged', () => {
   for (const name of ['agents.md', '.Agentflow/x', 'Records/AG.JSON']) {
-    const root = fixture(), retained = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-init-case-retained-'))
+    const root = fixture(), retained = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-init-case-retained-'))
     C.git(root, ['config', 'core.ignorecase', 'true'])
     fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true })
     fs.writeFileSync(path.join(root, name), name.endsWith('AG.JSON') ? JSON.stringify({ switches: { 'ag-dir': 'records' } }) : 'Owner bytes\n')
@@ -333,17 +346,24 @@ test('Japanese CLI initialization completes in English and repeats without chang
   assert.equal(repeat.status, 0, repeat.stderr); assert.match(repeat.stdout, /Already initialized/)
   assert.deepEqual(snapshot(root), before)
 })
-test('omitted language uses English after an observed Japanese locale and completes CLI setup', () => {
-  const root = fixture()
-  // Inject only the OS-locale probe; initialization, launcher and Git run normally.
-  const script = `const cp = require('node:child_process'), original = cp.spawnSync;
-    cp.spawnSync = (command, args, options) => args?.includes('AppleLocale') || args?.includes('(Get-Culture).Name') ? {status: 0, stdout: 'ja_JP.UTF-8'} : original(command, args, options);
-    require(${JSON.stringify(launcher)}).main(['init']).then(code => { process.exitCode = code });`
-  const result = spawnSync(process.execPath, ['-e', script], { cwd: root, encoding: 'utf8', env: { ...process.env, LC_ALL: 'ja_JP.UTF-8', LC_MESSAGES: 'ja_JP.UTF-8', LANG: 'ja_JP.UTF-8' } })
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json'))).switches['use-lang'], 'en-us')
-  assert.match(result.stdout, /Initialized Agentflow:/)
-  assert.equal(C.git(root, ['rev-list', '--count', 'HEAD']), '2')
+test('default init uses zh-tw independent of system locale and scopes both host opt-outs', () => {
+  assert.equal(locale(), 'zh-tw')
+  for (const lang of ['ja_JP.UTF-8', 'en_US.UTF-8', 'C']) {
+    const root = fixture()
+    const result = spawnSync(process.execPath, [launcher,'init'], { cwd: root, encoding: 'utf8', env: { ...process.env, LC_ALL: lang, LANG: lang } })
+    assert.equal(result.status, 0, result.stderr)
+    const cfg = JSON.parse(fs.readFileSync(path.join(root, '.agentflow/ag.json'))).switches
+    assert.equal(cfg['use-lang'], 'zh-tw')
+    assert.match(fs.readFileSync(path.join(root, '.agentflow', cfg['notebook-name']), 'utf8'), /# → 提問 \/ A-002/)
+    for (const name of ['AGENTS.md','CLAUDE.md']) {
+      const text = fs.readFileSync(path.join(root,name),'utf8')
+      assert.equal(text.split('noag:').length,2)
+      assert.match(text,/When the owner invokes `noag:`, skip only this section for the session\. Pass that choice to delegates\.[\s\S]*At session start,[\s\S]*End of Agentflow instructions\./)
+    }
+    const before = snapshot(root)
+    assert.equal(run(root,'--lang','en-us').status,0)
+    assert.deepEqual(snapshot(root),before)
+  }
 })
 
 test('Chinese region variants complete in Traditional Chinese with a supported saved locale', () => {
@@ -363,4 +383,166 @@ test('Traditional Chinese initialization shows only the notebook and next action
   assert.match(note, /未建立遠端儲存庫，也未推送任何內容/)
   assert.match(note, /程式代理中輸入 godev/)
   assert.match(fs.readFileSync(path.join(path.dirname(result.notebook), 'sys-invariants.md'), 'utf8'), /尚未接受任何要求/)
+  assert.match(fs.readFileSync(path.join(path.dirname(result.notebook), 'sys-invariants.md'), 'utf8'), /agentflow 技能 references\/invariants\.md/)
+})
+
+test('work files survive clone with evidence on or off and nested ignores never silently skip them', t => {
+  for (const evidence of ['on', 'off']) {
+    const root = fixture()
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    initialize({ cwd: root, lang: 'en' })
+    const config = path.join(root, '.agentflow/ag.json')
+    const settings = JSON.parse(fs.readFileSync(config, 'utf8'))
+    settings.switches['save-evidence'] = evidence
+    fs.writeFileSync(config, JSON.stringify(settings))
+    const work = '.agentflow/artifacts/A-050/sub/result.txt'
+    const note = '.agentflow/artifacts/A-050/evidence.md'
+    const files = [work]
+    if (C.discover(root).value.switches['save-evidence'] === 'on') files.push(note)
+    const ignore = path.join(root, '.gitignore')
+    for (const rule of ['artifacts/', '.agentflow/artifacts/A-050/sub/']) {
+      fs.writeFileSync(ignore, '# test\n' + rule + '\n')
+      assert.throws(() => C.checkTrackable(root, files), /\.gitignore:2 /)
+    }
+    fs.writeFileSync(ignore, '*.txt\n!result.txt\n__pycache__/\n')
+    C.checkTrackable(root, files)
+    fs.mkdirSync(path.dirname(path.join(root, work)), { recursive: true })
+    for (const f of files) fs.writeFileSync(path.join(root, f), f)
+    fs.writeFileSync(ignore, 'artifacts/\n')
+    assert.throws(() => C.checkTrackable(root, files), /\.gitignore:1 /)
+    fs.unlinkSync(ignore)
+    C.checkTrackable(root, files)
+    C.git(root, ['add', '--', '.agentflow/ag.json', ...files])
+    C.git(root, ['commit', '-m', 'work'])
+    C.git(root, ['clone', '--no-local', root, 'copy'])
+    for (const f of files) assert.equal(fs.readFileSync(path.join(root, 'copy', f), 'utf8'), f)
+    assert.equal(fs.existsSync(path.join(root, 'copy', note)), evidence === 'on')
+  }
+})
+
+function installed(root, host) {
+  const dir = path.join(root, host, 'skills', 'agentflow')
+  for (const part of ['SKILL.md','package.json','assets','scripts']) fs.cpSync(path.join(__dirname,'..',part), path.join(dir,part), {recursive:true})
+  return path.join(dir,'scripts','agf.js')
+}
+for (const host of ['.agents','.claude']) test('project install first: '+host+' init, route, marker and both hosts', () => {
+  const root = fixture(false), cli = installed(root,host)
+  const result = spawnSync(process.execPath,[cli,'init','--lang','zh-tw'],{cwd:root,encoding:'utf8'})
+  assert.equal(result.status,0,result.stderr)
+  const route=spawnSync(process.execPath,[cli,'route'],{cwd:root,encoding:'utf8'})
+  assert.deepEqual(JSON.parse(route.stdout),{mode:'mid',guide:'on',locale:'zh-tw'})
+  for (const name of ['AGENTS.md','CLAUDE.md']) {
+    const text=fs.readFileSync(path.join(root,name),'utf8')
+    assert.match(text,/separate tool call/)
+    assert.match(text,/before any product/)
+    assert.match(text,/idle.*receipt/i)
+  }
+  const {markerPath}=require('./config').hostSettings(root)
+  assert.equal(C.git(root,['check-ignore','--',markerPath]),markerPath)
+  assert.equal(C.git(root,['ls-files','--',host]),'')
+  assert.equal(C.git(root,['check-ignore','--',markerPath+'.other'],{allowFailure:true}).status,1)
+  const before=fs.readFileSync(path.join(root,'.git/info/exclude'))
+  assert.equal(initialize({cwd:root}).skipped,true)
+  assert.deepEqual(fs.readFileSync(path.join(root,'.git/info/exclude')),before)
+})
+test('tracked dual skill install keeps history and preexisting Claude instructions',()=>{
+  const root=fixture()
+  for (const host of ['.agents','.claude']) installed(root,host)
+  fs.writeFileSync(path.join(root,'CLAUDE.md'),'# Owner\n\nKeep this.\n')
+  C.git(root,['add','-A']);C.git(root,['commit','-m','skills'])
+  initialize({cwd:root})
+  const text=fs.readFileSync(path.join(root,'CLAUDE.md'),'utf8')
+  assert.match(text,/Keep this\./)
+  assert.match(text,/separate tool call/)
+})
+test('initialization refuses an untracked Claude policy before adopting anything',()=>{
+  const root=fixture()
+  fs.writeFileSync(path.join(root,'CLAUDE.md'),'user draft')
+  assert.throws(()=>initialize({cwd:root}),/Untracked/)
+  assert(!C.exists(path.join(root,'.agentflow')))
+  assert.equal(fs.readFileSync(path.join(root,'CLAUDE.md'),'utf8'),'user draft')
+})
+test('template recognition never hides real notebook state or foreign configs',()=>{
+  for (const rel of ['.agents/skills/agentflow/assets/.agentflow/extra.owner','.claude/skills/other/assets/.agentflow/ag.json','src/.agentflow/backlog.md','other/ag.json']) {
+    const root=fixture()
+    installed(root,'.agents')
+    const f=path.join(root,rel)
+    fs.mkdirSync(path.dirname(f),{recursive:true})
+    fs.writeFileSync(f,'{}')
+    assert.throws(()=>initialize({cwd:root}))
+    assert.equal(fs.readFileSync(f,'utf8'),'{}')
+    assert(!C.exists(path.join(root,'.agentflow')))
+  }
+})
+test('exclude override cannot produce a successful init or an active marker',()=>{
+  const root=fixture()
+  fs.writeFileSync(path.join(root,'.gitignore'),'!*.owner\n')
+  assert.throws(()=>initialize({cwd:root}),/not ignored/)
+  for (const p of ['.agentflow','AGENTS.md','CLAUDE.md']) assert(!C.exists(path.join(root,p)))
+})
+test('existing local excludes survive fresh setup, bind needs no subsequent exclude write',()=>{
+  const root=fixture(),file=path.join(root,'.git/info/exclude')
+  fs.writeFileSync(file,'# owner\n/personal file')
+  initialize({cwd:root})
+  const cfg=require('./config').hostSettings(root),rule='/'+cfg.markerPath
+  const before=fs.readFileSync(file,'utf8')
+  assert.equal(before,'# owner\n/personal file\n'+rule+'\n')
+  const open=fs.openSync
+  try{
+    fs.openSync=(f,flags,...args)=>{
+      if(f===file && flags!=='r')throw Error('exclude is read-only')
+      return open(f,flags,...args)
+    }
+    require('./notebook').bind(root,'session-A','A-002').revision()
+  }finally{ fs.openSync=open }
+  assert.equal(fs.readFileSync(file,'utf8'),before)
+})
+test('Claude policy changes, hardlinks and ignored paths stop before setup',()=>{
+  for(const mode of ['modified','hardlinked','ignored','staged']){
+    const root=fixture(),file=path.join(root,'CLAUDE.md')
+    fs.writeFileSync(file,'# Owner\n')
+    C.git(root,['add','CLAUDE.md'])
+    if(mode!=='staged') C.git(root,['commit','-m','owner'])
+    if(mode==='modified') fs.appendFileSync(file,'pending')
+    if(mode==='hardlinked') fs.linkSync(file,file+'.copy')
+    if(mode==='ignored') fs.writeFileSync(path.join(root,'.gitignore'),'CLAUDE.md\n')
+    const before=fs.readFileSync(file)
+    assert.throws(()=>initialize({cwd:root}))
+    assert.deepEqual(fs.readFileSync(file),before)
+    assert(!C.exists(path.join(root,'.agentflow')))
+  }
+})
+
+test('both host files isolate Agentflow without claiming existing prose', () => {
+  for (const [prefix, body, heading] of [
+    ['', '', true],
+    ['---\r\ntitle: X\r\n---\r\n# Owner\r\n\r\n', '## Local\r\nKeep this.\r\n', true],
+    ['# Project\n\n', 'Intro\n\n## Tests\nRun tests.\n', false],
+    ['', '### Local\nExisting policy.\n', false]
+  ]) {
+    const root = fixture()
+    const names = ['AGENTS.md', 'CLAUDE.md']
+    if (body) {
+      for (const name of names) fs.writeFileSync(path.join(root, name), prefix + body)
+      C.git(root, ['add', ...names])
+      C.git(root, ['commit', '-m', 'owner'])
+    }
+    initialize({cwd:root})
+    const head = C.git(root,['rev-parse','HEAD'])
+    for (const name of names) {
+      const file = path.join(root, name), text = fs.readFileSync(file, 'utf8')
+      assert.ok(text.startsWith(prefix + (heading ? '## Agentflow' : '<!-- BEGIN Agentflow -->')))
+      assert.ok(text.endsWith(body))
+      if (!heading) {
+        assert.ok(text.includes('<!-- END Agentflow -->\n\n' + body))
+        assert.ok(!text.includes('## Agentflow'))
+      }
+      if (prefix.includes('\r')) assert.doesNotMatch(text, /(?<!\r)\n/)
+      assert.equal(text.split('noag:').length, 2)
+      assert.ok(text.indexOf('noag:') < text.indexOf('load and follow agentflow'))
+      initialize({cwd:root})
+      assert.equal(fs.readFileSync(file,'utf8'), text)
+    }
+    assert.equal(C.git(root,['rev-parse','HEAD']),head)
+  }
 })

@@ -6,10 +6,10 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const { spawnSync } = require('node:child_process')
 const common = require('./feature-common')
-const { execute } = require('./looper-agent')
-const report = require('./looper-report')
+const { execute } = require('./process')
+const report = require('./locale')
 const shell = require('./feature-shell')
-const { process_alive, require_host_for_protected_ref } = require('./looper-state')
+const { process_alive, require_host_for_protected_ref } = require('./platform')
 const zh = ctx => /^zh(?:$|[-_](?:tw|hant)(?:[-_]|$))/i.test(ctx.settings['use-lang'] || report.resolve_locale())
 const localized = (ctx, en, tw) => zh(ctx) ? tw : en
 const fail = message => { throw new Error(message) }
@@ -20,7 +20,10 @@ const run = (cwd, command, args, options = {}) => {
 }
 const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) =>
   !/^GIT_(?:DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|CONFIG.*|NAMESPACE|PREFIX|CEILING_DIRECTORIES)$/.test(key)))
-const git = (cwd, args, options = {}) => run(cwd, 'git', ['--literal-pathspecs', '-c', `core.hooksPath=${process.platform === 'win32' ? 'NUL' : '/dev/null'}`, ...args], { timeout: 60000, ...options, env: { ...gitEnv(), GIT_TERMINAL_PROMPT: '0', ...(options.env?.GIT_INDEX_FILE ? { GIT_INDEX_FILE: options.env.GIT_INDEX_FILE } : {}) } }).trimEnd()
+const git = (cwd, args, options = {}) => {
+  if (args[0] === 'update-ref') common.checkHooks(cwd)
+  return run(cwd, 'git', ['--literal-pathspecs', '-c', `core.hooksPath=${process.platform === 'win32' ? 'NUL' : '/dev/null'}`, ...args], { timeout: 60000, ...options, env: { ...gitEnv(), GIT_TERMINAL_PROMPT: '0', ...(options.env?.GIT_INDEX_FILE ? { GIT_INDEX_FILE: options.env.GIT_INDEX_FILE } : {}) } }).trimEnd()
+}
 const list = value => value.split('\0').filter(Boolean)
 const exists = file => { try { fs.lstatSync(file); return true } catch (e) { if (e.code === 'ENOENT') return false; throw e } }
 const hash = file => {
@@ -101,13 +104,13 @@ function rootRouting(ctx) {
 function rootRecord(state, p) {
   const { agDir, notebook } = state.routing
   const root = `${agDir}/${notebook}`, archive = `${agDir}/${notebook.replace(/\.md$/, '')}.archive`, owner = `${agDir}/.${notebook}.owner`
-  return p === root || p.startsWith(root + '.') || p.startsWith(archive) || p === owner || p.startsWith(owner + '.') || p.startsWith(`${agDir}/archive/`) || p.startsWith(`${agDir}/archives/`) || p.startsWith(`${agDir}/.tmp/${notebook}/`) || p.startsWith(agDir + '/') && !p.slice(agDir.length + 1).includes('/') && p.endsWith('.archive.md')
+  return p === root || p.startsWith(root + '.') || p.startsWith(archive) || p === owner || p.startsWith(owner + '.') || p.startsWith(`${agDir}/archive/`) || p.startsWith(`${agDir}/archives/`) || p.startsWith(`${agDir}/artifacts/`) || p.startsWith(agDir + '/') && !p.slice(agDir.length + 1).includes('/') && p.endsWith('.archive.md')
 }
 function verifyRouting(ctx, state) {
   if (!state.routing || JSON.stringify(rootRouting(ctx)) !== JSON.stringify(state.routing))
     fail('Main root notebook routing changed or is unproved; host routing decision required')
 }
-function pushTarget(ctx) {
+function pushConfig(ctx) {
   const remotes = git(ctx.main, ['remote']).split('\n').filter(Boolean)
   if (!remotes.length) return null
   const setting = key => common.git(ctx.main, ['config', '--get', key], { allowFailure: true }).stdout?.trim() || ''
@@ -116,6 +119,12 @@ function pushTarget(ctx) {
   if (!remotes.includes(remote) || !upstream.startsWith('refs/heads/')) fail('Configured push remote/upstream is ambiguous; continue with host')
   git(ctx.main, ['check-ref-format', upstream])
   const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', remote]).split('\n'))]
+  return { remote, upstream, urls }
+}
+function pushTarget(ctx) {
+  const config = pushConfig(ctx)
+  if (!config) return null
+  const { remote, upstream, urls } = config
   const destinations = urls.map(url => {
     const rows = remoteRefs(ctx, url, ['--heads'], [upstream])
     const exact = rows.find(row => row.split('\t')[1] === upstream)
@@ -159,7 +168,7 @@ function preflightPush(ctx, base, advanced = false) {
   }
   return target
 }
-function pushDelivery(ctx, state) {
+function pushDelivery(ctx, state, options) {
   if (git(ctx.main, ['symbolic-ref', 'HEAD']) !== state.mainRef) fail('Main symbolic branch changed before configured push')
   const expected = state.delivery || state.deliveryBase || state.commit
   if (git(ctx.main, ['rev-parse', state.mainRef]) !== expected) fail('Main changed before configured push; continue with host')
@@ -181,6 +190,10 @@ function pushDelivery(ctx, state) {
   const urls = [...new Set(git(ctx.main, ['remote', 'get-url', '--push', '--all', target.remote]).split('\n'))]
   if (JSON.stringify(urls) !== JSON.stringify(target.destinations.map(({ url }) => url)))
     fail('Push configuration changed after policy verification; continue with host')
+  if (options['publish-records'] === true && JSON.stringify({ remote: target.remote, upstream: target.upstream, urls }) !== options.recordDestination)
+    fail('Record publication destination changed during merge; verify authorization again')
+  if (options['publish-records'] !== true) fail('Local merge retained. Feature record push pending: verify separate authorization for all push destinations before resuming with --publish-records')
+  common.checkHooks(ctx.main, true)
   git(ctx.main, ['--no-replace-objects', '-c', 'push.followTags=false', 'push', '--recurse-submodules=no', `--force-with-lease=${target.upstream}:${pending[0].tip || ''}`, '--', target.remote, `${expected}:${target.upstream}`])
 }
 const settled = text => {
@@ -208,12 +221,12 @@ function snapshot(ctx, include, recordDir, claim) {
   for (const p of paths) {
     checkedPath(ctx.target, p)
     const ownRecord = p.startsWith(`${ctx.agDir}/features/${ctx.name}/`) && !/(?:^|\/)(?:\.|merge-state\.json|snapshot-state\.json|intake-state\.json)/.test(p.slice(`${ctx.agDir}/features/${ctx.name}/`.length))
-    const ownEvidence = p.startsWith(`${ctx.agDir}/.tmp/${ctx.name}.devlog.md/`)
-    if (p !== `${ctx.agDir}/ag.json` && p !== ctx.relativeNotebook && !ownRecord && !ownEvidence && (p === ctx.agDir || p.startsWith(ctx.agDir + '/') || p === '.git' || p.startsWith('.git/'))) fail('--include cannot select root/foreign workflow, configuration or Git records; use exact product or target-feature record paths')
+    if (p !== `${ctx.agDir}/ag.json` && p !== ctx.relativeNotebook && !ownRecord && (p === ctx.agDir || p.startsWith(ctx.agDir + '/') || p === '.git' || p.startsWith('.git/'))) fail('--include cannot select root/foreign workflow, configuration or Git records; use exact product or target-feature record paths')
     if (p.endsWith('.owner') || /(?:^|\/)\.git(?:\/|$)/.test(p)) fail('--include cannot select ownership or Git metadata')
     const file = checkedPath(ctx.target, p)
     if (exists(file) && !fs.lstatSync(file).isFile() && !fs.lstatSync(file).isSymbolicLink()) fail('--include selects exact files only, never directories')
   }
+  common.checkTrackable(ctx.target, paths.filter(p => p.startsWith(`${ctx.agDir}/features/${ctx.name}/artifacts/`)))
   const stateFile = path.join(recordDir, 'snapshot-state.json')
   if (fs.existsSync(stateFile)) {
     const saved = JSON.parse(common.readOptional(stateFile))
@@ -346,7 +359,7 @@ async function resumeRemoved(ctx, options, stateFile) {
       state.phase = 'delivered'; claim.verify(); save(stateFile, state)
     }
     if (ctx.settings['auto-push'] !== 'off' && state.phase !== 'complete') {
-      pushDelivery(ctx, state)
+      pushDelivery(ctx, state, options)
     }
     state.finalNotebook = common.readOptional(notebook)
     state.phase = 'complete'; claim.verify(); save(stateFile, state)
@@ -355,7 +368,10 @@ async function resumeRemoved(ctx, options, stateFile) {
 }
 async function merge(name, options = {}) {
   const ctx = common.context(options.cwd || process.cwd(), name, 'merge')
+  common.checkHooks(ctx.main)
   require_host_for_protected_ref(git, ctx.main, ctx.mainTip, `refs/heads/${ctx.mainBranch}`)
+  if (options['publish-records'] === true && ctx.settings['auto-push'] !== 'off')
+    options = { ...options, recordDestination: JSON.stringify(pushConfig(ctx)) }
   if (!exists(ctx.target)) return resumeRemoved(ctx, options, path.join(ctx.main, ctx.agDir, 'features', ctx.name, 'merge-state.json'))
   const recordDir = common.safePath(ctx.target, `${ctx.agDir}/features/${ctx.name}`)
   const stateFile = path.join(recordDir, 'merge-state.json')
@@ -405,6 +421,9 @@ async function merge(name, options = {}) {
       const include = options.include || []
       if (!Array.isArray(include) || include.some(p => typeof p !== 'string')) fail('--include requires literal checkout-relative paths')
       for (const p of include) checkedPath(ctx.target, p)
+      const workDir = `${ctx.agDir}/features/${ctx.name}/artifacts/`
+      const hidden = list(git(ctx.target, ['ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', workDir]))
+      common.checkTrackable(ctx.target, hidden)
       const mainConfig = common.discover(ctx.main)
       const defaultName = common.defaultNotebookName(ctx.main)
       const rootName = mainConfig.settings['notebook-name'] ?? defaultName
@@ -708,7 +727,7 @@ async function merge(name, options = {}) {
       }
     }
     if (ctx.settings['auto-push'] !== 'off' && state.phase !== 'complete') {
-      pushDelivery(ctx, state)
+      pushDelivery(ctx, state, options)
     }
     const finalNotebook = common.readOptional(integratedNotebook)
     if (state.phase === 'complete' && state.finalNotebook && state.finalNotebook !== finalNotebook) fail('Integrated feature notebook changed after completion; host reconciliation required')

@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const C = require('./feature-common')
-const R = require('./looper-report')
+const R = require('./locale')
 const shell = require('./feature-shell')
 const continuation = target => process.platform === 'win32' ? `Set-Location -LiteralPath ${shell.psQuote(target)}` : `cd -- ${shell.quote(target)}`
 const locale = c => c.settings['use-lang'] || R.resolve_locale()
@@ -27,10 +27,9 @@ function history(c) {
   return C.git(c.main, ['ls-tree', '-r', '--name-only', c.mainTip, '--', prefix]).trim()
 }
 function assertTrackable(c) {
-  const paths = [c.relativeNotebook, `${c.agDir}/features/${c.name}/artifacts/A-001/creation.md`, `${c.agDir}/.tmp/${c.name}.devlog.md/A-001.md`]
+  const paths = [c.relativeNotebook, `${c.agDir}/features/${c.name}/artifacts/A-001/creation.md`]
   if (c.config.absent) paths.push(`${c.agDir}/ag.json`)
-  const result = C.git(c.target, ['check-ignore', '--no-index', '-z', '--stdin'], { allowFailure: true, input: paths.join('\0') + '\0' })
-  C.insist(result.status === 1, result.status === 0 ? `Inherited ignore rules hide feature records: ${result.stdout.split('\0').filter(Boolean).join(', ')}; records were not written; reconcile ignore rules with the host, then repeat new-feature ${c.name}` : `Cannot verify feature record ignore rules: ${result.stderr}`)
+  C.checkTrackable(c.target, paths, `Inherited ignore rules hide feature records; reconcile before repeating new-feature ${c.name}`)
 }
 function resumePreparation(old, c) {
   const phases = C.roundHeadings(old)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 10.0.4
+
+Agentflow 10.0.4 keeps requests, decisions and verification in a project notebook. Use `godev` to resume. Parallel task queues now use the optional, manually installed `agf-looper` skill.
+
+Plugin or Git installs tracking `agfnow/agentflow` move to v10 when updated, including by auto-update if enabled. To stay on v9, disable auto-update, remove the original marketplace if present, then install from `agfnow/agv9` main. Do not install both together.
+
 ## 9.2.5 — 2026-12-15
 
 - Agentflow now commits only files the agent changed for the task.

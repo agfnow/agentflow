@@ -9,7 +9,7 @@ const { merge } = require('./feature-merge')
 const schema = require('../assets/.agentflow/ag.json')['schema-version']
 const git = (cwd, ...argv) => execFileSync('git', argv, { cwd, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
 function fixture(physicalName) {
-  let root = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-merge-'))
+  let root = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-merge-'))
   if (physicalName) { root = path.join(root, physicalName); fs.mkdirSync(root) }
   git(root, 'init', '-b', 'main'); git(root, 'config', 'user.name', 'Fixture'); git(root, 'config', 'user.email', 'fixture@localhost')
   fs.mkdirSync(path.join(root, '.agentflow'))
@@ -209,7 +209,7 @@ test('terminal merge detects a distinct protected remote branch before configure
   featureConfig.switches['auto-push'] = 'on'
   fs.writeFileSync(targetFile, JSON.stringify(featureConfig))
   git(f.target, 'add', '.agentflow/ag.json'); git(f.target, 'commit', '-m', 'request configured delivery')
-  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-risk-remote-'))
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-risk-remote-'))
   git(remote, 'init', '--bare')
   git(f.root, 'remote', 'add', 'origin', remote)
   git(f.root, 'push', '-u', 'origin', 'main:refs/heads/release')
@@ -228,14 +228,14 @@ test('unprotected delivery follows pushurl and pushInsteadOf without consulting 
     config.switches['auto-push'] = 'on'
     fs.writeFileSync(file, JSON.stringify(config))
     git(f.target, 'add', '.agentflow/ag.json'); git(f.target, 'commit', '-m', 'deliver')
-    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-delivery-push-'))
+    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-delivery-push-'))
     git(remote, 'init', '--bare')
     git(f.root, 'remote', 'add', 'origin', 'fixture:fetch')
     if (mechanism === 'pushurl') git(f.root, 'remote', 'set-url', '--push', 'origin', remote)
     else git(f.root, 'config', `url.${remote}.pushInsteadOf`, 'fixture:fetch')
     git(f.root, 'push', '-u', 'origin', 'main')
     git(f.root, 'push', 'origin', 'feature/demo')
-    await merge('demo', { cwd: f.root, checks })
+    await merge('demo', { cwd: f.root, 'publish-records': true, checks })
     assert.equal(git(remote, 'rev-parse', 'refs/heads/main'), git(f.root, 'rev-parse', 'HEAD'))
   }
 })
@@ -288,7 +288,7 @@ test('ready recovery finishes missing path/ref updates once without duplicate Re
   await merge('demo', { cwd: f.root, checks })
   assert.equal(fs.readFileSync(path.join(f.root, '.agentflow/features/demo/demo.devlog.md'), 'utf8'), notebook)
 })
-test('retained feature-rooted merge returns main; later explicit cleanup and removed-source repeat settle', { skip: process.platform !== 'darwin' }, async () => {
+test('retained feature-rooted merge returns main; later explicit cleanup and removed-source repeat settle', { skip: process.platform === 'win32' }, async () => {
   const f = fixture()
   const first = await merge(undefined, { cwd: f.target })
   assert.equal(first.destination, fs.realpathSync(f.root))
@@ -394,7 +394,15 @@ test('default delivery skips absent remotes and pushes only a verified sole remo
     // The configuration changes are explicitly included; other task bytes were already committed.
     git(f.root, 'add', '.agentflow/ag.json'); git(f.root, 'commit', '-m', 'delivery policy')
     if (remoteEnabled) { git(f.root, 'push', 'origin', 'main'); git(f.root, 'push', 'origin', 'feature/demo:refs/heads/feature/demo') }
-    await merge('demo', { cwd: f.root, checks, include: ['.agentflow/ag.json'] })
+    if (remoteEnabled) {
+      const before = git(path.join(f.root, 'delivery.git'), 'rev-parse', 'main')
+      await assert.rejects(merge('demo', { cwd: f.root, checks, include: ['.agentflow/ag.json'] }), /record push pending/)
+      assert.equal(git(path.join(f.root, 'delivery.git'), 'rev-parse', 'main'), before)
+      const local = git(f.root, 'rev-parse', 'HEAD')
+      await assert.rejects(merge('demo', { cwd: f.root }), /record push pending/)
+      assert.equal(git(f.root, 'rev-parse', 'HEAD'), local)
+    }
+    await merge('demo', { cwd: f.root, 'publish-records': true, checks, include: ['.agentflow/ag.json'] })
     if (remoteEnabled) assert.equal(git(f.root, 'ls-remote', '--heads', 'origin', 'main').split(/\s+/)[0], git(f.root, 'rev-parse', 'HEAD'))
   }
 })
@@ -485,9 +493,9 @@ test('quoted phase headings inside an unclosed longer Markdown fence cannot prov
   assert.equal(git(f.root, 'rev-parse', 'HEAD'), old)
   assert.equal(git(f.target, 'rev-parse', 'HEAD'), tip)
 })
-test('full new-feature journey preserves private uncommitted configuration through merge and cleanup', { skip: process.platform !== 'darwin' }, async () => {
+test('full new-feature journey preserves private uncommitted configuration through merge and cleanup', { skip: process.platform === 'win32' }, async () => {
   for (const unborn of [false, true]) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-local-config-'))
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-local-config-'))
     git(root, 'init', '-b', 'main'); git(root, 'config', 'user.name', 'Fixture'); git(root, 'config', 'user.email', 'fixture@localhost')
     if (!unborn) git(root, 'commit', '--allow-empty', '-m', 'committed base')
     fs.mkdirSync(path.join(root, '.agentflow'))
@@ -529,7 +537,7 @@ test('explicit settled renewal rebuilds against advanced main and preserves owne
   assert.equal(fs.readFileSync(path.join(f.root, 'owner'), 'utf8'), 'new committed owner\nrestaged owner\n')
   assert.equal(git(f.root, 'show', 'HEAD:product'), 'fixed feature')
 })
-test('advanced main permits later cleanup and removed-source repeat without remerging or publishing owner history', { skip: process.platform !== 'darwin' }, async () => {
+test('advanced main permits later cleanup and removed-source repeat without remerging or publishing owner history', { skip: process.platform === 'win32' }, async () => {
   for (const commitRecords of [false, true]) {
     const f = fixture()
     for (const root of [f.root, f.target]) {
@@ -538,8 +546,8 @@ test('advanced main permits later cleanup and removed-source repeat without reme
       fs.writeFileSync(file, JSON.stringify(value)); git(root, 'add', '.agentflow/ag.json'); git(root, 'commit', '-m', 'delivery policy')
     }
     let remote
-    if (!commitRecords) { remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-advanced-remote-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main'); git(f.root, 'push', 'origin', 'feature/demo:refs/heads/feature/demo') }
-    await merge('demo', { cwd: f.root, checks })
+    if (!commitRecords) { remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-advanced-remote-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main'); git(f.root, 'push', 'origin', 'feature/demo:refs/heads/feature/demo') }
+    await merge('demo', { cwd: f.root, 'publish-records': true, checks })
     const mergeCommit = JSON.parse(fs.readFileSync(path.join(f.target, '.agentflow/features/demo/merge-state.json'))).commit
     fs.writeFileSync(path.join(f.root, 'owner'), 'later main owner\n'); git(f.root, 'add', 'owner'); git(f.root, 'commit', '-m', 'main advances after merge')
     const advanced = git(f.root, 'rev-parse', 'HEAD')
@@ -571,7 +579,7 @@ test('root notebook archive claim and root-only commits remain independent durin
   }
   fs.writeFileSync(path.join(f.root, 'owner'), 'independent owner staging\n'); git(f.root, 'add', 'owner')
   const staged = git(f.root, 'ls-files', '--stage', 'owner')
-  const evidence = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agf-root-owner-evidence-')), 'marker')
+  const evidence = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-root-owner-evidence-')), 'marker')
   const script = `if(process.cwd()===${JSON.stringify(fs.realpathSync(f.root))}){const fs=require('node:fs'),cp=require('node:child_process');fs.appendFileSync('.agentflow/root.devlog.md','owner notebook update\\n');fs.writeFileSync('.agentflow/root.devlog.archive.md','owner archive update\\n');fs.writeFileSync('.agentflow/.root.devlog.md.owner','independent root session');cp.execFileSync('git',['add','--','.agentflow/root.devlog.md','.agentflow/root.devlog.archive.md']);cp.execFileSync('git',['-c','core.hooksPath=/dev/null','commit','--only','-m','root host closeout','--','.agentflow/root.devlog.md','.agentflow/root.devlog.archive.md']);fs.renameSync('.agentflow/.root.devlog.md.owner',${JSON.stringify(evidence)});fs.writeFileSync('.agentflow/root.devlog.md.tmp-owner','owner atomic next body\\n');cp.execFileSync('git',['add','--','.agentflow/root.devlog.md.tmp-owner']);}`
   await merge('demo', { cwd: f.root, checks: [[process.execPath, '-e', script]] })
   assert.equal(fs.readFileSync(path.join(f.root, '.agentflow/root.devlog.md'), 'utf8'), 'private root\nowner notebook update\n')
@@ -626,16 +634,16 @@ test('root-only adopted owner history is never automatically pushed before owner
     value.switches['auto-commit'] = 'on'; value.switches['auto-push'] = 'on'
     fs.writeFileSync(file, JSON.stringify(value)); git(root, 'add', '.agentflow/ag.json'); git(root, 'commit', '-m', 'delivery settings')
   }
-  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-root-push-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main')
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-root-push-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main')
   git(f.root, 'push', 'origin', 'feature/demo:refs/heads/feature/demo')
   const originalRemote = git(remote, 'rev-parse', 'refs/heads/main')
   const rootHost = [process.execPath, '-e', `if(process.cwd()===${JSON.stringify(fs.realpathSync(f.root))}){require('node:fs').appendFileSync('.agentflow/root.devlog.md','independent root owner\\n');require('node:child_process').execFileSync('git',['commit','--only','-m','independent root owner','--','.agentflow/root.devlog.md']);}`]
-  await assert.rejects(merge('demo', { cwd: f.root, checks: [rootHost] }), /Adopted owner\/root history is not published/)
+  await assert.rejects(merge('demo', { cwd: f.root, 'publish-records': true, checks: [rootHost] }), /Adopted owner\/root history is not published/)
   const stateFile = path.join(f.target, '.agentflow/features/demo/merge-state.json'), pending = JSON.parse(fs.readFileSync(stateFile))
   assert.equal(pending.rootAdvanced, true); assert.equal(pending.phase, 'delivered')
   assert.equal(git(remote, 'rev-parse', 'refs/heads/main'), originalRemote)
   git(f.root, 'push', 'origin', `${pending.deliveryBase}:refs/heads/main`)
-  await merge('demo', { cwd: f.root })
+  await merge('demo', { cwd: f.root, 'publish-records': true })
   assert.equal(git(remote, 'rev-parse', 'refs/heads/main'), pending.delivery)
   assert.equal(fs.readFileSync(path.join(f.root, '.agentflow/root.devlog.md'), 'utf8'), 'private root\nindependent root owner\n')
 })
@@ -650,7 +658,7 @@ test('unpublished excluded feature-parent history stops before intake and is all
       value.switches['auto-push'] = 'on'; value.switches['auto-commit'] = 'on'
       fs.writeFileSync(file, JSON.stringify(value)); git(root, 'add', '.agentflow/ag.json'); git(root, 'commit', '-m', 'publication policy')
     }
-    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agf-private-feature-history-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main')
+    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-private-feature-history-')); git(remote, 'init', '--bare'); git(f.root, 'remote', 'add', 'origin', remote); git(f.root, 'push', '-u', 'origin', 'main')
     const main = git(f.root, 'rev-parse', 'HEAD'), feature = git(f.target, 'rev-parse', 'HEAD')
     const notebook = path.join(f.target, '.agentflow/features/demo/demo.devlog.md'), before = fs.readFileSync(notebook, 'utf8')
     await assert.rejects(merge('demo', { cwd: f.root, checks }), /Excluded root-record history is unpublished/)
@@ -661,7 +669,7 @@ test('unpublished excluded feature-parent history stops before intake and is all
     assert.throws(() => git(remote, 'cat-file', '-e', feature))
     // This separate owner action explicitly publishes the historical data; CLI never does it implicitly.
     git(f.root, 'push', 'origin', 'feature/demo:refs/heads/owner-approved-feature')
-    await merge('demo', { cwd: f.root, checks })
+    await merge('demo', { cwd: f.root, 'publish-records': true, checks })
     assert.equal(git(remote, 'rev-parse', 'refs/heads/main'), git(f.root, 'rev-parse', 'HEAD'))
     assert.equal(git(f.root, 'show', 'HEAD:.agentflow/root.devlog.md'), 'private root')
   }
@@ -707,4 +715,49 @@ test('same Ask artifact paths remain isolated across main and two independent fe
   }
   assert.equal(fs.readFileSync(path.join(f.root, mainDesign), 'utf8'), 'main design\n')
   assert.equal(fs.readFileSync(path.join(f.root, '.agentflow/features/first/artifacts/A-002/design.md'), 'utf8'), 'first design\n')
+})
+
+test('feature artifacts ignore blocks even explicit include, retry survives a fresh clone', { skip: !['linux', 'darwin', 'win32'].includes(process.platform) }, async t => {
+  const { root, target, tip } = fixture()
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const file = '.agentflow/features/demo/artifacts/A-002/result.txt'
+  fs.mkdirSync(path.dirname(path.join(target, file)), { recursive: true })
+  fs.writeFileSync(path.join(target, file), 'work')
+  const exclude = path.join(root, '.git/info/exclude')
+  const original = fs.readFileSync(exclude, 'utf8')
+  const run = () => merge('demo', { cwd: root, checks, include: [file] })
+  fs.writeFileSync(exclude, '# ignored\n.agentflow/features/demo/artifacts/A-002/\n')
+  await assert.rejects(merge('demo', { cwd: root, checks }), /exclude:2 /)
+  await assert.rejects(run(), /exclude:2 /)
+  assert.equal(git(target, 'rev-parse', 'HEAD'), tip)
+  fs.writeFileSync(exclude, original)
+  await run()
+  git(root, 'clone', '--no-local', root, 'copy')
+  assert.equal(fs.readFileSync(path.join(root, 'copy', file), 'utf8'), 'work')
+})
+test('feature CLI holds record push when a check redirects the destination', () => {
+  const f = fixture(), cli = path.join(__dirname, 'agf.js')
+  const config = path.join(f.target, '.agentflow/ag.json')
+  const value = JSON.parse(fs.readFileSync(config))
+  value.switches['auto-push'] = 'on'
+  fs.writeFileSync(config, JSON.stringify(value))
+  git(f.target, 'commit', '-am', 'enable delivery')
+  const before = git(f.root, 'rev-parse', 'main')
+  const repos = ['first', 'second'].map(name => {
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-' + name + '-'))
+    git(f.root, 'init', '--bare', repo)
+    git(f.root, 'push', repo, 'main', 'feature/demo')
+    return repo
+  })
+  git(f.root, 'remote', 'add', 'origin', repos[0])
+  const redirect = [process.execPath, '-e', "require('node:child_process').execFileSync('git',['-C',process.argv[1],'remote','set-url','origin',process.argv[2]])", f.root, repos[1]]
+  const run = (...args) => execFileSync(process.execPath, [cli, 'mergeft', 'demo', ...args], { cwd: f.root, stdio: 'pipe' })
+  assert.throws(() => run('--publish-records', '--publish-records'), /Duplicate option/)
+  assert.throws(() => run('--publish-records', '--check', JSON.stringify(redirect)), /publication destination changed/)
+  for (const repo of repos) assert.equal(git(repo, 'rev-parse', 'main'), before)
+  assert.throws(() => run(), /record push pending/)
+  git(f.root, 'remote', 'set-url', 'origin', repos[0])
+  run('--publish-records')
+  assert.equal(git(repos[0], 'rev-parse', 'main'), git(f.root, 'rev-parse', 'main'))
+  assert.equal(git(repos[1], 'rev-parse', 'main'), before)
 })

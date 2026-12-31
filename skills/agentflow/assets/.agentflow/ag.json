@@ -3,6 +3,8 @@
   "default-editor": "vscode",
   "next_update_date": null,
   "switches": {
+    "assist-mode": "mid",
+    "writing-guide": "on",
     "ag-dir": ".agentflow",
     "auto-commit": "on",
     "auto-push": "on",
@@ -15,11 +17,10 @@
     "omit-wip": "on",
     "plan-mode": "optional",
     "plan-order": "external",
-    "pretty-print": "on",
     "review-order": "external",
     "save-evidence": "off",
     "saving-mode": "off",
-    "use-lang": "en-us"
+    "use-lang": "zh-tw"
   },
   "pipeline-roles": {
     "requirements": "better",
@@ -29,7 +30,6 @@
     "spec": "better",
     "implementation": "basic",
     "security-scan": "best",
-    "//": "review 也是用 acceptance 設定",
     "acceptance": "better",
     "learn": "basic",
     "threeways": "better",
@@ -68,27 +68,5 @@
       "priority": 3,
       "model-family": "claude"
     }
-  ],
-  "looper-routes": {
-    "task": {
-      "kind": "cli",
-      "provider": "codex",
-      "model-family": "openai"
-    },
-    "repair": {
-      "kind": "cli",
-      "provider": "codex",
-      "model-family": "openai"
-    },
-    "acceptance": {
-      "kind": "cli",
-      "provider": "codex",
-      "model-family": "openai"
-    }
-  },
-  "looper-limits": {
-    "max-workers": 3,
-    "max-repairs": 2,
-    "worker-timeout-minutes": 20
-  }
+  ]
 }

@@ -1,66 +1,98 @@
-# Copilot
+# GitHub Copilot
 
-Load for a Copilot host or selected Copilot native/CLI route/profile before dependent selection/planning/dispatch/review. Preserve ordinary workflow, authority, gates, records and fresh context. Copilot may serve several model families; its transport name proves none.
+## Host preflight
 
-## Native role selection
+For Copilot CLI verify `copilot help permissions` supports `--deny-tool='read(ag.json)'` and apply that rule at launch. It guards built-in reads only. During work, setup and rechecks use hostSettings exclusively for display. No direct viewing, searching or printing project settings, even to confirm a conflict. Never put credentials in project settings.
 
-Keep model/effort pairs in `model-family` and tiers in `pipeline-roles`. Optional `native-workers` binds planner/challenger/implementation/acceptance to catalogs and, only when needed, a verified named agent. [Worker settings](review.md#worker-settings) owns schema and precedence.
+Route private and lifecycle exceptions in SKILL.md first. For ordinary recorded tasks the **first project tool must be the Node probe below**, even if you expect denial. No file listing or reads first. Never use view on ag.json or the notebook. If the call fails or is denied stop all tools, request Node access and leave every file unchanged.
 
-```json
-{
-  "native-workers": {
-    "planner": { "model-family": "copilot-anthropic", "agent": "agf-planner" },
-    "challenger": { "model-family": "copilot-openai", "agent": "agf-challenger" }
-  },
-  "model-family": {
-    "copilot-anthropic": { "better": "<exact-available-model>/medium" },
-    "copilot-openai": { "better": "<exact-available-model>/high" }
-  }
-}
+Private edits such as `nolog:` require a chat risk rating and concrete caller consequence. Identify a caller expectation the change may break, even if the edit is small and reversible. State uncertainty. Only resolve mode and locale. No recorded probe, notebook or receipt.
+
+After resolving the physical root, use this read-only probe, substituting the resolved skill directory. Stop on any exception. For a retained marker, compare against your independently retained session. With no matching identity, stop immediately and request explicit takeover with all four literal fields on separate lines, including the exact Ask ID as in `Ask: A-001`, notebook path, session and claimed_at. Otherwise continue [records](records.md) including exclusive creation before capturing and reading product files. With inline display off, keep answers private except required final notices under [delivery](delivery.md).
+
+```js
+const fs = require('node:fs')
+const root = fs.realpathSync('.')
+const cfg = require('<skill>/scripts/config.js')
+const settings = cfg.hostSettings(root)
+if (settings['assist-mode']==='off') { console.log('off'); process.exit(0) }
+const platform = require('<skill>/scripts/platform.js')
+const marker = platform.safe_path(root,settings.markerPath)
+const exists = fs.existsSync(marker)
+const data = exists ? platform.read_json(marker) : null
+console.log({settings,exists,session:data?.session,ask:data?.ask,claimed_at:data?.claimed_at})
 ```
 
-Replace placeholders with the actual harness catalog IDs; labels do not establish provider/family. Add tiers selected by your roles. A planning advisor uses its own tier; only planning without an advisor uses threeways. The binding selects catalog/preset, not tier. Task-specific model/effort overrides precede validation; no unused catalog probe. Existing looper-routes and immutable attempts remain authoritative for looper work.
+For a foreign marker return all five lines with actual values. No receipt.
 
-Distinguish surfaces before choosing controls:
+```text
+Notebook: <path>
+Session: <session>
+Ask: <ask>
+Claimed_at: <claimed_at>
+Please authorize takeover of this notebook or wait for the current owner to release it.
+```
 
-- **VS Code Local:** inspect actual subagent controls for per-call model selection. If effort needs a named agent, verify its loaded definition, source precedence and effective overrides; a per-call model field alone cannot pin effort.
+## Host round
 
-- **Copilot harness/SDK:** inspect the installed runtime, not standalone CLI capabilities. Verify per-call controls or a named custom agent, exact model/effort support and fresh context.
+Capture only the owner prompt. Exclude separate host context, piped context and system instructions. For one short question use the identical full text for the Ask input and the numbered Reply excerpt. Keep all trailing instructions, including after the question mark. Compare both to the original before release.
 
-- **Standalone Copilot CLI:** use the separately inspected executable and the bounded CLI contract below. `code --...`, opening chat or an installed SDK package alone is no worker completion interface.
+Enforce settings.implementationHold before any product or test edit, even for a one-line fix. After claiming and capturing the request, a plan-mode off / gate-design on conflict allows only a waiting Reply. Save both keys and values, a decision Q-NNN-1 with suggested default and empty `- ans:` field, then the next Ask. No design, implementation or setting changes. Complete release below, even while waiting.
 
-Agent-file fields vary by surface/version. VS Code documents `model` and `reasoning-effort`; Copilot runtime definitions also use `models`, `modelPolicy` and `reasoningEffort`, while saved subagent overrides use their own names. Inspect actual help/schema and loaded definitions instead of copying fields between surfaces. Auto, preference arrays, parent inheritance or a user override can select another model; none satisfies a pinned pair without evidence. [VS Code reference](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference), [runtime reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#custom-agent-frontmatter-fields).
+Stay in the starting directory. Use Node with relative paths, no cd. Read the supplied files directly. Do not invoke a nested skill. Follow [records](records.md) even if asked for a short response. When the marker exists stop unless you independently retained the same session and Ask. Otherwise create it exclusively with wx. Capture before touching product files. Every Ask input begins with literal plus and space. The existing Ask heading is already present. Insert only the + input under it. Never append another copy of that heading. The following shows the final layout. Keep each full short input in both places.
 
-Prefer supported direct controls. When a preset is necessary, compare the effective loaded preset and higher-precedence user/runtime overrides with ag.json; refuse stale/conflicting or unverifiable controls. A required model policy, where supported, must still be checked against actual selection and effort behavior. Only create a scoped project agent when authorized work needs it; preserve existing user files, reject unsafe paths/collisions and generate no blanket agent suite. Settings remain authoritative; presets are derived controls, never a second settings source.
+```text
+# → Ask / A-001
 
-Before accepting a native route, observe a bounded fresh-context call with the exact supported pair, actual served model and effective control metadata. Test unsupported selections/refusal and relevant Auto/override/preset cases. Missing controls or incompatible explicit requirements leave that route unavailable; no invented tool arguments, silent defaults or CLI substitute for a missing native host. Missing ordinary diversity evidence is disclosed, never relabelled as diverse.
++ Original question and instructions
 
-## Planning and review
+# → Reply / A-001
 
-For explicit/configured 3ways on Copilot, prefer reachable Claude-family and independent OpenAI-family participants for blind drafting and reciprocal debate, with the OpenAI-family participant doing final synthesis/technical decisions; use the identical reciprocal [debate procedure](review.md#3ways-compare-before-implementation), never host arbitration as consensus. Identify observed family from trustworthy served-model metadata, not catalog/agent labels or guessed vendor substrings. Call an OpenAI-family worker reached this way “OpenAI-family via Copilot”; it is not Codex CLI. Use the ordinary configured route/fallback and task-required provider/model/effort/privacy constraints.
+* _YYYY-MM-DD HH:mm:ss ±HHMM_
 
-Verify bindings/pairs before that procedure; its blind drafting, exact-content acceptance and provisional-work stops apply. Inherited custom-agent context is not independent. Simple understood low-risk planning stays with the host under the canonical complexity decision, preserving explicit requirements/configured 3ways. Worker planning routes prefer Claude-family drafting then OpenAI-family challenge/synthesis within supported route controls; the OpenAI-family synthesizer holds Codex’s final-content role under [planning routes](review.md#planning-routes), without being labelled Codex; disclose unavailable roles and any different/unknown-family fallback, never label it Codex. Reuse valid work; preserve explicit provider/independence constraints and canonical stops.
+1. Original question and instructions
 
-A selected configured Copilot CLI profile is reachable for ordinary planning/result review, alongside native Copilot where supported. Preserve default Codex↔Claude pairings unless a Copilot route/profile is selected. On Copilot, prefer the configured Claude-family primary and a permitted different observed reviewer/challenger family; a single transport may serve both. Rank observed family/model diversity before ordinary route/tier preference under [review](review.md#inspect-the-finished-result), preserving hard task constraints. Fresh contexts remain required; repeated/unknown ordinary family is disclosed, not a new blocker. Host synthesis/review never claims independence.
+   Saved answer
 
-Repair and its reviewer may share the Copilot CLI provider because each launch owns a separate session/home. Codex/Claude repaired-result review may likewise use the available configured provider in separate fresh attempts, retaining checks and explicit stricter restrictions. Same Copilot labels or different catalog names establish neither independence nor diversity; verify actual separate execution and disclose served-model/family limits. Explicit required counterpart/provider/family restrictions still win. Do not change an existing saved selection to manufacture diversity.
+## Questions (batched — each with a suggested default)
 
-## Standalone CLI
+- None.
 
-Register explicitly selected external profiles/looper routes with provider `copilot` and the existing model-family catalog. Example profile: `{ "id": "copilot-review", "command": ["copilot"], "priority": 1, "model-family": "copilot-openai" }`. A looper route uses `{ "kind": "cli", "provider": "copilot", "model-family": "copilot-openai" }`; `executable` optionally selects an inspected binary. Neither registration dispatches work or authorizes substitution.
+---
 
-Inspect installed help/auth/model eligibility before use. The adapter targets the observed standalone 1.0.101 JSONL contract; other versions require matching controls/events or stay unavailable. Pass explicit model/effort, unique new session ID, piped UTF-8 prompt and JSONL output, keeping long prompts out of Windows command-line arguments. Disable auto-update, custom instructions, built-in MCP, remote export, bash startup injection and user questions. Never reuse/resume an unknown session.
+# → Ask / A-002
+```
 
-Use an attempt-private Copilot home/provider configuration and curated environment; do not inherit arbitrary hooks/plugins/MCP/provider settings. Carry needed documented authentication/BYOK values through environment or separately approved provider configuration. Allow `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and their lowercase forms in the child environment. Pass HTTP(S) proxy names whose values contain `@` to the secret-variable control. Keep credential-free proxy and bypass variables available to shell tools. Do not log environment values. In summarized diagnostics, redact flagged values, HTTP(S)/SOCKS5 URL userinfo and Basic proxy authorization. Raw transcripts still contain provider output. Keep ordinary credentials/provider identities separate from instruction authority. Read-only roles expose read/search only; task/repair receive assigned edit/check scope and only authorized ordinary review. Task sessions explicitly allow the supplied skill root for required reading, without blanket directory trust. No blanket permission bypass. These tool/prompt restrictions are not OS containment; preserve timeout, descendant-stop and external-access limits.
+For professional edits include the risk heading and indented explanation before Questions per [work](work.md). State which caller could break and why, even at low risk. A list of touched functions or passing checks alone omits the consequence.
 
-Parse only the current outer session: correlate the submitted root user message with the final assistant's originating message, and require the expected unique session ID, one terminal success at EOF, process exit success and stopped descendants. Validate final JSON with the existing attempt-bound result schema. Ignore deltas/reasoning/subagent/intermediate text; reject malformed/stale outcomes, duplicate/missing terminals, fatal session failure, unknown association and model fallback. A root event may have parentAgentTaskId; that field alone does not identify a subagent. Tool failures can be recoverable and are not automatically fatal session failure.
+## Release even while waiting
 
-Check the private persisted session start against requested model/effort and actual outer assistant model. Save nonsecret requested/accepted/observed identities and explicit unknowns with the attempt; metadata proving accepted/persisted effort does not prove effective model/provider effort. Unsupported controls must fail/refuse or remain unproved; CLI argument acceptance and elapsed time are insufficient. Exit zero/JSONL alone never proves the task complete; host verification and required review still apply.
+Before release, use `require('<skill>/scripts/rounds.js').verifyRound(savedText, completedID, exactPlusPrefixedCapture)`. If invalid, reconcile only your own pending write under verified claim and rerun. Settle authorized delivery. Verify the original retained session, Ask and unchanged marker bytes. Retire only that marker per records.md. A pending approval alone never retains the claim.
 
-Reuse attempt records, timeouts, descendant stop, repair budget and sole-coordinator integration. Inspect unknown external-result identities before retry. This grants no new runner, hook, editor extension, Agent Host bridge, queue schema or general provider runtime.
+Last Node check before **any** receipt, including a pending question, must prove release. Use the safe physical marker path from preflight. If still present, reconcile ownership and release before acknowledgement. Unresolved failure or changed ownership requires a blocker without receipt.
 
-## Providers and proof limits
+```js
+if (fs.lstatSync(marker,{throwIfNoEntry:false})) throw Error('Still claimed. Withhold receipt.')
+console.log('Released')
+```
 
-BYOK endpoint compatibility does not prove tool calling, streaming, selected effort or family identity. An isolated providers registry can override environment selections; inspect actual configuration precedence and keep credentials out of records. A localhost gateway may use remote inference. Free quotas/eligibility change; verify before promised tests. No paid/premium calls, signup, model pull or editor/user settings edit follows from selecting Copilot. [BYOK guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-byok-models), [programmatic reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-programmatic-reference).
+After verified release, with inline-reply off send only required notices or pending IDs when applicable, then the following two lines with real ID and paths. Keep routine answers in the notebook. Follow [delivery](delivery.md) for required decision or safety notices, including direct reliance questions and material hazards.
 
-For each accepted claim record actual version/surface, requested/accepted controls, observed model/family/effort or unknown, fresh-context/stopped handle and proving observation. Local CLI read-tool success proves neither editor-native dispatch, cross-family execution, effective effort nor cloud access. Keep unavailable required native/editor/model-support evidence unproved and the dependent outcome unfinished; shipped instructions or simulated handoffs are no substitute. Add no recurring probes or capability registry.
+```text
+→ Updated: A-001 | .agentflow/devlog.md
+  (/actual/project)
+```
+
+## Worker controls
+
+For professional work use the same records, gates, planning, implementation checks, risk, independent review and recovery on Copilot. Read [review](review.md) for selected controls and [3ways](threeways.md) for debate. Transport, model family and CLI identity are separate. Never call a Copilot-served model Codex CLI.
+
+- VS Code Local, harness/SDK and standalone CLI expose different controls. Inspect actual help/schema, authentication and model eligibility on the selected surface. Prefer direct model and reasoning-effort controls. If needed verify effective named agent definition, loaded source, override precedence and selected pair. Auto, inheritance, preference lists and a preset name prove no pin. Only create a scoped preset when authorized. Never overwrite owner agents.
+
+- `native-workers` binds planner, challenger, implementation and acceptance to model-family catalogs and optionally verified agent presets. Resolve role tier separately. Verify fresh context, exact supported pair, actual served model and accepted effort via bounded invocation and control metadata before relying on them. Test refusal of incompatible selections. No invented arguments or silent substitution. Missing independence or explicit controls keeps that role pending.
+
+- For planning prefer Claude-family drafting and an independently observed OpenAI-family challenge and synthesis. For 3ways use blind drafts, reciprocal debate, exact acceptance and OpenAI-family final decision. Label both as via Copilot. Honor explicit Codex CLI or Claude CLI requirements. For review prefer a different observed family then model. Separate attempts may share a provider. Disclose unknown or same family without claiming diversity.
+
+- Explicit external profile example `{"id":"copilot-review","command":["copilot"],"priority":1,"model-family":"copilot-openai"}` requires an actual eligible catalog and pair. Use new UUID and private COPILOT_HOME per process, literal argv, UTF-8 stdin, JSONL, explicit model and reasoning effort. Disable update, custom instructions, built-in MCP, remote export, shell startup injection and user questions. Curate environment and documented auth/proxy inputs. Protect proxy credentials and secret variables. No blanket permission bypass. Read-only roles get read/search only. Use disposable approved sources. Do not expose raw credentials or transcripts.
+
+- Require matching persisted session start, selected pair and observed outer assistant model, root request association, single terminal success at EOF, correct final content, successful exit and stopped descendants. Ignore deltas, reasoning and unrelated subagent events. Reject malformed, stale, duplicate, ambiguous, failed or fallback results. Record requested, accepted and observed identities and limits. Persisted effort alone cannot prove effective effort.

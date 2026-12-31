@@ -6,21 +6,37 @@ const os = require('node:os')
 const crypto = require('node:crypto')
 const { isUtf8 } = require('node:buffer')
 const { spawnSync } = require('node:child_process')
-const S = require('./looper-state')
+const S = require('./platform')
 const insist = (ok, message) => { if (!ok) throw Error(message) }
 const safePath = (root, relative) => S.safe_path(root, relative)
 const exists = file => { try { fs.lstatSync(file); return true } catch (e) { if (e.code !== 'ENOENT') throw e; return false } }
-function defaultNotebookName(root) {
-  const stem = path.basename(root).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32).replace(/-$/, '')
-  return stem ? `${stem}.devlog.md` : 'devlog.md'
-}
+const { discover, defaultNotebookName } = require('./config')
 function readOptional(file, encoding = 'utf8') {
   S.inspect_path(file)
   if (!exists(file)) return null
   S.checked_file(file)
   return fs.readFileSync(file, encoding)
 }
+// Plumbing cannot enforce owner hooks. Detect them before disabling hook execution.
+function checkHooks(cwd, push = false) {
+  const names = push ? ['pre-push'] : ['pre-commit', 'prepare-commit-msg', 'commit-msg', 'reference-transaction']
+  const env = { ...process.env }
+  for (const key of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR']) delete env[key]
+  const result = spawnSync('git', ['rev-parse', '--path-format=absolute', ...names.flatMap(n => ['--git-path', 'hooks/' + n])], { cwd, env, encoding: 'utf8', windowsHide: true })
+  insist(result.status === 0, 'Cannot resolve Git hooks; stop delivery')
+  const files = result.stdout.trimEnd().split(/\r?\n/)
+  insist(files.length === names.length && files.every(p => path.isAbsolute(p)), 'Ambiguous Git hooks; stop delivery')
+  for (const [i, file] of files.entries()) {
+    try { fs.accessSync(file, fs.constants.X_OK) }
+    catch (e) {
+      if (e.code === 'ENOENT' || (e.code === 'EACCES' && !(fs.statSync(file).mode & 0o111))) continue
+      throw e
+    }
+    throw Error('Git hook ' + names[i] + ' requires host delivery; do not bypass')
+  }
+}
 function git(cwd, args, options = {}) {
+  if (args[0] === 'commit' || args[0] === 'update-ref') checkHooks(cwd)
   const env = { ...process.env }
   for (const key of Object.keys(env)) if (/^GIT_(?:DIR|WORK_TREE|COMMON_DIR|INDEX_FILE|OBJECT_DIRECTORY|ALTERNATE_OBJECT_DIRECTORIES|CONFIG.*|NAMESPACE|PREFIX|CEILING_DIRECTORIES|LITERAL_PATHSPECS|GLOB_PATHSPECS|NOGLOB_PATHSPECS|ICASE_PATHSPECS)$/.test(key)) delete env[key]
   Object.assign(env, options.env)
@@ -28,6 +44,19 @@ function git(cwd, args, options = {}) {
   if (options.allowFailure) return r
   insist(!r.error && r.status === 0, `Git ${args[0]} failed in ${cwd}: ${r.error?.message || r.stderr?.trim() || r.status}`)
   return r.stdout.trimEnd()
+}
+// Check exact repository-relative paths, including already tracked records.
+function checkTrackable(root, paths, message = 'Ignored work files') {
+  if (!paths.length) return
+  const r = git(root, ['check-ignore', '--no-index', '-v', '-z', '--stdin'], { allowFailure: true, input: paths.join('\0') + '\0' })
+  insist(!r.error && [0, 1].includes(r.status), 'Cannot check ignore rules: ' + (r.error?.message || r.stderr))
+  const fields = r.stdout.split('\0')
+  const blocked = []
+  for (let i = 0; i < fields.length - 1; i += 4) {
+    const [source, line, pattern, file] = fields.slice(i, i + 4)
+    if (!pattern.startsWith('!')) blocked.push(`${file} (${source}:${line} ${pattern})`)
+  }
+  insist(!blocked.length, message + ': ' + blocked.join(', '))
 }
 function writeChanged(file, old, next) {
   insist(readOptional(file) === old, `Source changed: ${file}; retain state and reconcile before retrying`)
@@ -38,126 +67,6 @@ function writeChanged(file, old, next) {
   insist(readOptional(file) === old, `Source changed: ${file}; temporary result retained at ${tmp}`)
   fs.renameSync(tmp, file)
   insist(readOptional(file) === next, `Write verification failed: ${file}`)
-}
-function legacySetting(config) {
-  const settings = config.switches || {}
-  const legacy = ['auto-format', 'skip-asker', 'skip-run', 'skip-wip', 'skip-plan', 'target-doc', 'workspace-dir', 'lang', 'ask-names', 'log-verbosity', 'allowed-worker', 'review-policy', 'cli-provider', 'allow-ag', 'away-gates', 'streams', 'auto-reply', 'notebook-ownership', 'large-work-minutes', 'git-timeout-ms', 'completion-cleanup', 'completion-cleanup-interval-days', 'metrics']
-  const key = legacy.find(name => Object.hasOwn(settings, name))
-  if (key) return `switches.${key}`
-  if (['external-first', 'native-first', 'host-only'].includes(settings['review-order'])) return 'switches.review-order'
-  if (Object.hasOwn(config['pipeline-roles'] || {}, 'cross-check')) return 'pipeline-roles.cross-check'
-  if (Object.values(config['external-workers'] || {}).some(value =>
-    value && typeof value === 'object' && (Object.hasOwn(value, 'tiers') || Object.hasOwn(value, 'family')))) return 'external-workers'
-}
-function discover(root, { allowAbsent = false, diagnosticLocale = 'en', looper = false } = {}) {
-  const targetSchema = require('../assets/.agentflow/ag.json')['schema-version']
-  const candidates = [], unresolved = [], examples = [], unmatched = [], unknownLinks = []
-  const reserved = ['ag.json', '.agentflow/ag.json']
-  for (const relative of reserved) safePath(root, relative)
-
-  function walk(dir) {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (['.git', 'node_modules', '.aglite-records'].includes(entry.name)) continue
-      const file = path.join(dir, entry.name)
-      const relative = path.relative(root, file).split(path.sep).join('/')
-      if (entry.name !== 'ag.json') {
-        if (entry.isDirectory() && !exists(path.join(file, '.git'))) walk(file)
-        if (entry.isSymbolicLink()) unknownLinks.push(file)
-        continue
-      }
-      insist(entry.isFile() || entry.isSymbolicLink(), `Nonregular configuration: ${file}`)
-      const inspected = S.checked_file(file)
-      const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK)
-      let source
-      try {
-        const opened = fs.fstatSync(fd)
-        insist(opened.isFile() && opened.dev === inspected.dev && opened.ino === inspected.ino, `Configuration changed while opening: ${file}`)
-        source = fs.readFileSync(fd)
-      } finally { fs.closeSync(fd) }
-      let value
-      if (isUtf8(source)) {
-        try { value = JSON.parse(source.toString('utf8')) } catch { /* Categorize malformed input below. */ }
-      }
-      const settings = value?.switches === undefined ? {} : value.switches
-      if (!value || typeof value !== 'object' || Array.isArray(value) ||
-          !settings || typeof settings !== 'object' || Array.isArray(settings)) {
-        // A malformed shipped example does not obscure the default project file.
-        const ambiguous = relative.startsWith('examples/') ? examples : unresolved
-        ambiguous.push(file)
-        continue
-      }
-      const { 'ag-dir': agDir = '.agentflow' } = settings
-      insist(typeof agDir === 'string' && !/[\x00-\x1f\x7f]/.test(agDir), `Invalid switches.ag-dir: ${file}; expected a safe relative path`)
-      let declared
-      try { declared = safePath(root, agDir) }
-      catch (error) { throw Error(`Invalid switches.ag-dir: ${file}; ${error.message}`) }
-      const canonical = path.dirname(file) === declared
-      const schema = value['schema-version']
-      const predecessor = schema === undefined || schema === 'aglite-5' ||
-        (Number.isInteger(schema) && schema >= 9 && schema < targetSchema)
-      if (!canonical && relative === '.agentflow/ag.json' && !predecessor) {
-        throw Error(`Misplaced configuration ${file}: owner reconciliation required`)
-      }
-      if (canonical || reserved.includes(relative)) candidates.push({ file, value, settings, agDir, canonical, source })
-      else unmatched.push(file)
-    }
-  }
-  walk(root)
-  if (!candidates.length) unresolved.push(...unmatched, ...unknownLinks)
-  if (candidates.length !== 1 || path.relative(root, candidates[0].file).split(path.sep).join('/') !== '.agentflow/ag.json') {
-    unresolved.push(...examples)
-  }
-  if (!candidates.length && !unresolved.length && allowAbsent) {
-    const value = JSON.parse(JSON.stringify(require('../assets/.agentflow/ag.json')))
-    value.switches['use-lang'] = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase()
-    value.switches['notebook-name'] = defaultNotebookName(root)
-    return { file: safePath(root, '.agentflow/ag.json'), value, settings: value.switches, agDir: '.agentflow', canonical: true, absent: true }
-  }
-  if (candidates.length !== 1 || unresolved.length) {
-    const zh = diagnosticLocale.startsWith('zh')
-    const paths = [...candidates.map(x => x.file), ...unresolved]
-    const display = text => JSON.stringify(text.length > 160 ? text.slice(0, 157) + '...' : text)
-    const lines = zh
-      ? ['無法安全判定 Agentflow 設定，已停止。', `檢查目錄：${display(root)}`, `找到 ${candidates.length} 個可能的設定檔，以及 ${unresolved.length} 個待釐清項目（例如無法讀取的 ag.json 或符號連結）。`]
-      : ['Stopped: Agentflow could not safely determine the project configuration.', `Directory checked: ${display(root)}`, `Found ${candidates.length} possible configuration files and ${unresolved.length} unresolved entries (such as unreadable ag.json files or symbolic links).`]
-    if (paths.length) {
-      lines.push(zh ? '範例（相對於上述目錄，最多 3 筆）：' : 'Examples (relative to that directory; at most 3):')
-      lines.push(...paths.slice(0, 3).map(file => `  - ${display(path.relative(root, file))}`))
-      if (paths.length > 3) lines.push(zh ? `  …另有 ${paths.length - 3} 筆未列出。` : `  …${paths.length - 3} more entries omitted.`)
-    }
-    lines.push(...(zh
-      ? ['請確認這是要操作的專案目錄；若在包含多個專案的上層目錄，請先 cd 到目標專案再重跑原命令。', '若目錄正確，請讓 AI 主代理檢查現有設定與上述項目，再重試；請勿為了通過檢查而刪除檔案或連結。']
-      : ['Check that this is the intended project directory. If it is a parent folder containing several projects, cd into the target project and rerun your command.', 'If this directory is correct, ask your AI host to inspect the existing configuration and these entries before retrying. Do not delete files or links just to bypass this check.']))
-    if (looper && !candidates.length) {
-      const examples = paths.slice(0, 3).map(file => display(path.relative(root, file))).join(', ')
-      lines.unshift(`No canonical <ag-dir>/ag.json; resolve configuration routing${examples ? ': ' + examples : ''}`)
-    }
-    if (candidates.length > 1) lines.push('Configuration collision; owner reconciliation required.')
-    throw Error(lines.join('\n'))
-  }
-  const c = candidates[0]
-  const schema = c.value['schema-version']
-  insist(c.canonical, `Legacy configuration ${c.file}: relocate to <ag-dir>/ag.json via the owner-facing host for migration`)
-  insist(schema === undefined || schema === targetSchema, `${c.file} schema-version: migrate to integer ${targetSchema} via the host`)
-  const legacy = legacySetting(c.value)
-  insist(!legacy, `Configuration migration requires host continuation: ${c.file} (${legacy})`)
-  for (const key of ['saving-mode', 'save-evidence']) {
-    insist(c.settings[key] !== undefined, `Configuration migration requires host continuation: ${c.file} (switches.${key} missing; migrate via the owner-facing host)`)
-    insist(['on', 'off'].includes(c.settings[key]), `switches.${key} must be on or off: ${c.file}`)
-  }
-  const prettyPrint = c.settings['pretty-print']
-  insist(prettyPrint === undefined || ['on', 'off'].includes(prettyPrint), `Invalid pretty-print: ${c.file}; expected on|off`)
-  if (looper) return c
-  for (const key of ['inline-reply', 'omit-asker', 'omit-run', 'omit-wip', 'gate-design', 'gate-tracker', 'auto-commit', 'auto-push', 'save-evidence', 'saving-mode']) {
-    insist(c.settings[key] === undefined || ['on', 'off'].includes(c.settings[key]), `Invalid ${key}: ${c.file}; expected on|off`)
-  }
-  for (const [key, values] of [['plan-mode', ['must', 'optional', 'off']], ['plan-order', ['3ways', 'external', 'native', 'host']], ['review-order', ['external', 'native', 'host']]]) {
-    insist(c.settings[key] === undefined || values.includes(c.settings[key]), `Invalid or migration-required ${key}: ${c.file}; expected ${values.join('|')}`)
-  }
-  insist(c.settings['use-lang'] === undefined || typeof c.settings['use-lang'] === 'string' && /^[a-z]+(?:[-_][a-z0-9]+)*$/i.test(c.settings['use-lang']), `Invalid use-lang: ${c.file}`)
-  if (c.settings['notebook-name'] !== undefined) insist(typeof c.settings['notebook-name'] === 'string' && c.settings['notebook-name'].length && !/[\\/\x00-\x1f\x7f]/.test(c.settings['notebook-name']) && !['.', '..'].includes(c.settings['notebook-name']) && !c.settings['notebook-name'].endsWith('.owner'), `Unsafe notebook-name: ${c.file}`)
-  insist(c.value['default-editor'] === undefined || typeof c.value['default-editor'] === 'string' && c.value['default-editor'].trim().length > 0 && !/[\x00-\x1f\x7f]/.test(c.value['default-editor']), `Invalid default-editor: ${c.file}; expected a nonempty executable name or path`)
-  return c
 }
 function registrations(main) {
   return git(main, ['worktree', 'list', '--porcelain', '-z']).split('\0\0').filter(Boolean).map(block => Object.fromEntries(block.split('\0').filter(Boolean).map(line => { const i = line.indexOf(' '); return i < 0 ? [line, true] : [line.slice(0, i), line.slice(i + 1)] })))
@@ -170,10 +79,10 @@ function noOperation(cwd) {
 }
 function supportedRecordLocale(settings) {
   const locale = settings['use-lang'] || Intl.DateTimeFormat().resolvedOptions().locale
-  insist(require('./looper-report').supported_locale(locale), `Unsupported record locale ${locale}; no feature records were written. Continue with a host that can render the configured language; do not persist an English fallback.`)
+  insist(require('./locale').supported_locale(locale), `Unsupported record locale ${locale}; no feature records were written. Continue with a host that can render the configured language; do not persist an English fallback.`)
 }
 function preflightClaimDisposal() {
-  insist(['darwin', 'win32'].includes(process.platform), 'Linux feature record operations are unsupported: recoverable claim disposal is unproved; no mutation performed. Continue through a host with verified recoverable disposal.')
+  insist(['linux','darwin', 'win32'].includes(process.platform), 'Unsupported feature platform')
   if (process.platform === 'darwin') {
     S.checked_file('/usr/bin/trash')
     fs.accessSync('/usr/bin/trash', fs.constants.X_OK)
@@ -184,8 +93,20 @@ function preflightClaimDisposal() {
     fs.readdirSync(root)
   }
 }
+function recoveryRoot(target) {
+  const dir = git(target,['rev-parse','--path-format=absolute','--git-common-dir'])
+  S.inspect_path(dir)
+  insist(fs.realpathSync(dir) === dir && !dir.startsWith(target+path.sep), 'Unsafe Git recovery root')
+  return dir
+}
 function preflightTrash(target) {
   preflightClaimDisposal()
+  if (process.platform === 'linux') {
+    const dir = recoveryRoot(target)
+    insist(fs.statSync(dir).dev === fs.statSync(target).dev, 'Same-volume recovery required')
+    fs.accessSync(dir,fs.constants.W_OK | fs.constants.X_OK)
+    return
+  }
   if (process.platform !== 'darwin') return
   const root = path.join(os.homedir(), '.Trash')
   insist(fs.statSync(root).dev === fs.statSync(target).dev, 'Same-volume recoverable Trash required before retirement writes')
@@ -242,6 +163,7 @@ function context(cwd = process.cwd(), name, verb = 'new-feature') {
   if (verb === 'new-feature') insist(Boolean(registration) === Boolean(featureTip) && Boolean(registration) === exists(target), 'Feature branch/path collision; retain existing objects')
   let config = discover(exists(target) ? target : main, { allowAbsent: exists(target) })
   if (config.absent) config = inheritedConfig(main, target)
+  insist(config.settings['assist-mode'] !== 'off' && discover(main, {allowAbsent:true}).settings['assist-mode'] !== 'off','Agentflow disabled')
   supportedRecordLocale(config.settings)
   preflightClaimDisposal()
   const relativeNotebook = `${config.agDir}/features/${name}/${name}.devlog.md`
@@ -281,32 +203,13 @@ function localExclude(cwd, rule) {
   insist(readOptional(file).split(/\r?\n/).includes(rule), 'Local exclude verification failed')
 }
 function dispose(file) {
-  if (process.platform === 'win32') fs.unlinkSync(file)
+  if (['linux','win32'].includes(process.platform)) fs.unlinkSync(file)
   else {
     const r = spawnSync(process.platform === 'darwin' ? '/usr/bin/trash' : 'trash', [file], { encoding: 'utf8' })
     insist(!r.error && r.status === 0 && !exists(file), `Claim retained: dispose through recoverable Trash: ${file}`)
   }
 }
-function roundHeadings(text) {
-  const result = []
-  let fence = null, offset = 0
-  for (const raw of text.split('\n')) {
-    const line = raw.replace(/\r$/, ''), start = offset
-    offset += raw.length + 1
-    if (fence) {
-      const close = line.match(/^ {0,3}(`+|~+)\s*$/)
-      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null
-      continue
-    }
-    const code = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
-    if (code && (code[1][0] !== '`' || !code[2].includes('`'))) {
-      fence = { char: code[1][0], length: code[1].length }; continue
-    }
-    const m = line.match(/^# → ([^/\n]+) \/ (A-\d+)(?: \([^\n]*\))?$/)
-    if (m) result.push({ label: m[1].trim(), ask: m[2], index: start, end: start + raw.length })
-  }
-  return result
-}
+const { roundHeadings } = require('./rounds')
 function claim(notebook, ask = 'A-001') {
   const file = path.join(path.dirname(notebook), `.${path.basename(notebook)}.owner`)
   S.inspect_path(file)
@@ -350,8 +253,19 @@ function cleanFeature(c, allowedPaths = []) {
   const allowed = name => name === config || allowedPaths.some(rule => rule.endsWith('/') ? name.startsWith(rule) : name === rule)
   insist(changed.every(allowed), `Feature has tracked, untracked or ignored data: ${changed.filter(p => !allowed(p)).join(', ')}; use --abandon to abandon it`)
 }
+function trashMatches(trashRoot, before, id, target) {
+  // A concurrent restore can free an existing name during the move.
+  const name = path.basename(target)
+  return fs.readdirSync(trashRoot)
+    .filter(n => !before.has(n) || n.startsWith(name))
+    .map(n => path.join(trashRoot, n))
+    .filter(file => {
+      const st = fs.lstatSync(file, { throwIfNoEntry: false })
+      return st?.isDirectory() && st.dev === id.dev && st.ino === id.ino
+    })
+}
 function retire(c, { abandon = false, expectedTip = c.featureTip, allowedPaths = [] } = {}) {
-  insist(['darwin', 'win32'].includes(process.platform), 'Feature cleanup unsupported on this platform; retain checkout and branch')
+  insist(['linux','darwin', 'win32'].includes(process.platform), 'Feature cleanup unsupported on this platform; retain checkout and branch')
   insist(expectedTip && c.featureTip === expectedTip, 'Cleanup feature tip mismatch')
   noOperation(c.main)
   insist(git(c.main, ['symbolic-ref', '--short', 'HEAD']) === c.mainBranch, 'Main branch identity changed')
@@ -398,14 +312,33 @@ function retire(c, { abandon = false, expectedTip = c.featureTip, allowedPaths =
       assertIdentity(c); checkTip()
       const r = spawnSync('/usr/bin/trash', [c.target], { encoding: 'utf8' })
       insist(!r.error && r.status === 0 && !exists(c.target), `Trash failed/uncertain for ${c.target}, inspected tip ${expectedTip}; inspect ${trashRoot} before renewed drop; registration/branch retained`)
-      const matches = fs.readdirSync(trashRoot).filter(n => !before.has(n)).map(n => path.join(trashRoot, n)).filter(p => { const st = fs.lstatSync(p); return st.dev === id.dev && st.ino === id.ino })
+      const matches = trashMatches(trashRoot, before, id, c.target)
       insist(matches.length === 1 && treeDigest(matches[0]) === digest, `Trash preservation unproved for ${c.target}, inspected tip ${expectedTip}; retain registration/branch and inspect Trash manually`)
       recovered = matches[0]
+    } else if (process.platform === 'linux') {
+      const folder = fs.mkdtempSync(path.join(recoveryRoot(c.target),'ag-retained-'))
+      const ref = 'refs/ag-retained/'+crypto.randomUUID()
+      recovered = path.join(folder,'checkout')
+      fs.writeFileSync(path.join(folder,'restore.json'),JSON.stringify({ref,expectedTip,digest,branch:c.branch}),{flag:'wx',mode:0o600})
+      git(c.main,['update-ref',ref,expectedTip,''])
+      insist(git(c.main,['rev-parse',ref])===expectedTip,'Retention ref mismatch')
+      const index = git(c.target,['rev-parse','--path-format=absolute','--git-path','index'])
+      S.inspect_path(index)
+      if (exists(index)) fs.copyFileSync(index,path.join(folder,'index'),fs.constants.COPYFILE_EXCL)
+      assertIdentity(c); checkTip()
+      insist(!exists(owner) && treeDigest(c.target)===digest,'Checkout changed during retirement')
+      try {
+        fs.renameSync(c.target,recovered)
+        const saved=fs.statSync(recovered)
+        insist(id.dev===saved.dev && id.ino===saved.ino && treeDigest(recovered)===digest && !exists(c.target),'Retention changed')
+      } catch(error) { throw Error(error.message+' / inspect '+folder+' before retry; registration and branch retained') }
     } else { assertIdentity(c); checkTip(); fs.rmSync(c.target, { recursive: true }); insist(!exists(c.target), `Windows removal incomplete: ${c.target}; inspected tip ${expectedTip}; inspect remaining exact checkout`) }
   } else {
     // A renewed explicit command may finish an exact missing/prunable registration.
     insist(!registrations(c.main).some(x => x.branch === `refs/heads/${c.branch}` && path.resolve(x.worktree) !== c.target), 'Feature branch reused in another checkout; stop cleanup')
   }
+  insist(!exists(c.target),'Checkout replaced; retain registration')
+  if (process.platform==='linux' && !recovered) git(c.main,['update-ref','refs/ag-retained/'+crypto.randomUUID(),expectedTip,''])
   if (registrations(c.main).some(x => path.resolve(x.worktree) === c.target)) git(c.main, ['worktree', 'remove', c.target])
   insist(!registrations(c.main).some(x => path.resolve(x.worktree) === c.target), `Feature registration remains: ${c.target}; inspected tip ${expectedTip}; retain branch and renew drop only after inspection`)
   checkTip()
@@ -416,4 +349,4 @@ function retire(c, { abandon = false, expectedTip = c.featureTip, allowedPaths =
   return { destination: c.main, message: zh ? `已移除 ${c.target}\n\n已取消工作目錄登錄並刪除 ${c.branch}（${expectedTip}）。${recovered ? `\n\n可復原的工作目錄：${recovered}` : process.platform === 'win32' ? '\n\nWindows 功能工作目錄已永久刪除。' : '\n\n工作目錄原已不存在；本次明確要求已完成剩餘 Git 清理。'}` : `Removed ${c.target}\n\nUnregistered worktree and deleted ${c.branch} at ${expectedTip}.${recovered ? `\n\nRecoverable checkout: ${recovered}` : process.platform === 'win32' ? '\n\nWindows permanent feature cleanup.' : '\n\nCheckout was already absent; renewed command completed remaining Git cleanup.'}` }
 }
 
-module.exports = { defaultNotebookName, insist, exists, safePath, readOptional, git, writeChanged, discover, registrations, noOperation, context, assertIdentity, localExclude, claim, retire, cleanFeature, treeDigest, roundHeadings, supportedRecordLocale, preflightClaimDisposal, preflightTrash, localLifecycleConfig }
+module.exports = { checkHooks, checkTrackable, defaultNotebookName, insist, exists, safePath, readOptional, git, writeChanged, discover, registrations, noOperation, context, assertIdentity, localExclude, claim, retire, cleanFeature, treeDigest, trashMatches, roundHeadings, supportedRecordLocale, preflightClaimDisposal, preflightTrash, localLifecycleConfig, dispose }

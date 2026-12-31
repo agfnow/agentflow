@@ -1,0 +1,13 @@
+# 3ways
+
+Explicit 3ways and plan-order 3ways use this same protocol. Preserve original scope, constraints, exact decisions and plan-only stops. Apply [controls](review.md) and [Copilot](copilot.md) when selected. Host coordinates and verifies. Codex owns final technical content. No third participant required.
+
+1. Bind both participants and freeze identical approved sources, prior contracts and full request. Obtain independent Claude and Codex drafts in fresh contexts. Each derives an approach, simpler adequate alternative, risks, AC/INV, state model and discriminating tests where applicable. Block access to all current and prior attempt drafts, summaries, hints and peer output until both drafts finish. Save verbatim privately in host-only storage. An exposed host cannot draft blind. Use a fresh participant or label provisional.
+
+2. Exchange both exact drafts only after both are saved. Each critiques the other with concrete requirement, feasibility, scope, recovery, proof or complexity objections and evidence. Require evidence for additions as for cuts. Keep optional ideas outside agreed scope. Agreement adds no authority. Relay exact critiques and replies both ways. Require responses to the actual objections. Continue while material positions, reasoning, evidence or revisions change. Never impose an arbitrary turn count or force extra rounds after agreement.
+
+3. Codex synthesizes an actionable plan. Record reasons and dispositions for every material objection and rejected alternative. Send Claude that exact text or immutable revision with accessible bytes. Relay its acceptance or specific counterevidence to Codex. For each substantive revision repeat exact-content review. Codex explicitly finalizes the exact revision and dispositions. No silent host rewriting.
+
+4. Claim consensus only for explicit acceptance by both of identical final bytes or digest without unresolved material objections. Completion requires blind drafts, reciprocal critique and replies, Claude's response to exact synthesis and Codex final disposition. At a technical stall with all required participation, Codex can decide with recorded dissent. Retain both positions. Missing participation, uncertain blindness, owner-only decisions, changed authority or missing required proof keep dependent work provisional.
+
+5. Stop on owner stop, exhausted budget, unavailable required access, decision or substantive stall. Do not rerun unchanged exchanges to get agreement. Keep drafts, author, exposure, current phase, revision identities, objections, dispositions and outstanding acceptance through recovery even with optional evidence off. Preserve questions and gates at the authorized destination. Planning never grants implementation.

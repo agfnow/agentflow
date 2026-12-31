@@ -1,13 +1,68 @@
 #!/usr/bin/env node
 'use strict'
 const path = require('node:path')
-const fs = require('node:fs')
-const L = require('./looper')
-const R = require('./looper-report')
-
 async function main(args, io = {}) {
   const stdout = io.stdout || process.stdout, stderr = io.stderr || process.stderr
   const write = (stream, value) => { try { stream.write(value) } catch {} }
+  if (args[0] === 'migrate') {
+    if (args.length>2 || (args.length===2 && !['--check','--apply'].includes(args[1]))) {
+      write(stderr,'Usage: agf migrate [--check|--apply]\n');return 1
+    }
+    try {
+      const root=require('node:fs').realpathSync(io.cwd || process.cwd())
+      write(stdout,JSON.stringify(require('./migrate').migrate(root,args[1]==='--apply'))+'\n')
+      return 0
+    } catch(e) {
+      write(stderr,JSON.stringify({blocked:true,reason:e.migrationReason||'Check source, schema, permissions and old in-repo skill templates per references/migration.md. Do not re-init.'})+'\n')
+      return 1
+    }
+  }
+  if (args[0] === 'record') {
+    try {
+      if (args.length !== 2 || !['begin','seal'].includes(args[1])) throw Error()
+      const fs = require('node:fs')
+      const root = fs.realpathSync(io.cwd || process.cwd())
+      const input = new TextDecoder('utf-8', {fatal:true}).decode(fs.readFileSync(0))
+      const result = require('./notebook').record(root,args[1],JSON.parse(input))
+      write(stdout, JSON.stringify(result) + '\n')
+      return 0
+    } catch {
+      write(stdout, '{"blocked":true}\n')
+      return 1
+    }
+  }
+  if (args[0] === 'intake') {
+    try {
+      const brief = args.length === 2 && args[1] === '--brief'
+      if (!brief && args.length !== 1) throw Error()
+      const root = require('node:fs').realpathSync(io.cwd || process.cwd())
+      const flags = require('./rounds').startupIntake(root, [], true, brief)
+      write(stdout, JSON.stringify(flags) + '\n')
+      return 0
+    } catch {
+      write(stdout, '{"blocked":true}\n')
+      return 1
+    }
+  }
+  if (args[0] === 'verify') {
+    // Deliberately return a fixed result even on I/O, configuration or Git errors.
+    try {
+      const [,id,revision,...flags]=args
+      if (!/^A-\d{3,}$/.test(id) || !/^[0-9a-f]{64}$/.test(revision) ||
+          new Set(flags).size!==flags.length || flags.some(f=>!['--head','--released'].includes(f))) throw Error()
+      const root=require('node:fs').realpathSync(io.cwd || process.cwd())
+      require('./notebook').verifySaved(root,id,revision,flags.includes('--head'),flags.includes('--released'))
+      write(stdout,'{"verified":true}\n')
+      return 0
+    } catch {
+      write(stdout,'{"verified":false}\n')
+      return 1
+    }
+  }
+  if (args[0] === 'route' && args.length === 1) {
+    try { write(stdout,JSON.stringify(require('./config').route(require('node:fs').realpathSync(io.cwd || process.cwd())))+'\n'); return 0 }
+    catch(e){write(stderr,e.message+'\n'); return 1}
+  }
   if (args[0] === 'init') {
     try {
       if (!(args.length === 1 || args.length === 3 && args[1] === '--lang' && args[2] && !args[2].startsWith('-'))) throw Error('Usage: agf init [--lang <locale>]')
@@ -43,7 +98,7 @@ async function main(args, io = {}) {
             throw Error('--check requires a nonempty JSON argv array')
           options.checks.push(command); continue
         }
-        if ((arg === '--open' && action === 'create') || (arg === '--cleanup' && action === 'merge') || (arg === '--abandon' && action === 'drop')) {
+        if ((arg === '--open' && action === 'create') || (['--cleanup','--publish-records'].includes(arg) && action === 'merge') || (arg === '--abandon' && action === 'drop')) {
           if (seen.has(arg)) throw Error(`Duplicate option: ${arg}`)
           seen.add(arg); options[arg.slice(2)] = true; continue
         }
@@ -81,86 +136,12 @@ async function main(args, io = {}) {
       return 0
     } catch (error) { write(stderr, `${error.message}\n`); return 1 }
   }
-  const verb = args[1], flags = args.slice(2).filter(arg => arg === '--cleanup')
-  const roots = args.slice(2).filter(arg => arg !== '--cleanup')
-  const cleanup_requested = flags.length === 1
-  if (args[0] !== 'looper' || !['cleanup', 'run', 'status'].includes(verb) || roots.length > 1 ||
-      roots.some(arg => !arg.length || arg.startsWith('-')) || flags.length > 1 ||
-      (verb !== 'run' && cleanup_requested) || (verb === 'cleanup' && roots.length !== 1)) {
-    write(stderr, 'Usage: agf looper cleanup <run-root>\n       agf init [--lang <locale>]\n       agf looper run [run-root] [--cleanup]\n       agf looper status [run-root]\n       agf new-feature <name> [--open] (alias: newft)\n       agf merge-feature [name] [--cleanup] [--include <path>] [--check \'["command","arg"]\'] (alias: mergeft)\n       agf drop-feature [name] [--abandon] (alias: dropft)\n       agf shell <zsh|bash|powershell>\n')
-    return 1
-  }
-  let root = path.resolve(roots[0] || process.cwd())
-  try { root = fs.realpathSync(root) } catch {} // Validation retains missing-path diagnostics.
-  if (args[1] === 'status') {
-    try { write(stdout, (io.status || L.status)(root)); return 0 }
-    catch (error) { write(stderr, `${error.message}\n${R.dictionary().status_hint}\n${root}\n`); return 1 }
-  }
-  let locale, initial_queue, locale_unavailable = false
-  try {
-    const q = (io.load || L.load)(root)
-    initial_queue = q
-    locale = (io.read_settings || L.read_settings)(q.repo).config.switches?.['use-lang']
-  } catch { locale_unavailable = true } // The coordinator owns validation; presentation must not block recovery.
-  locale = R.resolve_locale(locale)
-  const w = R.dictionary(locale)
-  const cleanup = (directory, options) => (io.cleanup || require('./looper-cleanup').cleanup)(directory, options)
-  if (verb === 'cleanup') {
-    try {
-      const q = await cleanup(root)
-      write(stdout, `${w.cleanup}: ${w.cleanup_complete}\n\n${R.details(q, root, locale)}`)
-      return 0
-    } catch (error) {
-      write(stderr, R.terminal_text(`${w.cleanup}: ${w.cleanup_failed}\n\n${error.message}\n`, stderr, locale, io.env))
-      return 1
-    }
-  }
-  let timer
-  const arm = () => {
-    (io.clearTimeout || clearTimeout)(timer)
-    timer = (io.setTimeout || setTimeout)(() => progress.heartbeat(), 30000)
-    timer?.unref?.()
-  }
-  const progress = R.observer({ write: line => write(stderr, R.terminal_text(line, stderr, locale, io.env)), locale, now: io.now, on_activity: arm,
-    columns: () => stderr.isTTY ? stderr.columns : undefined })
-  progress.emit(`${w.starting}: ${root}; ${w.preparing}`)
-  if (locale_unavailable) progress.emit(w.locale_missing)
-  if (!R.supported_locale(locale)) progress.emit(`${w.fallback}: ${locale}`)
-  let code = 1, failure
-  try { code = await (io.run || L.run)(root, { on_save: progress.update }) }
-  catch (error) { failure = error }
-  finally {
-    (io.clearTimeout || clearTimeout)(timer)
-  }
-  let q = progress.snapshot() || (initial_queue?.cleanup ? initial_queue : undefined), cleanup_error
-  const task_code = code
-  if (cleanup_requested && code === 0 && !failure) {
-    try { q = await cleanup(root, { on_save: progress.update }); progress.update(q) }
-    catch (error) {
-      cleanup_error = error; code = 1
-      try { q = (io.load || L.load)(root) } catch {} // Keep the last observed task result if recovery cannot be read.
-    } finally { (io.clearTimeout || clearTimeout)(timer) }
-  }
-  const options = { code, task_code, error: failure, cleanup_error, cleanup_requested, locale }
-  let content = R.summary(q, root, options)
-  if (q && !(q.cleanup?.state === 'complete' && q.cleanup.compaction?.state === 'complete')) {
-    try {
-      const saved = (io.save_report || R.save_report)(fs.realpathSync(root), q, options)
-      content = saved.content
-      if (saved.warning) {
-        const warning = `${w.latest_failed}: ${saved.warning}`
-        content += `\n${warning}\n`
-        write(stderr, R.terminal_text(`${warning}\n`, stderr, locale, io.env))
-      }
-    }
-    catch (error) { write(stderr, R.terminal_text(`${w.report_failed}: ${error.message}\n`, stderr, locale, io.env)) }
-  }
-  write(stdout, R.terminal_text(content, stdout, locale, io.env))
-  return code
+  write(stderr, 'Usage: agf init [--lang <locale>] | migrate [--check|--apply] | shell <zsh|bash|powershell> | new-feature <name> [--open] | merge-feature [name] [--cleanup] [--publish-records] [--include <path>] [--check <JSON argv>] | drop-feature [name] [--abandon]\n')
+  return 1
 }
 
 if (require.main === module) {
-  // A closed output pipe must not crash a coordinator with live workers.
+  // A closed output pipe must not crash a running operation.
   for (const stream of [process.stdout, process.stderr]) stream.on('error', () => {})
   main(process.argv.slice(2)).then(code => { process.exitCode = code })
     .catch(error => { console.error(error.message); process.exitCode = 1 })

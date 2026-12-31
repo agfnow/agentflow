@@ -9,7 +9,7 @@ const S = require('./feature-shell')
 const { main } = require('./agf')
 
 function fixture(t) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agf-shell-')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow-shell-')))
   t.after(() => { if (process.platform === 'darwin') execFileSync('/usr/bin/trash', [root]) })
   return root
 }
@@ -90,7 +90,7 @@ test('dispatcher validates before effects, routes aliases, and publishes only su
   assert.equal(calls.length, before)
 })
 
-test('real terminal CLI aliases create, snapshot, merge and clean up without reading main records', { skip: process.platform !== 'darwin' }, async t => {
+test('real terminal CLI aliases create, snapshot, merge and clean up without reading main records', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t), C = require('./feature-common'), launcher = path.resolve(__dirname, 'agf.js')
   C.git(root, ['init', '-b', 'main']); C.git(root, ['config', 'user.name', 'CLI fixture']); C.git(root, ['config', 'user.email', 'cli@example.invalid'])
   fs.mkdirSync(path.join(root, '.records'))
@@ -115,8 +115,8 @@ test('real terminal CLI aliases create, snapshot, merge and clean up without rea
   assert.equal(C.git(root, ['show-ref', '--verify', 'refs/heads/feature/demo'], { allowFailure: true }).status, 128)
 })
 
-test('terminal SIGINT waits for detached checks to stop before exiting and leaves main unchanged', { skip: process.platform !== 'darwin', timeout: 30000 }, async t => {
-  const { spawn } = require('node:child_process'), C = require('./feature-common'), P = require('./looper-state')
+test('terminal SIGINT waits for detached checks to stop before exiting and leaves main unchanged', { skip: process.platform === 'win32', timeout: 30000 }, async t => {
+  const { spawn } = require('node:child_process'), C = require('./feature-common'), P = require('./platform')
   const root = fixture(t), ready = path.join(root, 'check-ready.json'), launcher = path.resolve(__dirname, 'agf.js')
   C.git(root, ['init', '-b', 'main']); C.git(root, ['config', 'user.name', 'Signal fixture']); C.git(root, ['config', 'user.email', 'signal@example.invalid'])
   fs.mkdirSync(path.join(root, '.agentflow'))
@@ -125,7 +125,7 @@ test('terminal SIGINT waits for detached checks to stop before exiting and leave
   C.git(root, ['add', '--', '.agentflow/ag.json', 'product']); C.git(root, ['commit', '-m', 'baseline'])
   const head = C.git(root, ['rev-parse', 'HEAD'])
   await require('./feature').create('signal', { cwd: root })
-  const source = `const fs=require('node:fs'),P=require(${JSON.stringify(path.resolve(__dirname, 'looper-state.js'))});fs.writeFileSync(${JSON.stringify(ready)},JSON.stringify({pid:process.pid,started_at:P.process_identity(process.pid)}));setInterval(()=>{},1000)`
+  const source = `const fs=require('node:fs'),P=require(${JSON.stringify(path.resolve(__dirname, 'platform.js'))});fs.writeFileSync(${JSON.stringify(ready)},JSON.stringify({pid:process.pid,started_at:P.process_identity(process.pid)}));setInterval(()=>{},1000)`
   const child = spawn(process.execPath, [launcher, 'mergeft', 'signal', '--check', JSON.stringify([process.execPath, '-e', source])], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] })
   let output = '', observed
   child.stdout.on('data', x => { output += x }); child.stderr.on('data', x => { output += x })
@@ -147,7 +147,7 @@ test('terminal SIGINT waits for detached checks to stop before exiting and leave
   assert.equal(C.git(root, ['rev-parse', 'HEAD']), head)
 })
 
-for (const shell of ['bash', 'zsh']) for (const lang of ['en-us', 'zh-tw']) test(`${shell} creation guidance follows actual switching (${lang})`, { skip: process.platform !== 'darwin' }, t => {
+for (const shell of ['bash', 'zsh']) for (const lang of ['en-us', 'zh-tw']) test(`${shell} creation guidance follows actual switching (${lang})`, { skip: process.platform === 'win32' }, t => {
   const base = fixture(t), root = path.join(base, "space ' $(touch sentinel) `touch sentinel-two` 測試"), C = require('./feature-common'), launcher = path.resolve(__dirname, 'agf.js')
   fs.mkdirSync(root)
   C.git(root, ['init', '-b', 'main']); C.git(root, ['config', 'user.name', 'Hint fixture']); C.git(root, ['config', 'user.email', 'hint@example.invalid'])

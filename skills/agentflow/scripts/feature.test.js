@@ -8,7 +8,7 @@ const crypto = require('node:crypto')
 const C = require('./feature-common')
 const F = require('./feature')
 function fixture(t, { locale = 'en-us', agDir = '.agentflow' } = {}) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agf feature ')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow feature ')))
   C.git(root, ['init', '-b', 'main']); C.git(root, ['config', 'user.name', 'Feature test']); C.git(root, ['config', 'user.email', 'feature@example.invalid'])
   fs.mkdirSync(path.join(root, agDir), { recursive: true })
   fs.writeFileSync(path.join(root, agDir, 'ag.json'), JSON.stringify({ 'schema-version': require('../assets/.agentflow/ag.json')['schema-version'], switches: { 'ag-dir': agDir, 'save-evidence': 'off', 'saving-mode': 'off', 'use-lang': locale } }))
@@ -43,7 +43,7 @@ test('custom ag-dir and zh-TW notebook labels; editor failure preserves successf
   const book = fs.readFileSync(path.join(r.destination, 'custom records/features/tw/tw.devlog.md'), 'utf8')
   assert.match(r.message, /功能已就緒/); assert.match(r.message, /筆記本/); assert.match(book, /工作目錄:/); assert.match(book, /# → 回覆 \/ A-001/); assert.doesNotMatch(book, /^Checkout:/m)
 })
-test('--open uses literal configured executables and the vscode default; failures retain preparation', { skip: process.platform !== 'darwin' }, async t => {
+test('--open uses literal configured executables and the vscode default; failures retain preparation', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t), file = path.join(root, '.agentflow/ag.json')
   const config = JSON.parse(fs.readFileSync(file)), capture = path.join(root, 'editor-args.json')
   const editor = path.join(root, 'editor space ; $(touch forbidden)')
@@ -105,7 +105,7 @@ test('exact interrupted worktree resumes absent notebook; missing historical rec
   await F.create('interrupted', { cwd: root })
   const c = C.context(root, 'interrupted')
   C.git(c.target, ['add', c.relativeNotebook]); C.git(c.target, ['commit', '-m', 'feature preparation'])
-  const { spawnSync } = require('node:child_process'); spawnSync('/usr/bin/trash', [c.notebook])
+  fs.renameSync(c.notebook,c.notebook+'.retained')
   await assert.rejects(F.create('interrupted', { cwd: root }), /historical/)
 })
 test('configuration refuses ambiguity, unsafe routing and unrelated looper validation is absent', async t => {
@@ -117,12 +117,12 @@ test('configuration refuses ambiguity, unsafe routing and unrelated looper valid
   assert.equal(C.git(root, ['rev-parse', '--verify', 'feature/ambiguous'], { allowFailure: true }).status, 128)
 })
 test('feature and Looper share project configuration discovery', t => {
-  const root = fixture(t), L = require('./looper')
+  const root = fixture(t), L = require('./config')
   const canonical = path.join(root, '.agentflow/ag.json')
   const original = fs.readFileSync(canonical, 'utf8')
   const example = path.join(root, 'examples/demo/ag.json')
   const possible = path.join(root, 'records/ag.json')
-  const readers = [() => C.discover(root).file, () => path.join(root, L.read_settings(root).file)]
+  const readers = [() => C.discover(root).file, () => L.discover(root, {looper:true}).file]
   fs.mkdirSync(path.dirname(example), { recursive: true })
   fs.writeFileSync(example, '{')
   for (const read of readers) assert.equal(read(), canonical)
@@ -157,7 +157,18 @@ test('changed source and foreign ownership refuse mutation', t => {
   assert.throws(() => C.writeChanged(file, 'stale', 'replacement'), /Source changed/)
   assert.equal(fs.readFileSync(file, 'utf8'), 'owner edit')
 })
-test('native macOS drop refuses dirty and ignored data, --abandon moves byte-identical checkout to Trash', { skip: process.platform !== 'darwin' }, async t => {
+test('a concurrent restore can free a Trash name before our checkout arrives', t => {
+  const root = fixture(t), trash = path.join(root,'trash'), checkout = path.join(root,'ft-demo')
+  fs.mkdirSync(trash); fs.mkdirSync(checkout)
+  const target = path.join(trash,'ft-demo'), id = fs.statSync(checkout)
+  fs.mkdirSync(target)
+  const before = new Set(fs.readdirSync(trash))
+  assert.deepEqual(C.trashMatches(trash,before,id,checkout),[])
+  fs.renameSync(target,path.join(root,'other'))
+  fs.renameSync(checkout,target)
+  assert.deepEqual(C.trashMatches(trash,before,id,checkout),[target])
+})
+test('native macOS drop refuses dirty and ignored data, --abandon moves byte-identical checkout to Trash', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t), original = roots(root)
   await F.create('remove', { cwd: root }); const c = C.context(root, 'remove')
   C.git(c.target, ['add', c.relativeNotebook]); C.git(c.target, ['commit', '-m', 'preparation'])
@@ -177,7 +188,7 @@ test('native macOS drop refuses dirty and ignored data, --abandon moves byte-ide
   fs.renameSync(recovered, restored)
   assert.equal(fs.readFileSync(path.join(restored, 'ignored.bin'), 'utf8'), 'recover exactly\0bytes')
 })
-test('native clean merged drop marks only the target, completes repeats, and retains unrelated files', { skip: process.platform !== 'darwin' }, async t => {
+test('native clean merged drop marks only the target, completes repeats, and retains unrelated files', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t)
   await F.create('clean', { cwd: root }); const c = C.context(root, 'clean')
   C.git(c.target, ['add', c.relativeNotebook]); C.git(c.target, ['commit', '-m', 'preparation'])
@@ -189,10 +200,10 @@ test('native clean merged drop marks only the target, completes repeats, and ret
   assert.match((await F.drop('clean', { cwd: root })).message, /already absent/)
   assert.equal(fs.readFileSync(path.join(root, 'product.txt'), 'utf8'), 'committed\n')
 })
-test('native renewed drop finishes missing checkout registration and refuses branch reused elsewhere', { skip: process.platform !== 'darwin' }, async t => {
+test('native renewed drop finishes missing checkout registration and refuses branch reused elsewhere', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t)
   await F.create('partial', { cwd: root }); const c = C.context(root, 'partial')
-  require('node:child_process').spawnSync('/usr/bin/trash', [c.target])
+  fs.renameSync(c.target,c.target+'-retained')
   const result = await F.drop('partial', { cwd: root, abandon: true })
   assert.match(result.message, /already absent/)
   C.git(root, ['branch', 'feature/reused'])
@@ -207,14 +218,14 @@ test('ignored-only data, locks and symlink target block cleanup/creation', async
   C.git(c.target, ['add', '.gitignore', c.relativeNotebook]); C.git(c.target, ['commit', '-m', 'prepared'])
   C.git(root, ['merge', '--ff-only', c.branch])
   fs.writeFileSync(path.join(c.target, 'ignored.bin'), 'owner data')
-  if (process.platform === 'darwin') await assert.rejects(F.drop('ignored', { cwd: root }), /ignored data/)
+  if (process.platform !== 'win32') await assert.rejects(F.drop('ignored', { cwd: root }), /ignored data/)
   C.git(root, ['worktree', 'lock', c.target])
   await assert.rejects(F.drop('ignored', { cwd: root, abandon: true }), /locked/)
   fs.symlinkSync(c.target, path.join(root, '.wts/ft-link'))
   await assert.rejects(F.create('link', { cwd: root }), /Symlink/)
 })
 test('unborn creation bootstraps one empty commit and preserves owner staged/untracked inputs', async t => {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agf unborn ')))
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'agentflow unborn ')))
   t.after(() => require('node:child_process').spawnSync('/usr/bin/trash', [root]))
   C.git(root, ['init', '-b', 'main']); C.git(root, ['config', 'user.name', 'Feature test']); C.git(root, ['config', 'user.email', 'feature@example.invalid'])
   fs.mkdirSync(path.join(root, '.agentflow'))
@@ -367,13 +378,27 @@ test('unavailable macOS Trash leaves active bytes and clean default drop retry v
   t.mock.restoreAll()
   assert.match((await F.drop('preflight', { cwd: root })).message, /Recoverable checkout/)
 })
-test('unproved Linux claim disposal refuses before any lifecycle mutation', async t => {
-  const root = fixture(t), platform = Object.getOwnPropertyDescriptor(process, 'platform')
+test('Linux retains unique history and files, restores after interrupted move', async t => {
+  if(process.platform!=='linux')return
+  const root=fixture(t)
+  await F.create('linux',{cwd:root})
+  const c=C.context(root,'linux')
+  fs.writeFileSync(path.join(c.target,'proof'),'unique')
+  C.git(c.target,['add','proof'])
+  C.git(c.target,['commit','-m','unique'])
+  const tip=C.git(c.target,['rev-parse','HEAD'])
+  const move=fs.renameSync
   try {
-    Object.defineProperty(process, 'platform', { ...platform, value: 'linux' })
-    await assert.rejects(F.create('linux', { cwd: root }), /Linux.*unsupported.*no mutation/)
-    assert.equal(C.exists(path.join(root, '.wts/ft-linux')), false)
-  } finally { Object.defineProperty(process, 'platform', platform) }
+    fs.renameSync=(a,b)=>{if(a===c.target)throw Error('EXDEV');return move(a,b)}
+    await assert.rejects(F.drop('linux',{cwd:root,abandon:true}),/EXDEV/)
+    assert.equal(C.git(c.target,['rev-parse','HEAD']),tip)
+  } finally {fs.renameSync=move}
+  const result=await F.drop('linux',{cwd:root,abandon:true})
+  const folder=path.dirname(result.message.split('Recoverable checkout: ')[1])
+  const meta=JSON.parse(fs.readFileSync(path.join(folder,'restore.json')))
+  C.git(root,['worktree','add','--detach',path.join(root,'restore'),meta.ref])
+  assert.equal(C.git(path.join(root,'restore'),['rev-parse','HEAD']),tip)
+  assert.equal(fs.readFileSync(path.join(root,'restore/proof'),'utf8'),'unique')
 })
 
 test('default drop of a retained CLI merge gives a valid cleanup continuation after main advances', async t => {
@@ -452,7 +477,7 @@ test('feature artifact ignore preflight uses feature namespace rather than main 
   }
 })
 
-test('Traditional Chinese feature creation and drop accept a localized heading with missing lifecycle fields', { skip: process.platform !== 'darwin' }, async t => {
+test('Traditional Chinese feature creation and drop accept a localized heading with missing lifecycle fields', { skip: process.platform === 'win32' }, async t => {
   const root = fixture(t, { locale: 'zh-tw' })
   await F.create('localized', { cwd: root })
   const c = C.context(root, 'localized')

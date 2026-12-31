@@ -1,95 +1,39 @@
-# Adaptive verification
+# Verification
 
-Use within existing planning, implementation checks, result review and deep review; add no stage, worker, gate or authority. Apply task modes, selected routes, required independence, access controls and [evidence storage](session.md#evidence-storage). With storage off, assess in context without substitute proof records. Inline looper copies use the supplied constraints; links do not require outside access or grant nested dispatch.
+Before delivery, check the actual result against the original request and the evidence. Exercise each preserved property on the changed path with distinguishing data, e.g. multiple out-of-order survivors. Verify decision fields and identity types. Never rely on unverified coercion for irreversible effects. Preserve type and value in stable keys. Test mixed types and delimiters. If the domain is unspecified, state a conditional design and verify before rollout. Do not invent type restrictions, throws or fallback rules. Exercise the real entry point. Import alone may skip it. Check a distinguishing output, error or effect, including exit status where relevant. Distinguish what was observed, inferred and left unresolved.
 
-## Choose a discriminating check
+Scope limitations to the tested configuration. Before ruling out a capability, try the cheapest plausible counterexample in authorized isolation, or identify what prevented it and leave alternatives open.
 
-- Screen affected behavior for applicable guarantees, including registered invariants. For each consequential accepted outcome, AC or invariant still unproved, name a plausible violation and the cheapest discriminating check. Derive expectations from accepted requirements; resolve material unstated intent and challenge weak or self-confirming checks. Reuse matching proof when it closes the gap.
+On the first recurrence of a failure class, pause symptom patches. Challenge the shared assumption against a safer alternative. Test an unseen variant and a legitimate control, including false rejection costs. For merging, vary both arrival order and previously unseen domain values for coupled fields. Give concrete examples. For destructive or merging operations check user intent and recoverability, not just convergence. Separate repaired examples from class-wide evidence.
 
-- Match method to failure mechanism, consequence and uncertainty, not file type, line count or available tools. Reviewers challenge implementation and test strength; host verification/acceptance remains required. Mid/high and explicit deep review retain their existing triggers/routes. Tool failures, flaky results, missing checks and inconclusive output are not passes.
+Check legal variants of named formats beyond the sample, respecting explicit restrictions. Separate record boundaries from encoded data. Test embedded delimiters or line breaks where allowed and state assumptions for ambiguous values. For once-only effects test a nested call before the first result exists. Distinguish in-progress, failed and completed states, including empty results. Resolve unspecified observable behavior before claiming coverage.
 
-- Prefer existing approved tools/fixtures; a safe manual equivalent may suffice. Review-only work remains read-only; request host probes when restricted. Mutation, crash or destructive probes require isolated disposable fixtures/copies without live effects. Persistent tests/fixes need implementation authority; installations, dependency changes, external access/uploads/sends and paid operations need applicable authority. Missing required tools/access leaves a named gap, never an invented pass.
+For final acceptance settle writers and pin one candidate including local changes. Run required regression, review and artifact checks against it. Invalidate affected evidence on drift. Where applicable cold-start the packaged build with representative fixtures and verify the result after restart. Distinguish source, package, simulator, device and installed version. For ongoing workflows exercise a subsequent update and stale results, not just initial import.
 
-## Tool discovery
+For selection or ranking, check wrong inclusions, omissions and attribution against labeled examples, not hit counts alone.
 
-- Check project manifests, lockfiles, test scripts and CI for suitable tools and versions. For a named gap, verify candidate fit, version and availability through local configuration and version-matched official docs when access is authorized. Use an adequate approved fallback or report the gap if unavailable or unauthorized.
+Recompute totals from source rows, units and denominators. Check duplicates and omissions. Trace claims to dated sources and contrary evidence. Open final documents and compare numbers, negation, obligations, links and layout. Exercise interactive paths in a browser or PTY.
 
-- Consider XState for executable JS/TS models and generated test paths, Stately Studio for visual statecharts, the project's property-test library for generated inputs/events, and isolated targeted mutation to test detection of a plausible fault. Consider TLA+/TLC for consequential ordering/recovery gaps and supported deductive tools for precise proof obligations. Examples grant no dependency, installation or data-transfer authority.
+At intake through repair, derive expectations from accepted requirements and independent contracts. Keep mandatory project, CI and boundary checks. Reuse decisive evidence or choose the simplest test that catches a plausible fault (e.g. below, at and above a threshold). Link each promise to expected and observed results and revision in existing records. Escalate only for a specific remaining gap or explicit obligation. A category alone never mandates a tool. Reuse verified tools or install required ones from trusted sources within authority, storage and resource limits. Verify integrity and version. On failure try safe recovery, report impact and next action and keep unsupported acceptance pending. Never weaken required proof.
 
-## Subsystem audits
+1. **State before code.** If behavior depends on history, permissions, retries or interleavings, derive an FSM before editing. A few transitions in context suffice for simple behavior. Use a statechart for hierarchy or concurrent regions. As applicable identify start, events, transitions, guards, rejected edges, effects, durable writes, cancellation, crash cuts and recovery. Include safety and progress obligations. Define which operation commits which fact and what can be observed after restart. Use the model to choose ownership and architecture.
 
-- In an authorized subsystem audit, screen scoped entries in the [canonical invariant registry](invariants.md#discover-and-reconcile) (default: sys-invariants.md) and infer candidate guarantees from requirements, code and tests. Confirm material unstated guarantees before treating them as requirements. For each accepted guarantee in scope, identify applicable behavior and give a real-code check, reproducible counterexample or explicit proof gap under evidence rules.
+2. **Ordering.** For gaps across sequences, run model-based tests. Include durable states older writers could produce, even if unreachable under new rules. Generate valid and invalid traces from an independent reference model, including interruptions between effects. Drive the real interface and compare state, outputs and effect counts after each step. Cover transitions, boundary pairs and competing schedules. Minimize failing traces and retain repeatable regressions. For save → lost acknowledgement → restart → retry, require one effect for the same request and two for distinct IDs.
 
-- In that audit, search relevant issue/fix history for serious or recurring bugs; map existing regressions and identify reproducible uncovered cases. Report bugs reproduced on current code as defects and fixed bugs without coverage as test gaps. If authorized to add a test for a fixed bug, confirm detection in an isolated copy of the pre-fix revision or with an isolated equivalent fault where feasible; otherwise disclose the limit. Apply the regression rule below. Read-only audits return findings or host probes. State the history searched and any unreproducible cases.
+3. **Input families.** Use property-based testing when examples leave meaningful input families uncovered. Derive equality from the contract. Challenge equivalent representations and near misses. Generate boundaries and malformed values plus representative valid families. Check preservation, idempotence, round trips or metamorphic relations against an independent oracle. Keep random seeds when used and minimize counterexamples. A round trip alone may hide matching faults.
 
-## Select by failure mechanism
+4. **Weak tests.** When a plausible defect may escape assertions, mutate targeted guards, comparisons, deduplication, ordering or rollback in disposable copies. Require the intended assertion to fail. Tool failure is no kill. Distinguish equivalent, out-of-scope and real survivors. Strengthen weak oracles and rerun against unchanged final code. Never weaken assertions or edit protected originals for mutation.
 
-These are alternatives, not mandatory stages. Use the smallest adequate check; deepen only for a named remaining gap.
+5. **Consequential residual uncertainty.** For consequential concurrency/retry safety or progress gaps beyond targeted tests use TLA+/TLC with modeled faults, fairness and explicit bounds. Verify the active TLC specification, enabled properties, search mode, pruning and diagnostics. Distinguish sampling, timeout and completed exhaustive search within bounds. Use TLAPS for deductive proofs of TLA+ obligations, Dafny for supported code and contracts, Lean or another suitable proof assistant for mathematical theorems. Challenge overly restrictive preconditions and weak postconditions against the intended guarantee. Distinguish missing lemmas or solver limits from counterexamples. Check tool completion, vacuity, unreachable states, assumptions, axioms and missing proofs. State exact theorem or explored state space, bounds, fairness, limitations and model-to-code mapping. Replay counterexamples against the implementation. Proving a model alone establishes only that model.
 
-- **Examples/static/regression:** ordinary assertions and existing static checks for concrete expected results, caller/API contracts and known regressions. Exercise the supported entry and retained/reloaded result when relevant; mocks alone cannot prove actual wiring or external receipt.
+For executable defects reproduce on old code before the fix. Keep the focused regression in the nearest existing suite. A fix alone adds no global rule. If infeasible explain why, alternative proof and residual gap before editing. Repair verified failures within scope and rerun against final revision, including unaffected callers and inputs. Avoid artificial red cycles for mechanical or documentation changes. Re-diagnose repeated failures. Continue only with new evidence or a distinct testable route within budget. Pause only dependent work.
 
-- **Properties:** general requirement-derived rules over meaningful inputs, such as round trips or preserved totals. Generate/reduce/replay failures when useful; assert the required value, not a weaker property satisfied by a wrong implementation.
+Before reading the author’s rationale, derive a counterexample from the original request. Review independently reconstructs actual transitions, guards, side effects and persistence from code and compares both directions with intended model. Investigate missing and extra edges. Challenge applicable generators, mutation survivors, formal assumptions, recovery and coverage gaps. Recheck after repair. Report actual revision, observations, failures, method limits and unproved claims. Never extrapolate a detection percentage from passing tests.
 
-- **Differential/metamorphic:** compare against a credible independent reference or a justified relationship between related inputs/results. Shared bugs or an unjustified relationship defeat the oracle.
+For interactive controls use [real terminal checks](terminal.md).
 
-- **Fuzzing:** malformed/unexpected input at parsers and trust boundaries, with meaningful assertions or fault detectors. Fuzzing does not discover business intent. Use existing [security](advisors/security-scan.md) guidance for implicated trust/data flow.
+For retries, distinguish attempts from committed effects. Check that distinct valid identifiers remain distinct under conversion, including legacy data. Under a no-execution instruction give discriminating inputs and expected observations, and state what remains untested.
 
-- **Targeted mutation:** when assertion strength is uncertain, deliberately inject a plausible consequential fault in isolation and check detection. Investigate survivors; equivalent mutants need no changed behavior. No universal score, mutation pass or refactor target.
+For exact arithmetic, check intermediates near limits against an independent exact oracle, including rounding ties. For parsers check precision and long valid inputs. Preserve the caller’s types. If exact values cannot fit, clarify rejection or representation before changing the API. Report diagnostics outside the contract separately.
 
-- **Integration/faults:** real entry points, dependencies, persistence and user journeys; controlled scheduling, bounded load, duplicate delivery, lost responses, restart and crash injection for implicated non-atomic boundaries. Sequential tests do not prove races covered. Affected web journeys retain [browser testing](browser-testing.md).
-
-## State and ordering
-
-- Before changing state-dependent behavior, derive a small transition list from accepted requirements in the design or in context. In any review of in-scope state-dependent code, including standalone review, reconstruct actual transitions, guards, rejected events and effects from code. Compare permitted and actual transitions in both directions; check consequential differences and state material uncertainty about expected behavior. Use hierarchical/parallel statecharts only to clarify interactions. Make scattered transitions explicit in code when they cause defects and refactoring is authorized; no framework migration follows.
-
-- Identify states, events, guards, side effects, in-flight operations, persisted versus in-memory state, terminal/rejected/ignored events and ownership generations where relevant. A missing transition can be an intended reject/ignore; missing material intent requires a decision, not an invented defect or requirement.
-
-- Use stateful/model-based tests against actual code and a simpler independently justified model when sequence behavior needs proof. Exercise invalid actions as well as legal sequences; generators restricted to valid actions cannot prove rejection. Control relevant scheduling/crash points separately. Retain reduced failing sequences/replay inputs only under the applicable evidence rules or authorized regression tests.
-
-## Functional core and imperative shell
-
-- Prefer deterministic decision functions for new or substantially rewritten consequential logic: business rules, money, permissions, data integrity and consequential transitions. For lifecycles, use a shape such as `transition(state, event) -> { next_state, effects }`. Pass time, randomness, IDs and observations as data. Keep I/O, persistence and effect execution in the shell; feed effect results back as data.
-
-- Run applicable architecture checks; add a focused boundary check only when authorized and useful. Review for I/O, hidden nondeterminism and business decisions crossing the boundary, including through allowed imports.
-
-- Check the core with requirement-derived examples and mock-free properties, including relevant rejected inputs and sequences. For consequential money or permissions, prefer an independently derived model and targeted mutation when they expose a plausible missed violation; use cheaper proof covering the same risk. Reserve formal methods for precise remaining obligations.
-
-- Check shell ordering, idempotency, duplicate results and crash/restart between saving and executing at relevant persistence/effect boundaries. Replay authorized recorded inputs when useful to recheck core invariants; replay covers observed sequences and grants no logging or retention authority.
-
-## Formal methods
-
-- Select only for a precise consequential guarantee whose remaining gap justifies the work over cheaper checks. Model checking (e.g. TLA+/TLC) suits coordination/interleavings; deductive verification (e.g. suitable Dafny code/contracts or TLAPS obligations) suits supported theorems/kernels. These do not automatically verify arbitrary repository code or require one tool before another.
-
-- State the property, expected violation, assumptions, model/contract, relevant bounds and implementation-correspondence check before use. Safety forbids bad states; liveness promises eventual progress and needs explicit scheduling/delivery/recovery assumptions. Do not assume away the failure under review.
-
-- For model checking, inspect actual enabled properties, configuration, bounds, search mode/completion and tool diagnostics. A completed finite exhaustive search supports only that explored model under its assumptions. Sampling/simulation, timeout, omitted properties or unjustified pruning cannot establish full configured coverage; justified reductions retain their stated proof limits. A diagram or counterexample-free partial run is not a pass.
-
-- For deductive proof, require meaningful pre/postconditions, invariants, assumptions and discharged obligations. Report exactly the theorem established; unbounded/temporal claims require support for those claims. A weak contract proves only its weak statement. Failed verification can mean insufficient proof guidance, not a concrete code counterexample.
-
-## Model and implementation
-
-- Derive expected properties from accepted requirements independently of code extraction; then map modeled actions, guards, effects and atomicity/persistence boundaries to real implementation. Preserve interleavings that can cause failure. A copied buggy implementation is no independent reference.
-
-- Check correspondence separately through appropriate implementation tests, model-based tests, mapped traces or supported refinement proof. Trace/sample conformance covers observed executions only. Translate model counterexamples into reproducible code tests where they correspond to actual behavior; separate abstraction errors from implementation defects.
-
-- Without sufficient correspondence, report the scoped design/model result and leave affected implementation claims unproved. A verified model is not verified production code. A model/design conflict needs an authorized decision; never change accepted intent or safeguards to obtain proof.
-
-## Repair and stopping
-
-- Retain a focused regression for each reproducible consequential fix or reproducible uncovered fixed bug when test edits are authorized and feasible. Prefer a requirement-derived property when different inputs or event orders can break the same rule.
-
-- A passing candidate needs no repair loop. For concrete failures: reproduce → identify violated requirement → bounded authorized repair → rerun affected checks and required review → accept only the checked final candidate. Reviewers return findings/host probes; repair authority stays with the authorized host/worker. Rebind proof and review to changed source; reuse unaffected matching proof.
-
-- Preserve requirements, safeguards and meaningful assertions. Never skip checks, weaken tests/contracts or lower risk merely to pass. Correct a demonstrably wrong test only with requirement-based justification and applicable review. Distinguish product defects from flaky checks, infrastructure failures and missing proof; missing proof alone does not authorize product edits. Inspect external-operation identity before retrying an unknown effect.
-
-- Before autonomous repair, honor existing attempt/time/cost limits (including looper max-repairs); absent an attempt limit, stop after two unsuccessful repairs of the same failure. Set finite task-appropriate time/resource bounds before repair; use observable limits and disclose unavailable monetary telemetry rather than claim an unenforced cost cap. These are host technical choices within existing authority, not new settings or routine owner gates.
-
-- Stop dependent work at exhausted limits, unresolved consequential decisions, missing required safety-boundary proof or new authority needs. Preserve essential unfinished state/last failure/next safe action in existing recovery, without a substitute evidence sink; continue independent authorized work. No unchanged retry loop or implied background continuation.
-
-## Acceptance and claims
-
-- Accept only when required outcomes/checks/invariants and review/independence/gates are satisfied for the exact candidate. Agreement, test counts and persuasive explanations are not correctness proof, human approval, automatic-merge authority or a zero-regression guarantee. Surface decision-changing uncertainty and owner-only needs at the existing answer destination; keep required risk statements.
-
-- In the owner-facing result, briefly name each advanced technique actually used in implementation or review, including design that informed the code (e.g. FSM/statecharts, model-based or property tests, targeted mutation, fuzzing or formal methods). State what it informed or checked, the observed outcome and material limits. Routine unit/E2E tests alone do not trigger this disclosure. Workers relay the same facts to the host in their existing result.
-
-- No automatic experiment or measurement program follows. If reporting human-involvement rates, define the complete change/PR population, window, predeclared eligible subset/exclusions and blocked cases. Use matching denominators for rescue, required review/approval, audit and escalation; distinct total human-touch counts their union once. Pair rates with escaped-defect severity, reversions, false escalations, repair failures, elapsed time/cost and statistical uncertainty. Report all incoming changes separately from the eligible subset. Shadow estimates do not establish observed labor reduction; an unmeasured <5% or no-human-review claim is unsupported.
+For consequential rules or state transitions, separate decisions from irreversible effects when practical. Supply time and external outcomes as inputs where useful. For critical new behavior demonstrate a check rejects a plausible wrong implementation (a failing baseline, isolated mutation or independent counterexample suffices). Avoid extra layers or redundant runs.
